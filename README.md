@@ -1,3 +1,13 @@
+## v1.4.1 — iPhone 15 camera focus compatibility
+
+- Camera lens selector becomes available **after camera permission** when iOS Safari exposes distinct labeled rear camera devices. Use "Back Camera · physical main camera" instead of virtual Dual/Triple lenses when printed text goes blurry.
+- Optional zoom selector appears ONLY when the active video track reports a real zoom range via getCapabilities; no fake software crop is offered. Move the phone 20–30 cm away before zooming.
+- "Refocus / restart": requests a single autofocus pass if supported; otherwise restarts the selected camera stream to try to recover focus. Safari does **not** guarantee manual or tap-to-focus control.
+- Shows selected camera label, actual video stream resolution and whether focus is controlled by the browser/iOS.
+- Defaults unchanged: iPhone 12 and other devices still open the normal rear camera when no lens is selected. The existing Auto ON/OFF setting, Manual Capture, OCR windows, Supabase and cloud data are unchanged.
+- Device IDs are transient, not stored or sent to the server; no new SQL, API keys or cloud migrations.
+- Recommended test: iPhone 12 vs iPhone 15 (regular/Pro separately), physical Back Camera vs multi-lens/Ultra Wide, 20–30 cm distance, bright diffused light. Test Safari and Home Screen PWA.
+
 # Grand Line Vault v1.4.0 — Deck Intelligence (proposed)
 
 A new Deck Intelligence page matches 50-card tournament/source references against the shared Supabase inventory. No physical cards or reservations are modified.
