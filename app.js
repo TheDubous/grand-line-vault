@@ -109,7 +109,7 @@
   const SCANNER_BOX_KEY = 'grand-line-vault-last-box-v1';
   const SCANNER_AUTO_KEY = 'grand-line-vault-auto-enabled';
   const scanner = {stream:null,worker:null,workerLoading:null,scriptLoading:null,busy:false,session:0,lastLocationId:(localStorage.getItem(SCANNER_BOX_KEY)||'box-1'),lastSlot:'',saved:0, autoEnabled:localStorage.getItem(SCANNER_AUTO_KEY)!=='off', autoPaused:false, autoTimer:null, scanToken:0, autoHistory:[], autoCandidateKey:'', autoCandidateSeenAt:0, autoCandidateHits:0, autoAttempt:0, autoIgnoreId:'', autoClearFrames:0, facing:'environment', resumeAfterVisibility:false, resumingCamera:false, cameraStarting:false, beforeModalScroll:0, cameraDeviceId:'', cameraDevices:[], cameraGeneration:0, cameraInfo:'', focusInfo:'', zoomSupport:null, zoomValue:1, dialogOpen:false, matchId:'', nameCandidates:[], detectedName:''};
-  const state = {view:'dashboard', data:loadData(), catalog:[], catalogVariants:[], loaded:false, catalogError:'', catalogLoadedAt:null, query:'', color:'all', colors:new Set(), set:'all', perPage:48, inventoryQuery:'', inventoryLocation:'all', bulkInventoryIds:new Set(), bulkCatalogIds:new Set(), deckAvailability:'all', deckValidOnly:false, deckMobileTab:'pool', deckPickOpen:false, deckPick:{deckId:'',checked:new Set()}, activeDeckId:'', intel:{feed:[],loaded:false,error:'',ref:null,draft:null,changes:[],mode:'exact',leaderFilter:'owned',maxMissing:10,playstyle:'balanced',display:20}, filters: {effect:'',effectMode:'all',effectTarget:'both',trait:'',traitMode:'any',category:'all',rarity:'all',attribute:'all',counter:'all',powerMin:'',powerMax:'',costs:new Set(),ownedOnly:false,sort:'id',hideVariants:false}};
+  const state = {view:'dashboard', data:loadData(), catalog:[], catalogVariants:[], loaded:false, catalogError:'', catalogLoadedAt:null, query:'', color:'all', colors:new Set(), set:'all', perPage:48, inventoryQuery:'', inventoryLocation:'all', bulkInventoryIds:new Set(), bulkCatalogIds:new Set(), deckAvailability:'all', deckValidOnly:false, deckMobileTab:'pool', deckPickOpen:false, deckPick:{deckId:'',checked:new Set()}, activeDeckId:'', intel:{feed:[],loaded:false,error:'',ref:null,draft:null,changes:[],mode:'exact',leaderFilter:'all',maxMissing:10,playstyle:'balanced',display:20}, filters: {effect:'',effectMode:'all',effectTarget:'both',trait:'',traitMode:'any',category:'all',rarity:'all',attribute:'all',counter:'all',powerMin:'',powerMax:'',costs:new Set(),ownedOnly:false,sort:'id',hideVariants:false}};
   const CLOUD_KEY = 'grand-line-vault-cloud-settings-v1';
 
   // v1.2: Supabase is the only editable source; localStorage is read-only cache.
@@ -1352,10 +1352,11 @@ function scanVariantControls(id,options){
     return t.feed.map(ref=>({ref,coverage:I.availability(ref,state.data.entries)}))
       .filter(row=>{
         if(t.leaderFilter==='owned'&&!own.get(row.ref.leaderId))return false;
-        if(t.leaderFilter!=='all'&&t.leaderFilter!=='owned'&&row.ref.leaderId!==t.leaderFilter)return false;
+        if(t.leaderFilter==='missing-leader'&&own.get(row.ref.leaderId))return false;
+        if(t.leaderFilter!=='all'&&t.leaderFilter!=='owned'&&t.leaderFilter!=='missing-leader'&&row.ref.leaderId!==t.leaderFilter)return false;
         return t.maxMissing===99||row.coverage.missingCopies<=t.maxMissing;
-      }).sort((a,b)=>b.coverage.coverage-a.coverage.coverage||
-        a.coverage.missingCopies-b.coverage.missingCopies||
+      }).sort((a,b)=>(a.coverage.missingCopies+(a.coverage.leaderOwned?0:1))-(b.coverage.missingCopies+(b.coverage.leaderOwned?0:1))||
+        b.coverage.coverage-a.coverage.coverage||
         Date.parse(b.ref.eventDate||0)-Date.parse(a.ref.eventDate||0)||
         (a.ref.placing||999)-(b.ref.placing||999));
   }
@@ -1363,6 +1364,12 @@ function scanVariantControls(id,options){
     const counts=engine().availability(ref,state.data.entries);
     const status=engine().guard(ref,state.catalog);
     return {counts,status};
+  }
+  function intelShortageLabel(coverage){
+    const missing=Number(coverage.missingCopies)||0;
+    if(coverage.leaderOwned)return missing===0?'Ready to assemble':missing+' main-deck '+(missing===1?'copy':'copies')+' missing';
+    return missing===0?'Only the Leader is missing':
+      'Leader + '+missing+' main-deck '+(missing===1?'copy':'copies')+' missing';
   }
   function intelReferenceList(){
     const t=state.intel,ranked=intelRanked(),list=ranked.slice(0,t.display);
@@ -1374,12 +1381,13 @@ function scanVariantControls(id,options){
         '<small>'+escapeHtml(ref.eventDate?friendlyDate(ref.eventDate):'Date unknown')+
         (ref.placing?' · Place #'+ref.placing:'')+'</small>'+
         '<div class="intel-progress" role="meter" aria-valuenow="'+coverage.coverage+'" aria-valuemin="0" aria-valuemax="100"><span style="width:'+coverage.coverage+'%"></span></div>'+
-        '<small>'+coverage.ownedCopies+'/50 owned · '+coverage.missingCopies+' missing'+(!coverage.leaderOwned?' · Leader missing':'')+'</small></div>'+
+        '<small>'+coverage.ownedCopies+'/50 main cards owned · '+escapeHtml(intelShortageLabel(coverage))+'</small></div>'+
         '<button type="button" class="button btn-outline tiny" data-action="intel-open" data-id="'+escapeHtml(ref.id)+'">Analyze</button></article>';
     }).join('');
     return '<section class="panel intel-sources"><div class="section-heading"><h2>Tournament references</h2><span class="hint">'+ranked.length+' matching lists</span></div>'+
       '<div class="toolbar"><label>Leader <select class="select" id="intelLeaderFilter">'+
-        '<option value="owned" '+(t.leaderFilter==='owned'?'selected':'')+'>Leaders I own</option>'+
+        '<option value="owned" '+(t.leaderFilter==='owned'?'selected':'')+'>Leaders I own</option>'+ 
+        '<option value="missing-leader" '+(t.leaderFilter==='missing-leader'?'selected':'')+'>Leader missing (near buildable)</option>'+
         '<option value="all" '+(t.leaderFilter==='all'?'selected':'')+'>All Leaders</option>'+
         [...new Set(t.feed.map(x=>x.leaderId))].sort().map(id=>'<option value="'+escapeHtml(id)+'" '+(t.leaderFilter===id?'selected':'')+'>'+escapeHtml(baseCatalogCard(id)?.name||id)+' · '+escapeHtml(id)+'</option>').join('')+
         '</select></label>'+
@@ -1414,6 +1422,7 @@ function scanVariantControls(id,options){
     if(!ref)return '<section class="panel intel-analysis">'+empty('♠','Choose a deck','Select a tournament list to see owned cards, missing copies and possible substitutions.')+'</section>';
     const exact=intelTotals(ref);
     const draft=t.draft||ref;
+    const leaderNotice=!exact.counts.leaderOwned?'<p class="intel-warning"><strong>Leader missing:</strong> '+escapeHtml(intelShortageLabel(exact.counts))+'. You can still save a virtual deck now and find the physical Leader later.</p>':'';
     const status=I.guard(draft,state.catalog),available=I.availability(draft,state.data.entries);
     const total=draft.cards.reduce((sum,c)=>sum+c.qty,0);
     const sourceLabel=ref.sourceType==='tournament'?'Tournament reference':'User-imported reference (performance unverified)';
@@ -1440,6 +1449,7 @@ function scanVariantControls(id,options){
       '<p class="hint">'+escapeHtml(ref.leaderId)+' · '+escapeHtml(ref.event||ref.source)+
       (ref.placing?' · Place #'+ref.placing:'')+' '+referenceSource+'</p></div>'+
       '<button class="button btn-ghost small" type="button" data-action="intel-clear">Close</button></div>'+summary+
+      leaderNotice+
       '<div class="intel-actions"><button class="button btn-outline small" type="button" data-action="intel-exact">Exact reference</button>'+
       '<button class="button btn-primary small" type="button" data-action="intel-owned">Build from owned cards</button>'+
       '<button class="button btn-outline small" type="button" data-action="intel-experiment">Experimental owned build</button></div>'+
