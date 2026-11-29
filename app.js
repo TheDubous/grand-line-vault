@@ -108,7 +108,7 @@
   }
   const SCANNER_BOX_KEY = 'grand-line-vault-last-box-v1';
   const SCANNER_AUTO_KEY = 'grand-line-vault-auto-enabled';
-  const scanner = {stream:null,worker:null,workerLoading:null,scriptLoading:null,busy:false,session:0,lastLocationId:(localStorage.getItem(SCANNER_BOX_KEY)||'box-1'),lastSlot:'',saved:0, autoEnabled:localStorage.getItem(SCANNER_AUTO_KEY)!=='off', autoPaused:false, autoTimer:null, scanToken:0, autoHistory:[], autoCandidateKey:'', autoCandidateSeenAt:0, autoCandidateHits:0, autoAttempt:0, autoIgnoreId:'', autoClearFrames:0, facing:'environment', resumeAfterVisibility:false, beforeModalScroll:0, cameraDeviceId:'', cameraDevices:[], cameraGeneration:0, cameraInfo:'', focusInfo:'', zoomSupport:null, zoomValue:1, dialogOpen:false, matchId:'', nameCandidates:[], detectedName:''};
+  const scanner = {stream:null,worker:null,workerLoading:null,scriptLoading:null,busy:false,session:0,lastLocationId:(localStorage.getItem(SCANNER_BOX_KEY)||'box-1'),lastSlot:'',saved:0, autoEnabled:localStorage.getItem(SCANNER_AUTO_KEY)!=='off', autoPaused:false, autoTimer:null, scanToken:0, autoHistory:[], autoCandidateKey:'', autoCandidateSeenAt:0, autoCandidateHits:0, autoAttempt:0, autoIgnoreId:'', autoClearFrames:0, facing:'environment', resumeAfterVisibility:false, resumingCamera:false, cameraStarting:false, beforeModalScroll:0, cameraDeviceId:'', cameraDevices:[], cameraGeneration:0, cameraInfo:'', focusInfo:'', zoomSupport:null, zoomValue:1, dialogOpen:false, matchId:'', nameCandidates:[], detectedName:''};
   const state = {view:'dashboard', data:loadData(), catalog:[], catalogVariants:[], loaded:false, catalogError:'', catalogLoadedAt:null, query:'', color:'all', colors:new Set(), set:'all', perPage:48, inventoryQuery:'', inventoryLocation:'all', bulkInventoryIds:new Set(), bulkCatalogIds:new Set(), deckAvailability:'all', deckValidOnly:false, deckMobileTab:'pool', deckPickOpen:false, deckPick:{deckId:'',checked:new Set()}, activeDeckId:'', intel:{feed:[],loaded:false,error:'',ref:null,draft:null,changes:[],mode:'exact',leaderFilter:'owned',maxMissing:10,playstyle:'balanced',display:20}, filters: {effect:'',effectMode:'all',effectTarget:'both',trait:'',traitMode:'any',category:'all',rarity:'all',attribute:'all',counter:'all',powerMin:'',powerMax:'',costs:new Set(),ownedOnly:false,sort:'id',hideVariants:false}};
   const CLOUD_KEY = 'grand-line-vault-cloud-settings-v1';
 
@@ -443,7 +443,8 @@
     }
   }
   async function startCamera(){
-    if(scanner.stream||scanner.busy)return;
+    if(scanner.stream||scanner.busy||scanner.cameraStarting)return;
+    scanner.cameraStarting=true;
     if(!navigator.mediaDevices?.getUserMedia){
       setScanStatus('Live camera is not available here. Open GitHub Pages over HTTPS or use Take / upload photo.');return;
     }
@@ -476,7 +477,7 @@
         'permission denied. Allow access in Safari settings or use Take / upload photo.':
         (err.message||'camera not available')+'. Try another rear lens or use a photo.'));
       updateScanButtons();
-    }
+    }finally{scanner.cameraStarting=false;}
   }
   function scaledCanvas(source,width,height,maxEdge=1800) {
     if(!width||!height)throw new Error('Image could not be decoded.');
@@ -1820,7 +1821,7 @@ function scanVariantControls(id,options){
   function setView(next) {
     if(!views.has(next)) return;
     if(next===state.view){setMenuOpen(false);return;}
-    if(state.view==='scan' && next!=='scan'){scanner.dialogOpen=false;scanner.matchId='';closeModal();stopCamera();scanner.session++;scanner.busy=false;}
+    if(state.view==='scan' && next!=='scan'){scanner.resumeAfterVisibility=false;scanner.dialogOpen=false;scanner.matchId='';closeModal();stopCamera();scanner.session++;scanner.busy=false;}
     state.view=next;setMenuOpen(false);
     render();if(next==='intelligence'&&!state.intel.loaded)loadDeckIntelligence();window.scrollTo({top:0,behavior:'instant'});
   }
@@ -1994,7 +1995,7 @@ function scanVariantControls(id,options){
     }
     if(action==='start-camera'){startCamera();return;}
     if(action==='refocus-camera'){refocusCamera().catch(err=>setScanStatus('Refocus unavailable: '+(err.message||err)));return;}
-    if(action==='stop-camera'){stopCamera();updateScanButtons();setScanStatus('Camera stopped. You can start it again or choose a photo.');return;}
+    if(action==='stop-camera'){scanner.resumeAfterVisibility=false;stopCamera();updateScanButtons();setScanStatus('Camera stopped. You can start it again or choose a photo.');return;}
     if(action==='capture-card'){captureCard();return;}
     if(action==='toggle-auto'){
       scanner.autoEnabled=!scanner.autoEnabled;
@@ -2242,8 +2243,48 @@ function scanVariantControls(id,options){
     if(e.key==='Escape'&&!modalLayer.childElementCount)setMenuOpen(false);
   });
   document.querySelector('#backupBtn').addEventListener('click',downloadBackup);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden && scanner.stream){stopCamera();updateScanButtons();setScanStatus('Camera paused. Press Start camera to resume.');}});
-  window.addEventListener('pagehide',()=>{stopCamera();if(scanner.worker)scanner.worker.terminate();});
+  function resumeCameraIfNeeded(){
+    if(scanner.resumingCamera||!scanner.resumeAfterVisibility||document.hidden||state.view!=='scan')return;
+    scanner.resumingCamera=true;
+    const currentSession=scanner.session;
+    let attempts=0;
+    const retry=()=>{
+      if(!scanner.resumeAfterVisibility||document.hidden||state.view!=='scan'||scanner.session!==currentSession){
+        scanner.resumingCamera=false;return;
+      }
+      if(scanner.cameraStarting||scanner.busy){
+        if(++attempts<12){setTimeout(retry,400);return;}
+        scanner.resumingCamera=false;
+        setScanStatus('Camera was interrupted. Tap Start camera to resume.');return;
+      }
+      startCamera().then(()=>{
+        scanner.resumingCamera=false;scanner.resumeAfterVisibility=false;
+        if(scanner.stream&&!scanner.dialogOpen){
+          setScanStatus('Camera reconnected. Hold the card in the NAME and ID windows.');
+        }
+      }).catch(()=>{
+        scanner.resumingCamera=false;scanner.resumeAfterVisibility=false;
+        setScanStatus('Camera could not resume automatically. Tap Start camera.');
+      });
+    };
+    setTimeout(retry,320); // iOS needs its app/visual viewport to settle.
+  }
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden){
+      if(state.view==='scan'&&(scanner.stream||scanner.cameraStarting)){
+        scanner.resumeAfterVisibility=true;
+        stopCamera({preserveDialog:true});
+        updateScanButtons();
+        setScanStatus('Camera paused while app is in background. It will reconnect on return.');
+      }
+    }else resumeCameraIfNeeded();
+  });
+  window.addEventListener('pagehide',()=>{
+    if(state.view==='scan'&&(scanner.stream||scanner.cameraStarting))scanner.resumeAfterVisibility=true;
+    stopCamera({preserveDialog:true});
+    if(scanner.worker){scanner.worker.terminate();scanner.worker=null;scanner.workerLoading=null;}
+  });
+  window.addEventListener('pageshow',resumeCameraIfNeeded);
   document.addEventListener('error',e=>{if(e.target instanceof HTMLImageElement && e.target.matches('.scan-confirm-image')){if(e.target.dataset.attempt==='0'&&e.target.dataset.fallbackSrc&&e.target.src!==e.target.dataset.fallbackSrc){e.target.dataset.attempt='1';e.target.src=e.target.dataset.fallbackSrc;return;}e.target.hidden=true;const fallback=e.target.parentElement?.querySelector('.scan-art-fallback');if(fallback)fallback.hidden=false;}else if(e.target instanceof HTMLImageElement && e.target.closest('.card-art,.card-cell,.modal-card-heading'))e.target.style.visibility='hidden';},true);
 
   function normalizeCatalog(source) {
@@ -2288,7 +2329,7 @@ function scanVariantControls(id,options){
   document.addEventListener('visibilitychange',()=>{
     if(!document.hidden&&sync.user&&!sync.writing)establishCloud({silent:true});
   });
-  window.addEventListener('focus',()=>{if(sync.user&&!sync.writing)establishCloud({silent:true});});
+  window.addEventListener('focus',()=>{resumeCameraIfNeeded();if(sync.user&&!sync.writing)establishCloud({silent:true});});
   window.addEventListener('online',()=>{if(sync.user)establishCloud({silent:true});});
   window.addEventListener('offline',()=>{sync.ready=false;syncStatus('Offline · read-only cached collection');});
   setInterval(()=>{if(sync.user&&!document.hidden&&!sync.writing&&!scanner.dialogOpen)establishCloud({silent:true});},90000);
