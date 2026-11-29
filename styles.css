@@ -576,3 +576,17 @@ a{color:#915575}
   .intel-source-card .button{white-space:normal;padding:8px}
   .intel-analysis .button,.intel-actions .button{white-space:normal}
 }
+
+
+/* v1.4.1 iPhone camera controls — visible only when browser capabilities allow */
+.scan-camera-settings{display:flex;flex-wrap:wrap;align-items:end;gap:9px;margin:14px 0 6px}
+.scan-camera-settings label{display:grid;flex:1 1 170px;min-width:0;gap:6px;font-size:12px;color:#afc2d5;font-weight:650}
+.scan-camera-settings .select{width:100%;min-width:0;max-width:100%;font-size:12px}
+.scan-camera-settings button{flex:0 1 auto;min-width:130px;white-space:normal}
+.scan-camera-settings [hidden]{display:none!important}
+.scan-camera-detail{margin:7px 0 12px;padding:10px 12px;background:#10273c;border-left:3px solid #4dbad7;border-radius:8px;font-size:12px;line-height:1.5;color:#bfcede}
+@media(max-width:690px){
+  .scan-camera-settings{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px}
+  .scan-camera-settings label{min-width:0}
+  .scan-camera-settings button{grid-column:1/-1;width:100%}
+}
