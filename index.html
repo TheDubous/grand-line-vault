@@ -17,6 +17,7 @@
 <body>
   <div class="shell">
     <aside class="sidebar" aria-label="Main navigation">
+      <button type="button" class="mobile-nav-close" id="menuClose" aria-label="Close navigation menu">×</button>
       <div class="brand"><div class="brand-mark" aria-hidden="true">✦</div><div><strong>GRAND LINE</strong><span>VAULT / OPTCG</span></div></div>
       <div class="side-label">YOUR WORKSPACE</div>
       <nav class="nav" id="nav">
@@ -31,8 +32,9 @@
       </nav>
       <div class="sidebar-bottom"><div class="tiny-dot"></div> <span>PRIVATE • CLOUD-FIRST</span><small>Version 1.4.1 · Camera Focus & Deck Intelligence</small></div>
     </aside>
+    <div id="sidebarBackdrop" class="sidebar-backdrop" hidden></div>
     <div class="workarea">
-      <header class="topbar"><div class="topbar-left"><button class="mobile-menu" id="menuToggle" aria-label="Toggle menu" type="button">☰</button><span class="eyebrow">MY COLLECTION / ONE PIECE CARD GAME</span></div><div class="top-actions"><button id="globalCloudStatus" type="button" class="cloud-pill" data-view="cloud" data-state="local" title="View cloud sync status">Local only</button><span id="catalogStatus" class="source-status">Connecting to catalog…</span><button class="button btn-ghost small" id="backupBtn" type="button">↓ Backup</button></div></header>
+      <header class="topbar"><div class="topbar-left"><button class="mobile-menu" id="menuToggle" aria-label="Open menu" aria-controls="nav" aria-expanded="false" type="button">☰</button><span class="eyebrow">MY COLLECTION / ONE PIECE CARD GAME</span></div><div class="top-actions"><button id="globalCloudStatus" type="button" class="cloud-pill" data-view="cloud" data-state="local" title="View cloud sync status">Local only</button><span id="catalogStatus" class="source-status">Connecting to catalog…</span><button class="button btn-ghost small" id="backupBtn" type="button">↓ Backup</button></div></header>
       <main id="app" tabindex="-1"></main>
       <footer class="footer">Not affiliated with Bandai. Card information and art belong to their respective owners. • One shared collection, stored in your private Supabase project. Local data is read-only cache.</footer>
     </div>
