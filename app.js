@@ -2089,10 +2089,13 @@ function scanVariantControls(id,options){
     }
     if(type==='rename-deck'){const d=selectedDeck();if(!d)return;const name=String(f.get('name')||'').trim();if(!name)return;d.name=name.slice(0,100);d.updatedAt=dateNow();persist();closeModal();render();return;}
     if(type==='scan-add'){
-      const id=baseCardId(safeId(f.get('cardId'))),qty=qtyValue(f.get('qty')),loc=String(f.get('locationId')),slot=String(f.get('slot')||'').trim();
-      if(!isCardCode(id)||!qty||!locationById(loc)){toast('Check the printed card ID, quantity and location.',true);return;}
-      const known=catalogCard(id),name=known?.name||String(f.get('name')||'').trim()||id;
-      if(addCopies(id,name,qty,loc,slot,'',known?.rarity||'',known?.colors||'',false)){
+      const baseId=baseCardId(safeId(f.get('cardId'))),rawQty=String(f.get('qty')||'').trim(),qty=qtyValue(rawQty||'1'),loc=String(f.get('locationId')),slot=String(f.get('slot')||'').trim();
+      if(!isCardCode(baseId)||!qty||!locationById(loc)){toast('Check the printed card ID, quantity and location.',true);return;}
+      const isRare=f.get('rareArtwork')==='yes',variantId=safeId(f.get('variantId'));
+      const variant=isRare?variantOptions(baseId).find(c=>c.id===variantId&&c.id!==baseId):null;
+      if(isRare&&!variant){toast('Select a verified alternate-art version before saving.',true);return;}
+      const id=variant?.id||baseId,known=catalogCard(baseId),name=known?.name||String(f.get('name')||'').trim()||baseId;
+      if(addCopies(id,name,qty,loc,slot,'',variant?.rarity||known?.rarity||'',known?.colors||'',false)){
         scanner.lastLocationId=loc;localStorage.setItem(SCANNER_BOX_KEY,loc);scanner.lastSlot=slot;
         setScanStatus('Saving card to shared cloud…');
         const saveButton=form.querySelector('button[type=submit]');if(saveButton)saveButton.disabled=true;
@@ -2100,7 +2103,7 @@ function scanVariantControls(id,options){
           if(!ok){if(saveButton)saveButton.disabled=false;toast('Card was NOT saved. Check Cloud sync and retry.',true);return;}
           scanner.saved+=qty;scanner.dialogOpen=false;scanner.matchId='';closeModal();
           const count=document.querySelector('#scanSaved');if(count)count.textContent=fmt(scanner.saved);
-          scanner.autoPaused=false;scanner.autoIgnoreId=id;scanner.autoClearFrames=0;scanner.autoHistory=[];
+          scanner.autoPaused=false;scanner.autoIgnoreId=baseId;scanner.autoClearFrames=0;scanner.autoHistory=[];
           setScanResult('');setScanStatus(`Cloud saved ${qty} × ${id} (${name}). Remove this card and present the next one.`);updateScanButtons();scheduleAutoScan(450);
           toast(`Cloud saved ${qty} × ${id}.`);establishCloud({silent:true});
         });
@@ -2201,9 +2204,19 @@ function scanVariantControls(id,options){
     if(e.target.id==='scanCameraChoice'){selectCameraDevice(e.target.value).catch(err=>setScanStatus('Camera switch failed: '+(err.message||err)));return;}
     if(e.target.id==='scanCameraZoom'){changeCameraZoom(e.target.value).catch(err=>setScanStatus('Zoom failed: '+(err.message||err)));return;}
     if(e.target.id==='scanPhoto' && e.target.files?.[0]){const file=e.target.files[0];e.target.value='';recognizePhoto(file);}
-    if(e.target.id==='scanVariantSelect'){const input=document.querySelector('#scanCardId');if(input){input.value=e.target.value;syncScanCard();}}
+    if(e.target.id==='scanVariantSelect'||e.target.id==='scanRareArtwork'){syncScanCard();return;}
     if(e.target.id==='scanCandidateSelect'){const input=document.querySelector('#scanCardId');if(input){input.value=e.target.value;syncScanCard();}}
     if(e.target.id==='scanCardId'){syncScanCard();}
+  });
+  document.addEventListener('focusin',e=>{
+    if(e.target.matches?.('.scan-qty-input')&&e.target.value==='1'){
+      e.target.value='';e.target.dataset.defaultOne='yes';
+    }
+  });
+  document.addEventListener('focusout',e=>{
+    if(e.target.matches?.('.scan-qty-input')&&e.target.dataset.defaultOne==='yes'&&!String(e.target.value).trim()){
+      e.target.value='1';
+    }
   });
   document.addEventListener('input',e=>{if(e.target.id==='scanCardId')syncScanCard();});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modalLayer.childElementCount){if(scanner.dialogOpen)resumeScanning({message:'Confirmation dismissed. Scanning resumes.'});else closeModal();}});
