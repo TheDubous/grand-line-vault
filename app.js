@@ -864,8 +864,20 @@
     renderScanEditor(id,manual);
     setScanResult('');
   }
+function scanVariantControls(id,options){
+  const alternate=options.filter(c=>c.id!==id);
+  const opts=alternate.map((c,i)=>`<option value="${escapeHtml(c.id)}">${escapeHtml(c.id)} · ${escapeHtml(c.rarity||'Alt art')} · Version ${i+1}</option>`).join('');
+  return `<div class="scan-variant-panel"><label class="scan-special-toggle">
+    <input type="checkbox" id="scanRareArtwork" name="rareArtwork" value="yes" ${alternate.length?'':'disabled'}>
+    <span>Rare / alternate artwork</span></label>
+    <div id="scanVariantWrap" class="scan-variant-options" hidden>
+      <label>Select artwork version
+        <select class="select" name="variantId" id="scanVariantSelect">${opts}</select>
+      </label><small id="scanVariantHelp">Check that the artwork in the preview matches your physical card.</small>
+    </div>${alternate.length?'':'<small class="scan-variant-unavailable">No verified alternate-art versions for this card in the current English catalog.</small>'}</div>`;
+}
   function renderScanEditor(detectedId='',manual=false){
-    const id=baseCardId(safeId(detectedId)),known=catalogCard(id),variants=[];
+    const id=baseCardId(safeId(detectedId)),known=catalogCard(id),variants=variantOptions(id);
     scanner.matchId=id;
     const nameChoices=!id&&scanner.nameCandidates.length?`<label class="scan-candidate-label">Detected name: ${escapeHtml(scanner.detectedName)} — choose the matching card ID<select id="scanCandidateSelect" class="select"><option value="">Choose card ID…</option>${scanner.nameCandidates.slice(0,50).map(c=>`<option value="${escapeHtml(baseCardId(c.id))}">${escapeHtml(baseCardId(c.id))} · ${escapeHtml(c.name)} · ${escapeHtml(c.colors||'')}</option>`).join('')}</select></label>`:'';
     const pic=scanImageHtml(id,known);
@@ -873,7 +885,7 @@
     scanModal(`<div class="scan-popup-eyebrow">${manual?'MANUAL CARD MATCH':'CARD FOUND'}</div><h2>${manual?'Enter the card number':'Is this your card?'}</h2>
       <form data-form="scan-add" class="scan-add-form">
       <div class="scan-match-card scan-popup-match">${pic}<div><strong id="scanMatchName">${escapeHtml(known?.name||'Card not in catalog')}</strong><span id="scanMatchMeta">${escapeHtml((id||'Unknown ID')+(known?.colors?' · '+known.colors:''))}</span><small id="scanOwnedCount">${fmt(qtyFor(id))} already owned</small>${ambiguous?'<small class="scan-art-warning">Catalog picture unavailable. Confirm the ID before saving.</small>':''}</div></div>
-      ${nameChoices}<div class="scan-fields-two"><label>Copies<input class="field" name="qty" type="number" min="1" max="${MAX_QTY}" value="1" required /></label><label>Box<select class="select" name="locationId">${locationOptions(scanner.lastLocationId)}</select></label></div>
+      ${nameChoices}${scanVariantControls(id,variants)}<div class="scan-fields-two"><label>Copies<input class="field scan-qty-input" name="qty" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" enterkeyhint="done" value="1" required aria-label="Number of copies" /></label><label>Box<select class="select" name="locationId">${locationOptions(scanner.lastLocationId)}</select></label></div>
       <details class="scan-advanced"><summary>Wrong ID or name? Correct it</summary><div class="form-fields"><label>Printed card ID<input id="scanCardId" class="field" name="cardId" maxlength="40" required spellcheck="false" autocapitalize="characters" placeholder="OP05-015" value="${escapeHtml(id)}" /></label>
       <label>Card name<input class="field" id="scanCardName" name="name" maxlength="150" value="${escapeHtml(known?.name||id)}" placeholder="Card name" /></label><label>Optional box slot<input class="field" name="slot" maxlength="100" value="${escapeHtml(scanner.lastSlot)}" placeholder="Optional" /></label></div></details>
       <div class="scan-confirm-buttons scan-save-buttons"><button class="button btn-outline" type="button" data-action="scan-reject">No · scan again</button><button class="button btn-primary" type="submit">✓ Add & next card</button></div>
