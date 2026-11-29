@@ -893,17 +893,49 @@ function scanVariantControls(id,options){
     // Hidden detail controls stay in the same FORM for a one-tap positive path.
   }
   function syncScanCard(){
-    const input=document.querySelector('#scanCardId');if(!input)return;
-    const id=baseCardId(safeId(input.value)),known=catalogCard(id),variants=[];
-    const wrap=document.querySelector('#scanVariantWrap'),select=document.querySelector('#scanVariantSelect');
-    if(wrap&&select){wrap.hidden=variants.length<=1;select.innerHTML=variants.map(c=>`<option value="${escapeHtml(c.id)}" ${c.id===id?'selected':''}>${escapeHtml(c.id)} · ${escapeHtml(c.name)}</option>`).join('');}
-    const name=document.querySelector('#scanCardName');if(name&&(!name.dataset.custom||name.value===name.dataset.previous)){name.value=known?.name||id;name.dataset.previous=name.value;}
-    const matchName=document.querySelector('#scanMatchName'),matchMeta=document.querySelector('#scanMatchMeta'),owned=document.querySelector('#scanOwnedCount'),img=document.querySelector('#scanMatchImage');
-    if(matchName)matchName.textContent=known?.name||id||'Enter card ID';
-    if(matchMeta)matchMeta.textContent=(id||'Unknown ID')+(known?.colors?' · '+known.colors:'');
-    if(owned)owned.textContent=`${fmt(qtyFor(id))} copies owned`;
-    if(img){img.dataset.fallbackSrc=imageUrl(id);img.dataset.attempt='0';img.src=known?.image||imageUrl(id);img.alt='Catalog image of '+(known?.name||id||'card');img.hidden=false;const fallback=img.parentElement?.querySelector('.scan-art-fallback');if(fallback)fallback.hidden=true;}
+  const input=document.querySelector('#scanCardId');if(!input)return;
+  const id=baseCardId(safeId(input.value)),known=catalogCard(id);
+  const variants=variantOptions(id).filter(c=>c.id!==id);
+  const toggle=document.querySelector('#scanRareArtwork');
+  const wrap=document.querySelector('#scanVariantWrap'),select=document.querySelector('#scanVariantSelect');
+  if(toggle){
+    toggle.disabled=!variants.length;
+    if(!variants.length)toggle.checked=false;
   }
+  if(wrap&&select){
+    if(select.dataset.card!==id){
+      select.innerHTML=variants.map((c,i)=>`<option value="${escapeHtml(c.id)}">${escapeHtml(c.id)} · ${escapeHtml(c.rarity||'Alt art')} · Version ${i+1}</option>`).join('');
+      select.dataset.card=id;
+    }
+    wrap.hidden=!toggle?.checked||!variants.length;
+  }
+  const selected=toggle?.checked?variants.find(c=>c.id===select?.value):null;
+  const actualId=selected?.id||id;
+  const name=document.querySelector('#scanCardName');
+  if(name&&(!name.dataset.custom||name.value===name.dataset.previous)){
+    name.value=known?.name||id;name.dataset.previous=name.value;
+  }
+  const matchName=document.querySelector('#scanMatchName'),
+    matchMeta=document.querySelector('#scanMatchMeta'),
+    owned=document.querySelector('#scanOwnedCount'),
+    img=document.querySelector('#scanMatchImage'),
+    help=document.querySelector('#scanVariantHelp');
+  if(matchName)matchName.textContent=known?.name||id||'Enter card ID';
+  if(matchMeta)matchMeta.textContent=(actualId||'Unknown ID')+
+    (known?.colors?' · '+known.colors:'')+(selected?' · Alternate art':'');
+  if(owned)owned.textContent=`${fmt(qtyFor(actualId))} copies of this version owned`;
+  if(help)help.textContent=selected?.image?'Compare the alternate-art picture against your card.':
+    'Artwork unavailable for this printing. Confirm the version ID carefully.';
+  if(img){
+    img.dataset.fallbackSrc=imageUrl(actualId);
+    img.dataset.attempt='0';
+    img.src=selected?.image||known?.image||imageUrl(id);
+    img.alt='Catalog image of '+(known?.name||id||'card')+(selected?' alternate version':'');
+    img.hidden=false;
+    const fallback=img.parentElement?.querySelector('.scan-art-fallback');
+    if(fallback)fallback.hidden=true;
+  }
+}
 
   function dashboardView() {
     const total=allQty(), locations=state.data.locations;
