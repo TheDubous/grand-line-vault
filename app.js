@@ -108,7 +108,7 @@
   }
   const SCANNER_BOX_KEY = 'grand-line-vault-last-box-v1';
   const SCANNER_AUTO_KEY = 'grand-line-vault-auto-enabled';
-  const scanner = {stream:null,worker:null,workerLoading:null,scriptLoading:null,busy:false,session:0,lastLocationId:(localStorage.getItem(SCANNER_BOX_KEY)||'box-1'),lastSlot:'',saved:0, autoEnabled:localStorage.getItem(SCANNER_AUTO_KEY)!=='off', autoPaused:false, autoTimer:null, scanToken:0, autoHistory:[], autoCandidateKey:'', autoCandidateSeenAt:0, autoCandidateHits:0, autoAttempt:0, autoIgnoreId:'', autoClearFrames:0, facing:'environment', cameraDeviceId:'', cameraDevices:[], cameraGeneration:0, cameraInfo:'', focusInfo:'', zoomSupport:null, zoomValue:1, dialogOpen:false, matchId:'', nameCandidates:[], detectedName:''};
+  const scanner = {stream:null,worker:null,workerLoading:null,scriptLoading:null,busy:false,session:0,lastLocationId:(localStorage.getItem(SCANNER_BOX_KEY)||'box-1'),lastSlot:'',saved:0, autoEnabled:localStorage.getItem(SCANNER_AUTO_KEY)!=='off', autoPaused:false, autoTimer:null, scanToken:0, autoHistory:[], autoCandidateKey:'', autoCandidateSeenAt:0, autoCandidateHits:0, autoAttempt:0, autoIgnoreId:'', autoClearFrames:0, facing:'environment', resumeAfterVisibility:false, beforeModalScroll:0, cameraDeviceId:'', cameraDevices:[], cameraGeneration:0, cameraInfo:'', focusInfo:'', zoomSupport:null, zoomValue:1, dialogOpen:false, matchId:'', nameCandidates:[], detectedName:''};
   const state = {view:'dashboard', data:loadData(), catalog:[], loaded:false, catalogError:'', catalogLoadedAt:null, query:'', color:'all', colors:new Set(), set:'all', perPage:48, inventoryQuery:'', inventoryLocation:'all', bulkInventoryIds:new Set(), bulkCatalogIds:new Set(), deckAvailability:'all', deckValidOnly:false, deckMobileTab:'pool', deckPickOpen:false, deckPick:{deckId:'',checked:new Set()}, activeDeckId:'', intel:{feed:[],loaded:false,error:'',ref:null,draft:null,changes:[],mode:'exact',leaderFilter:'owned',maxMissing:10,playstyle:'balanced',display:20}, filters: {effect:'',effectMode:'all',effectTarget:'both',trait:'',traitMode:'any',category:'all',rarity:'all',attribute:'all',counter:'all',powerMin:'',powerMax:'',costs:new Set(),ownedOnly:false,sort:'id',hideVariants:false}};
   const CLOUD_KEY = 'grand-line-vault-cloud-settings-v1';
 
@@ -233,7 +233,7 @@
     return pageHeading('FAST CARD ENTRY','Scan your cards','Keep the name inside the pink window and the printed code inside the blue window. Use automatic recognition, or turn Auto OFF to use only Capture card.',`<button class="button btn-outline" data-view="inventory" type="button">View inventory →</button>`)+
     `<div class="scanner-layout"><section class="panel scanner-panel">
       <div class="scan-preview" id="scanPreview"><video id="scanVideo" autoplay playsinline muted></video><div class="scan-placeholder" id="scanPlaceholder"><span class="scan-camera-icon">◎</span><strong>Point your camera at one card</strong><small>Align its printed name and ID with the two colored windows.</small></div><div class="scan-name-target scan-ocr-target" aria-hidden="true"><span>NAME</span></div><div class="scan-id-target scan-ocr-target" aria-hidden="true"><span>ID</span></div></div>
-      <div class="scan-guide-legend" aria-hidden="true"><span><i></i>Card name</span><span><i class="id-swatch"></i>Printed ID</span></div><p class="scan-hint">Only the name and ID need to be readable. The whole card does not have to fit inside an outline.</p><div class="scanner-controls"><button class="button btn-primary" type="button" id="scanStart" data-action="start-camera">◎ Start camera</button><button class="button btn-primary" type="button" id="scanCapture" data-action="capture-card" disabled>▣ Capture card</button><button class="button btn-outline scan-auto-state" id="scanAuto" data-action="toggle-auto" type="button" aria-pressed="${scanner.autoEnabled}">Automatic scan: ${scanner.autoEnabled?'ON':'OFF'}</button><button class="button btn-outline" type="button" id="scanFlip" data-action="flip-camera" disabled>⇄ Flip</button><button class="button btn-ghost" type="button" id="scanStop" data-action="stop-camera" disabled>Stop</button></div>
+      <div class="scan-guide-legend" aria-hidden="true"><span><i></i>Card name</span><span><i class="id-swatch"></i>Printed ID</span></div><p class="scan-hint">Only the name and ID need to be readable. The whole card does not have to fit inside an outline.</p><div class="scanner-controls"><button class="button btn-primary" type="button" id="scanStart" data-action="start-camera">◎ Start camera</button><button class="button btn-primary" type="button" id="scanCapture" data-action="capture-card" disabled>▣ Capture card</button><button class="button btn-outline scan-auto-state" id="scanAuto" data-action="toggle-auto" type="button" aria-pressed="${scanner.autoEnabled}">Automatic scan: ${scanner.autoEnabled?'ON':'OFF'}</button><button class="button btn-ghost" type="button" id="scanStop" data-action="stop-camera" disabled>Stop</button></div>
       <div class="scan-camera-settings" id="scanCameraSettings"><label class="scan-camera-choice" id="scanCameraChoiceLabel" hidden>Camera lens <select class="select" id="scanCameraChoice" aria-label="Choose camera lens"><option value="">Auto rear (default)</option></select></label><label class="scan-camera-zoom" id="scanCameraZoomLabel" hidden>Supported zoom <select class="select" id="scanCameraZoom" aria-label="Choose supported camera zoom"></select></label><button class="button btn-outline small" type="button" data-action="refocus-camera" id="scanRefocus" disabled>↻ Refocus / restart</button></div><p class="scan-camera-detail" id="scanCameraDetail" aria-live="polite">Camera details will appear after permission. If card text is blurry, hold the phone about 20–30 cm away and use bright, even lighting.</p><label class="photo-import button btn-outline">↥ Use photo instead<input id="scanPhoto" type="file" accept="image/*" capture="environment" /></label>
       <p class="scan-status" id="scanStatus" role="status" aria-live="polite">Start the camera. Detection will suggest a card automatically, or tap Capture card.</p>
       <div class="scan-session"><strong>Cards saved in this session: <span id="scanSaved">${fmt(scanner.saved)}</span></strong><span id="scanResult"></span></div>
@@ -274,11 +274,10 @@
   function updateScanButtons() {
     if(state.view!=='scan')return;
     const ready=Boolean(scanner.stream)&&!scanner.busy;
-    const capture=document.querySelector('#scanCapture'),start=document.querySelector('#scanStart'),stop=document.querySelector('#scanStop'),auto=document.querySelector('#scanAuto'),flip=document.querySelector('#scanFlip');
+    const capture=document.querySelector('#scanCapture'),start=document.querySelector('#scanStart'),stop=document.querySelector('#scanStop'),auto=document.querySelector('#scanAuto');
     if(capture)capture.disabled=!ready;
     if(start){start.disabled=scanner.busy||!!scanner.stream;start.textContent=scanner.stream?'Camera running':'◎ Start rear camera';}
     if(stop)stop.disabled=!scanner.stream;
-    if(flip)flip.disabled=!scanner.stream||scanner.busy;
     const refocus=document.querySelector('#scanRefocus');if(refocus)refocus.disabled=!scanner.stream||scanner.busy;
     const device=document.querySelector('#scanCameraChoice');if(device)device.disabled=scanner.busy;
     const zoom=document.querySelector('#scanCameraZoom');if(zoom)zoom.disabled=!scanner.stream||scanner.busy;
@@ -408,8 +407,8 @@
     if(state.view!=='scan'||!scanner.stream||!scanner.autoEnabled||scanner.autoPaused||scanner.busy||document.hidden)return;
     scanner.autoTimer=setTimeout(()=>{scanner.autoTimer=null;runAutoScan();},delay);
   }
-  function stopCamera(){
-    clearAutoTimer();scanner.scanToken++;scanner.cameraGeneration++;clearAutoProgress();scanner.autoPaused=false;scanner.autoIgnoreId='';
+  function stopCamera({preserveDialog=false}={}){
+    clearAutoTimer();scanner.scanToken++;scanner.cameraGeneration++;clearAutoProgress();scanner.autoPaused=Boolean(preserveDialog&&scanner.dialogOpen);if(!preserveDialog)scanner.autoIgnoreId='';
     const current=scanner.stream;scanner.stream=null;
     if(current)current.getTracks().forEach(track=>track.stop());
     scanner.zoomSupport=null;scanner.cameraDevices=[];
@@ -1938,7 +1937,6 @@
       item.qty+=action==='plus'?1:-1;item.updatedAt=dateNow();persist();render();return;
     }
     if(action==='start-camera'){startCamera();return;}
-    if(action==='flip-camera'){flipCamera();return;}
     if(action==='refocus-camera'){refocusCamera().catch(err=>setScanStatus('Refocus unavailable: '+(err.message||err)));return;}
     if(action==='stop-camera'){stopCamera();updateScanButtons();setScanStatus('Camera stopped. You can start it again or choose a photo.');return;}
     if(action==='capture-card'){captureCard();return;}
