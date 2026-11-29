@@ -109,7 +109,7 @@
   const SCANNER_BOX_KEY = 'grand-line-vault-last-box-v1';
   const SCANNER_AUTO_KEY = 'grand-line-vault-auto-enabled';
   const scanner = {stream:null,worker:null,workerLoading:null,scriptLoading:null,busy:false,session:0,lastLocationId:(localStorage.getItem(SCANNER_BOX_KEY)||'box-1'),lastSlot:'',saved:0, autoEnabled:localStorage.getItem(SCANNER_AUTO_KEY)!=='off', autoPaused:false, autoTimer:null, scanToken:0, autoHistory:[], autoCandidateKey:'', autoCandidateSeenAt:0, autoCandidateHits:0, autoAttempt:0, autoIgnoreId:'', autoClearFrames:0, facing:'environment', resumeAfterVisibility:false, beforeModalScroll:0, cameraDeviceId:'', cameraDevices:[], cameraGeneration:0, cameraInfo:'', focusInfo:'', zoomSupport:null, zoomValue:1, dialogOpen:false, matchId:'', nameCandidates:[], detectedName:''};
-  const state = {view:'dashboard', data:loadData(), catalog:[], loaded:false, catalogError:'', catalogLoadedAt:null, query:'', color:'all', colors:new Set(), set:'all', perPage:48, inventoryQuery:'', inventoryLocation:'all', bulkInventoryIds:new Set(), bulkCatalogIds:new Set(), deckAvailability:'all', deckValidOnly:false, deckMobileTab:'pool', deckPickOpen:false, deckPick:{deckId:'',checked:new Set()}, activeDeckId:'', intel:{feed:[],loaded:false,error:'',ref:null,draft:null,changes:[],mode:'exact',leaderFilter:'owned',maxMissing:10,playstyle:'balanced',display:20}, filters: {effect:'',effectMode:'all',effectTarget:'both',trait:'',traitMode:'any',category:'all',rarity:'all',attribute:'all',counter:'all',powerMin:'',powerMax:'',costs:new Set(),ownedOnly:false,sort:'id',hideVariants:false}};
+  const state = {view:'dashboard', data:loadData(), catalog:[], catalogVariants:[], loaded:false, catalogError:'', catalogLoadedAt:null, query:'', color:'all', colors:new Set(), set:'all', perPage:48, inventoryQuery:'', inventoryLocation:'all', bulkInventoryIds:new Set(), bulkCatalogIds:new Set(), deckAvailability:'all', deckValidOnly:false, deckMobileTab:'pool', deckPickOpen:false, deckPick:{deckId:'',checked:new Set()}, activeDeckId:'', intel:{feed:[],loaded:false,error:'',ref:null,draft:null,changes:[],mode:'exact',leaderFilter:'owned',maxMissing:10,playstyle:'balanced',display:20}, filters: {effect:'',effectMode:'all',effectTarget:'both',trait:'',traitMode:'any',category:'all',rarity:'all',attribute:'all',counter:'all',powerMin:'',powerMax:'',costs:new Set(),ownedOnly:false,sort:'id',hideVariants:false}};
   const CLOUD_KEY = 'grand-line-vault-cloud-settings-v1';
 
   // v1.2: Supabase is the only editable source; localStorage is read-only cache.
@@ -836,7 +836,8 @@
   function variantOptions(baseId) {
     if(!baseId)return [];
     const base=baseId.replace(/_p\d+$/i,'');
-    return state.catalog.filter(c=>c.id===base||c.id.startsWith(`${base}_p`)).sort((a,b)=>a.id.localeCompare(b.id,undefined,{numeric:true}));
+    return [...state.catalog.filter(c=>c.id===base),...state.catalogVariants.filter(c=>baseCardId(c.id)===base)]
+      .sort((a,b)=>a.id.localeCompare(b.id,undefined,{numeric:true}));
   }
   // Scan confirmations live in the modal layer above the camera, not in the
   // below-camera result column. Camera remains open but automatic OCR pauses.
@@ -2183,6 +2184,7 @@
       effect:String(c.effect||''),trigger:String(c.trigger||''),
       image:typeof c.image==='string'&&/^https:\/\//.test(c.image)?c.image:''
     })).filter(c=>validId(c.id)&&c.name).sort((a,b)=>a.id.localeCompare(b.id,undefined,{numeric:true}));
+    state.catalogVariants=full.filter(c=>c.id!==baseCardId(c.id)&&/_p\d+$/i.test(c.id));
     const byBase=new Map();for(const c of full){const base=baseCardId(c.id);if(!byBase.has(base)||c.id===base)byBase.set(base,{...c,id:base});}
     return [...byBase.values()].sort((a,b)=>a.id.localeCompare(b.id,undefined,{numeric:true}));
   }
@@ -2202,7 +2204,7 @@
       const byId=new Map(cards.map(c=>[c.id,c]));let modified=false;
       for(const entry of state.data.entries){const match=byId.get(entry.cardId);if(match&&entry.name===entry.cardId){entry.name=match.name;entry.rarity=match.rarity;entry.colors=match.colors;modified=true;}}
       if(modified&&(!sync.config||!sync.user))persist();
-    }catch(err){state.catalog=fallbackCards;state.loaded=false;state.catalogError=err.message;
+    }catch(err){state.catalog=fallbackCards;state.catalogVariants=[];state.loaded=false;state.catalogError=err.message;
       catalogStatus.textContent='Catalog offline · limited search';catalogStatus.className='source-status offline';
       toast('Full card catalog unavailable. Saved inventory and decks still work.',true);
     }finally{clearTimeout(timeout);if(state.view!=='scan')render();}
