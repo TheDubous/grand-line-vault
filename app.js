@@ -446,7 +446,7 @@
     if(scanner.stream||scanner.busy||scanner.cameraStarting)return;
     scanner.cameraStarting=true;
     if(!navigator.mediaDevices?.getUserMedia){
-      setScanStatus('Live camera is not available here. Open GitHub Pages over HTTPS or use Take / upload photo.');return;
+      scanner.cameraStarting=false;setScanStatus('Live camera is not available here. Open GitHub Pages over HTTPS or use Take / upload photo.');return;
     }
     const session=scanner.session,generation=scanner.cameraGeneration;
     setScanStatus(scanner.cameraDeviceId?'Opening the selected camera lens…':'Requesting permission for the camera…');
@@ -847,13 +847,24 @@
     return `<div class="scan-popup-art"><img class="scan-confirm-image" id="scanMatchImage" data-fallback-src="${escapeHtml(imageUrl(id))}" data-attempt="0" src="${escapeHtml(src)}" alt="Catalog image of ${escapeHtml(known?.name||id||'card')}"/><div class="scan-art-fallback" hidden>Card image unavailable</div></div>`;
   }
   function scanModal(content,step){
+    if(!scanner.dialogOpen)scanner.beforeModalScroll=Math.max(0,Number(window.scrollY)||0);
     scanner.dialogOpen=true;scanner.autoPaused=true;clearAutoTimer();
     modalLayer.innerHTML=`<div class="modal-overlay scan-modal-overlay" id="modalOverlay"><section class="modal scan-modal" role="dialog" aria-modal="true" aria-label="${step==='confirm'?'Confirm detected card':'Add scanned card'}"><button class="modal-close" type="button" data-action="scan-reject" aria-label="Close card scanner dialog">×</button>${content}</section></div>`;
     const first=modalLayer.querySelector(step==='edit'?'.scan-save-buttons [type="submit"]':'[data-action="scan-reject"]');
     first?.focus({preventScroll:true});
   }
+  function restoreScanViewport(){
+    if(state.view!=='scan')return;
+    document.activeElement?.blur?.();
+    const y=scanner.beforeModalScroll;
+    setTimeout(()=>{
+      if(state.view!=='scan'||modalLayer.childElementCount)return;
+      try{window.scrollTo?.({top:y,behavior:'instant'});}
+      catch{window.scrollTo?.(0,y);}
+    },180);
+  }
   function resumeScanning({ignoreId='',message='Ready for the next card.'}={}){
-    scanner.dialogOpen=false;scanner.matchId='';closeModal();
+    scanner.dialogOpen=false;scanner.matchId='';closeModal();restoreScanViewport();
     scanner.autoPaused=false;scanner.autoIgnoreId=ignoreId;scanner.autoClearFrames=0;
     scanner.scanToken++;clearAutoProgress();
     setScanResult('');setScanStatus(message);updateScanButtons();scheduleAutoScan(380);
@@ -2113,7 +2124,7 @@ function scanVariantControls(id,options){
         const saveButton=form.querySelector('button[type=submit]');if(saveButton)saveButton.disabled=true;
         waitForCloudSave().then(ok=>{
           if(!ok){if(saveButton)saveButton.disabled=false;toast('Card was NOT saved. Check Cloud sync and retry.',true);return;}
-          scanner.saved+=qty;scanner.dialogOpen=false;scanner.matchId='';closeModal();
+          scanner.saved+=qty;scanner.dialogOpen=false;scanner.matchId='';closeModal();restoreScanViewport();
           const count=document.querySelector('#scanSaved');if(count)count.textContent=fmt(scanner.saved);
           scanner.autoPaused=false;scanner.autoIgnoreId=baseId;scanner.autoClearFrames=0;scanner.autoHistory=[];
           setScanResult('');setScanStatus(`Cloud saved ${qty} × ${id} (${name}). Remove this card and present the next one.`);updateScanButtons();scheduleAutoScan(450);
