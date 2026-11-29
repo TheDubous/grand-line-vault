@@ -1806,11 +1806,22 @@ function scanVariantControls(id,options){
     a.href=href;a.download=`grand-line-vault-${new Date().toISOString().slice(0,10)}.json`;a.click();
     setTimeout(()=>URL.revokeObjectURL(href),3000);toast('Backup file downloaded.');
   }
+  function setMenuOpen(open){
+    const sidebar=document.querySelector('.sidebar');
+    const toggle=document.querySelector('#menuToggle');
+    const backdrop=document.querySelector('#sidebarBackdrop');
+    if(!sidebar||!toggle)return;
+    const active=Boolean(open);
+    sidebar.classList.toggle('open',active);
+    toggle.setAttribute('aria-expanded',String(active));
+    toggle.setAttribute('aria-label',active?'Close menu':'Open menu');
+    if(backdrop)backdrop.hidden=!active;
+  }
   function setView(next) {
     if(!views.has(next)) return;
-    if(next===state.view){document.querySelector('.sidebar').classList.remove('open');return;}
+    if(next===state.view){setMenuOpen(false);return;}
     if(state.view==='scan' && next!=='scan'){scanner.dialogOpen=false;scanner.matchId='';closeModal();stopCamera();scanner.session++;scanner.busy=false;}
-    state.view=next;document.querySelector('.sidebar').classList.remove('open');
+    state.view=next;setMenuOpen(false);
     render();if(next==='intelligence'&&!state.intel.loaded)loadDeckIntelligence();window.scrollTo({top:0,behavior:'instant'});
   }
 
@@ -2221,7 +2232,15 @@ function scanVariantControls(id,options){
   document.addEventListener('input',e=>{if(e.target.id==='scanCardId')syncScanCard();});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modalLayer.childElementCount){if(scanner.dialogOpen)resumeScanning({message:'Confirmation dismissed. Scanning resumes.'});else closeModal();}});
   modalLayer.addEventListener('click',e=>{if(e.target.id==='modalOverlay'){if(scanner.dialogOpen)resumeScanning({message:'Confirmation dismissed. Scanning resumes.'});else closeModal();}});
-  document.querySelector('#menuToggle').addEventListener('click',()=>document.querySelector('.sidebar').classList.toggle('open'));
+  document.querySelector('#menuToggle').addEventListener('click',()=>{
+    setMenuOpen(!document.querySelector('.sidebar')?.classList.contains('open'));
+  });
+  document.querySelector('#menuClose')?.addEventListener('click',()=>setMenuOpen(false));
+  document.querySelector('#sidebarBackdrop')?.addEventListener('click',()=>setMenuOpen(false));
+  window.addEventListener('resize',()=>{if(window.innerWidth>690)setMenuOpen(false);});
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&!modalLayer.childElementCount)setMenuOpen(false);
+  });
   document.querySelector('#backupBtn').addEventListener('click',downloadBackup);
   document.addEventListener('visibilitychange',()=>{if(document.hidden && scanner.stream){stopCamera();updateScanButtons();setScanStatus('Camera paused. Press Start camera to resume.');}});
   window.addEventListener('pagehide',()=>{stopCamera();if(scanner.worker)scanner.worker.terminate();});
