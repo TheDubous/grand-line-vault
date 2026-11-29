@@ -1939,6 +1939,7 @@
     }
     if(action==='start-camera'){startCamera();return;}
     if(action==='flip-camera'){flipCamera();return;}
+    if(action==='refocus-camera'){refocusCamera().catch(err=>setScanStatus('Refocus unavailable: '+(err.message||err)));return;}
     if(action==='stop-camera'){stopCamera();updateScanButtons();setScanStatus('Camera stopped. You can start it again or choose a photo.');return;}
     if(action==='capture-card'){captureCard();return;}
     if(action==='toggle-auto'){
@@ -2154,6 +2155,8 @@
     if(e.target.id==='reserveDeck'){const d=selectedDeck();if(d){d.reserved=e.target.checked;d.updatedAt=dateNow();persist();render();}}
     if(e.target.id==='savedFilterPreset'){const p=state.data.presets.find(x=>x.id===e.target.value);if(p)applySavedPreset(p);}
     if(e.target.id==='inventoryLocation'){state.inventoryLocation=e.target.value;render();}
+    if(e.target.id==='scanCameraChoice'){selectCameraDevice(e.target.value).catch(err=>setScanStatus('Camera switch failed: '+(err.message||err)));return;}
+    if(e.target.id==='scanCameraZoom'){changeCameraZoom(e.target.value).catch(err=>setScanStatus('Zoom failed: '+(err.message||err)));return;}
     if(e.target.id==='scanPhoto' && e.target.files?.[0]){const file=e.target.files[0];e.target.value='';recognizePhoto(file);}
     if(e.target.id==='scanVariantSelect'){const input=document.querySelector('#scanCardId');if(input){input.value=e.target.value;syncScanCard();}}
     if(e.target.id==='scanCandidateSelect'){const input=document.querySelector('#scanCardId');if(input){input.value=e.target.value;syncScanCard();}}
