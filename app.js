@@ -416,12 +416,6 @@
     const placeholder=document.querySelector('#scanPlaceholder');if(placeholder)placeholder.hidden=false;
     const preview=document.querySelector('#scanPreview');if(preview)preview.classList.remove('live');
   }
-  async function flipCamera(){
-    if(scanner.busy||!scanner.stream)return;
-    scanner.facing=scanner.facing==='environment'?'user':'environment';
-    scanner.cameraDeviceId='';scanner.zoomValue=1;
-    stopCamera();updateScanButtons();await startCamera();
-  }
   async function requestCameraStream(){
     const basic={width:{ideal:1920},height:{ideal:1080}};
     if(scanner.cameraDeviceId){
@@ -466,8 +460,10 @@
       document.querySelector('#scanPlaceholder').hidden=true;
       document.querySelector('#scanPreview').classList.add('live');
       const track=stream.getVideoTracks()[0],actualLens=track?.getSettings?.().facingMode;
-      setScanStatus(actualLens==='user'?'Front camera selected. Use Flip for the rear camera.':
-        scanner.autoEnabled?'Automatic scanning active. Hold NAME and ID in focus.':'Manual Capture mode. Press Capture card when both windows are sharp.');
+      if(actualLens==='user'||(/\b(front|facetime)\b/i.test(track?.label||'')&&!/\b(back|rear)\b/i.test(track?.label||''))){
+        stopCamera();updateScanButtons();setScanStatus('Front camera was selected unexpectedly. This scanner uses rear cameras only. Choose a rear lens or Use photo instead.');return;
+      }
+      setScanStatus(scanner.autoEnabled?'Automatic scanning active. Hold NAME and ID in focus.':'Manual Capture mode. Press Capture card when both windows are sharp.');
       updateScanButtons();scheduleAutoScan(scanner.cameraDeviceId?850:550);
       refreshCameraControls().catch(()=>{});
     }catch(err){
