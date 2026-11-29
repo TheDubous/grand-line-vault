@@ -1,4 +1,4 @@
-/* Grand Line Vault v1.2.6 — robust OCR and safe bulk actions.
+/* Grand Line Vault v1.4.1 — rear camera selection and focus diagnostics.
    Existing collections migrated by 01-CREATE-AND-MIGRATE.sql. */
 (() => {
   'use strict';
@@ -108,7 +108,7 @@
   }
   const SCANNER_BOX_KEY = 'grand-line-vault-last-box-v1';
   const SCANNER_AUTO_KEY = 'grand-line-vault-auto-enabled';
-  const scanner = {stream:null,worker:null,workerLoading:null,scriptLoading:null,busy:false,session:0,lastLocationId:(localStorage.getItem(SCANNER_BOX_KEY)||'box-1'),lastSlot:'',saved:0, autoEnabled:localStorage.getItem(SCANNER_AUTO_KEY)!=='off', autoPaused:false, autoTimer:null, scanToken:0, autoHistory:[], autoCandidateKey:'', autoCandidateSeenAt:0, autoCandidateHits:0, autoAttempt:0, autoIgnoreId:'', autoClearFrames:0, facing:'environment', dialogOpen:false, matchId:'', nameCandidates:[], detectedName:''};
+  const scanner = {stream:null,worker:null,workerLoading:null,scriptLoading:null,busy:false,session:0,lastLocationId:(localStorage.getItem(SCANNER_BOX_KEY)||'box-1'),lastSlot:'',saved:0, autoEnabled:localStorage.getItem(SCANNER_AUTO_KEY)!=='off', autoPaused:false, autoTimer:null, scanToken:0, autoHistory:[], autoCandidateKey:'', autoCandidateSeenAt:0, autoCandidateHits:0, autoAttempt:0, autoIgnoreId:'', autoClearFrames:0, facing:'environment', cameraDeviceId:'', cameraDevices:[], cameraGeneration:0, cameraInfo:'', focusInfo:'', zoomSupport:null, zoomValue:1, dialogOpen:false, matchId:'', nameCandidates:[], detectedName:''};
   const state = {view:'dashboard', data:loadData(), catalog:[], loaded:false, catalogError:'', catalogLoadedAt:null, query:'', color:'all', colors:new Set(), set:'all', perPage:48, inventoryQuery:'', inventoryLocation:'all', bulkInventoryIds:new Set(), bulkCatalogIds:new Set(), deckAvailability:'all', deckValidOnly:false, deckMobileTab:'pool', deckPickOpen:false, deckPick:{deckId:'',checked:new Set()}, activeDeckId:'', intel:{feed:[],loaded:false,error:'',ref:null,draft:null,changes:[],mode:'exact',leaderFilter:'owned',maxMissing:10,playstyle:'balanced',display:20}, filters: {effect:'',effectMode:'all',effectTarget:'both',trait:'',traitMode:'any',category:'all',rarity:'all',attribute:'all',counter:'all',powerMin:'',powerMax:'',costs:new Set(),ownedOnly:false,sort:'id',hideVariants:false}};
   const CLOUD_KEY = 'grand-line-vault-cloud-settings-v1';
 
@@ -234,7 +234,7 @@
     `<div class="scanner-layout"><section class="panel scanner-panel">
       <div class="scan-preview" id="scanPreview"><video id="scanVideo" autoplay playsinline muted></video><div class="scan-placeholder" id="scanPlaceholder"><span class="scan-camera-icon">◎</span><strong>Point your camera at one card</strong><small>Align its printed name and ID with the two colored windows.</small></div><div class="scan-name-target scan-ocr-target" aria-hidden="true"><span>NAME</span></div><div class="scan-id-target scan-ocr-target" aria-hidden="true"><span>ID</span></div></div>
       <div class="scan-guide-legend" aria-hidden="true"><span><i></i>Card name</span><span><i class="id-swatch"></i>Printed ID</span></div><p class="scan-hint">Only the name and ID need to be readable. The whole card does not have to fit inside an outline.</p><div class="scanner-controls"><button class="button btn-primary" type="button" id="scanStart" data-action="start-camera">◎ Start camera</button><button class="button btn-primary" type="button" id="scanCapture" data-action="capture-card" disabled>▣ Capture card</button><button class="button btn-outline scan-auto-state" id="scanAuto" data-action="toggle-auto" type="button" aria-pressed="${scanner.autoEnabled}">Automatic scan: ${scanner.autoEnabled?'ON':'OFF'}</button><button class="button btn-outline" type="button" id="scanFlip" data-action="flip-camera" disabled>⇄ Flip</button><button class="button btn-ghost" type="button" id="scanStop" data-action="stop-camera" disabled>Stop</button></div>
-      <label class="photo-import button btn-outline">↥ Use photo instead<input id="scanPhoto" type="file" accept="image/*" capture="environment" /></label>
+      <div class="scan-camera-settings" id="scanCameraSettings"><label class="scan-camera-choice" id="scanCameraChoiceLabel" hidden>Camera lens <select class="select" id="scanCameraChoice" aria-label="Choose camera lens"><option value="">Auto rear (default)</option></select></label><label class="scan-camera-zoom" id="scanCameraZoomLabel" hidden>Supported zoom <select class="select" id="scanCameraZoom" aria-label="Choose supported camera zoom"></select></label><button class="button btn-outline small" type="button" data-action="refocus-camera" id="scanRefocus" disabled>↻ Refocus / restart</button></div><p class="scan-camera-detail" id="scanCameraDetail" aria-live="polite">Camera details will appear after permission. If card text is blurry, hold the phone about 20–30 cm away and use bright, even lighting.</p><label class="photo-import button btn-outline">↥ Use photo instead<input id="scanPhoto" type="file" accept="image/*" capture="environment" /></label>
       <p class="scan-status" id="scanStatus" role="status" aria-live="polite">Start the camera. Detection will suggest a card automatically, or tap Capture card.</p>
       <div class="scan-session"><strong>Cards saved in this session: <span id="scanSaved">${fmt(scanner.saved)}</span></strong><span id="scanResult"></span></div>
       <details class="scan-diagnostics"><summary>Having trouble? Open OCR diagnostics</summary><p id="scanDiagnostics">No recognition attempted yet.</p><canvas id="scanCropPreview" aria-label="Latest close-up used for OCR"></canvas></details>
@@ -279,9 +279,128 @@
     if(start){start.disabled=scanner.busy||!!scanner.stream;start.textContent=scanner.stream?'Camera running':'◎ Start rear camera';}
     if(stop)stop.disabled=!scanner.stream;
     if(flip)flip.disabled=!scanner.stream||scanner.busy;
+    const refocus=document.querySelector('#scanRefocus');if(refocus)refocus.disabled=!scanner.stream||scanner.busy;
+    const device=document.querySelector('#scanCameraChoice');if(device)device.disabled=scanner.busy;
+    const zoom=document.querySelector('#scanCameraZoom');if(zoom)zoom.disabled=!scanner.stream||scanner.busy;
     if(auto){auto.textContent=scanner.autoEnabled?'● Automatic scan ON':'○ Automatic scan OFF';auto.classList.toggle('is-on',scanner.autoEnabled);auto.setAttribute('aria-pressed',String(scanner.autoEnabled));}
     const picker=document.querySelector('#scanPhoto');if(picker)picker.disabled=scanner.busy;
   }
+
+  // Camera capability handling is deliberately optional. Safari can expose
+  // different rear lenses and may omit zoom/focus constraints on some iPhones.
+  function cameraLensLabel(label){
+    const name=String(label||'').trim();
+    if(!name)return 'Camera (label unavailable)';
+    if(/ultra[\s-]*wide/i.test(name))return name+' · ultra-wide / close range';
+    if(/(?:dual|triple)\s+(?:wide\s+)?camera/i.test(name))return name+' · virtual multi-lens';
+    if(/^back camera$/i.test(name))return name+' · physical main camera';
+    return name;
+  }
+  function rearCameraChoices(devices){
+    const videos=(devices||[]).filter(d=>d.kind==='videoinput'&&d.deviceId);
+    const rear=videos.filter(d=>/\b(back|rear|environment)\b/i.test(d.label||''));
+    // On browsers that hide labels, do not guess which physical lens is rear.
+    return rear.map(d=>({id:d.deviceId,label:cameraLensLabel(d.label)}));
+  }
+  function activeCameraTrack(){return scanner.stream?.getVideoTracks?.()[0]||null;}
+  function cameraTrackCapabilities(track){
+    try{return track?.getCapabilities?.()||{};}catch{return {};}
+  }
+  function zoomOptions(capabilities,settings){
+    const z=capabilities?.zoom,minimum=Number(z?.min),maximum=Number(z?.max);
+    if(!z||!Number.isFinite(minimum)||!Number.isFinite(maximum)||maximum-minimum<.05)return [];
+    const current=Number(settings?.zoom);
+    const sample=[.5,.75,1,1.25,1.5,2,3];
+    return [...new Set([...sample.filter(v=>v>=minimum-.001&&v<=maximum+.001),
+       ...[Number.isFinite(current)?current:Math.max(minimum,Math.min(1,maximum))]])]
+       .filter(v=>v>=minimum-.001&&v<=maximum+.001)
+       .sort((a,b)=>a-b);
+  }
+  async function refreshCameraControls(){
+    const track=activeCameraTrack();
+    if(!track||state.view!=='scan')return;
+    const media=navigator.mediaDevices;
+    try{
+      const list=typeof media?.enumerateDevices==='function'?await media.enumerateDevices():[];
+      if(!track || track!==activeCameraTrack()||state.view!=='scan')return;
+      scanner.cameraDevices=rearCameraChoices(list);
+    }catch{
+      scanner.cameraDevices=[];
+    }
+    const picker=document.querySelector('#scanCameraChoice'),holder=document.querySelector('#scanCameraChoiceLabel');
+    if(picker&&holder){
+      const settings=track.getSettings?.()||{};
+      const values=scanner.cameraDevices;
+      picker.innerHTML='<option value="">Auto rear (default)</option>'+
+        values.map(d=>'<option value="'+escapeHtml(d.id)+'">'+escapeHtml(d.label)+'</option>').join('');
+      const selected=values.some(d=>d.id===scanner.cameraDeviceId)?scanner.cameraDeviceId:'';
+      picker.value=selected;
+      holder.hidden=values.length<1;
+    }
+    const caps=cameraTrackCapabilities(track),settings=track.getSettings?.()||{};
+    const options=zoomOptions(caps,settings);
+    scanner.zoomSupport=options.length?{min:caps.zoom.min,max:caps.zoom.max}:null;
+    scanner.zoomValue=Number(settings.zoom)||1;
+    const zoom=document.querySelector('#scanCameraZoom'),zoomHolder=document.querySelector('#scanCameraZoomLabel');
+    if(zoom&&zoomHolder){
+      zoomHolder.hidden=options.length===0;
+      zoom.innerHTML=options.map(v=>'<option value="'+v+'">'+v.toFixed(v%1===0?0:2).replace(/0$/,'')+'×</option>').join('');
+      zoom.value=String(options.reduce((a,b)=>Math.abs(b-scanner.zoomValue)<Math.abs(a-scanner.zoomValue)?b:a,options[0]||1));
+    }
+    const focusModes=Array.isArray(caps.focusMode)?caps.focusMode:[];
+    scanner.focusInfo=focusModes.includes('continuous')?'Continuous autofocus available':'Focus controlled by the iPhone';
+    if(focusModes.includes('continuous')&&typeof track.applyConstraints==='function'){
+      try{await track.applyConstraints({advanced:[{focusMode:'continuous'}]});}
+      catch{scanner.focusInfo='Focus controlled by the iPhone';}
+    }
+    if(track!==activeCameraTrack()||state.view!=='scan')return;
+    const actual=(track.getSettings?.()||{}),selected= scanner.cameraDevices.find(d=>d.id===actual.deviceId);
+    const detail=document.querySelector('#scanCameraDetail');
+    if(detail){
+      detail.textContent=(selected?.label||track.label||'Camera')+' · '+
+        (actual.width||'?')+'×'+(actual.height||'?')+' stream · '+
+        scanner.focusInfo+
+        '. If NAME or ID is blurry, move the iPhone back about 20–30 cm; try a different rear lens.';
+    }
+  }
+  async function selectCameraDevice(id){
+    if(scanner.busy)return;
+    if(id&&!scanner.cameraDevices.some(d=>d.id===id)){setScanStatus('This camera is no longer available.');return;}
+    scanner.cameraDeviceId=id;
+    scanner.facing='environment';
+    scanner.zoomValue=1;
+    if(scanner.stream){stopCamera();updateScanButtons();await startCamera();}
+  }
+  async function changeCameraZoom(value){
+    const track=activeCameraTrack(),zoom=scanner.zoomSupport;
+    if(!track||!zoom||scanner.busy)return;
+    const amount=Number(value);
+    if(!Number.isFinite(amount)||amount<zoom.min||amount>zoom.max)return;
+    try{
+      clearAutoTimer();
+      await track.applyConstraints({advanced:[{zoom:amount}]});
+      scanner.zoomValue=Number(track.getSettings?.().zoom)||amount;
+      setScanStatus('Camera zoom adjusted to '+scanner.zoomValue+'×. Hold the card steady for focus.');
+      await refreshCameraControls();
+    }catch(err){setScanStatus('This lens does not support that zoom setting. Try another rear lens.');}
+    finally{scheduleAutoScan(950);}
+  }
+  async function refocusCamera(){
+    if(scanner.busy||!scanner.stream)return;
+    const track=activeCameraTrack(),modes=cameraTrackCapabilities(track).focusMode;
+    if(Array.isArray(modes)&&modes.includes('single-shot')&&typeof track.applyConstraints==='function'){
+      try{
+        clearAutoTimer();await track.applyConstraints({advanced:[{focusMode:'single-shot'}]});
+        setScanStatus('Requested a new focus pass. Hold the card still and allow the picture to settle.');
+        scheduleAutoScan(1100);return;
+      }catch{}
+    }
+    // iOS Safari commonly has no direct tap-to-focus API for web cameras.
+    // Restarting the selected stream is only a fallback, not guaranteed focus.
+    setScanStatus('Restarting this camera to request fresh autofocus…');
+    stopCamera();updateScanButtons();await startCamera();
+  }
+
   function clearAutoTimer(){if(scanner.autoTimer!==null){clearTimeout(scanner.autoTimer);scanner.autoTimer=null;}}
   function clearAutoProgress(){scanner.autoHistory=[];scanner.autoCandidateKey='';scanner.autoCandidateSeenAt=0;scanner.autoCandidateHits=0;scanner.autoAttempt=0;scanner.autoClearFrames=0;}
   function scheduleAutoScan(delay=300){
@@ -290,9 +409,10 @@
     scanner.autoTimer=setTimeout(()=>{scanner.autoTimer=null;runAutoScan();},delay);
   }
   function stopCamera(){
-    clearAutoTimer();scanner.scanToken++;clearAutoProgress();scanner.autoPaused=false;scanner.autoIgnoreId='';
+    clearAutoTimer();scanner.scanToken++;scanner.cameraGeneration++;clearAutoProgress();scanner.autoPaused=false;scanner.autoIgnoreId='';
     const current=scanner.stream;scanner.stream=null;
     if(current)current.getTracks().forEach(track=>track.stop());
+    scanner.zoomSupport=null;scanner.cameraDevices=[];
     const video=document.querySelector('#scanVideo');if(video)video.srcObject=null;
     const placeholder=document.querySelector('#scanPlaceholder');if(placeholder)placeholder.hidden=false;
     const preview=document.querySelector('#scanPreview');if(preview)preview.classList.remove('live');
@@ -300,33 +420,64 @@
   async function flipCamera(){
     if(scanner.busy||!scanner.stream)return;
     scanner.facing=scanner.facing==='environment'?'user':'environment';
+    scanner.cameraDeviceId='';scanner.zoomValue=1;
     stopCamera();updateScanButtons();await startCamera();
+  }
+  async function requestCameraStream(){
+    const basic={width:{ideal:1920},height:{ideal:1080}};
+    if(scanner.cameraDeviceId){
+      try{
+        return await navigator.mediaDevices.getUserMedia({audio:false,video:{...basic,deviceId:{exact:scanner.cameraDeviceId}}});
+      }catch(err){
+        if(!['OverconstrainedError','NotFoundError','TypeError'].includes(err.name))throw err;
+        // Device IDs can be renewed by iOS and are not stable between sessions.
+        scanner.cameraDeviceId='';
+      }
+    }
+    try{
+      return await navigator.mediaDevices.getUserMedia({audio:false,
+        video:{...basic,facingMode:{exact:scanner.facing}}});
+    }catch(err){
+      if(!['OverconstrainedError','NotFoundError','TypeError'].includes(err.name))throw err;
+      return navigator.mediaDevices.getUserMedia({audio:false,
+        video:{...basic,facingMode:{ideal:scanner.facing}}});
+    }
   }
   async function startCamera(){
     if(scanner.stream||scanner.busy)return;
-    if(!navigator.mediaDevices?.getUserMedia){setScanStatus('Live camera is not available here. Open the app at its GitHub Pages HTTPS address or choose Take / upload photo.');return;}
-    const session=scanner.session;
-    setScanStatus('Requesting permission for rear camera…');
-    try {
-      // Ask for the selected lens explicitly on phones; ideal-only constraints
-      // can silently select a front-facing camera on some devices.
-      let stream;
-      try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{exact:scanner.facing},width:{ideal:1920},height:{ideal:1080}}});}
-      catch(err){if(!['OverconstrainedError','NotFoundError','TypeError'].includes(err.name))throw err;
-        stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:scanner.facing},width:{ideal:1920},height:{ideal:1080}}});
+    if(!navigator.mediaDevices?.getUserMedia){
+      setScanStatus('Live camera is not available here. Open GitHub Pages over HTTPS or use Take / upload photo.');return;
+    }
+    const session=scanner.session,generation=scanner.cameraGeneration;
+    setScanStatus(scanner.cameraDeviceId?'Opening the selected camera lens…':'Requesting permission for the camera…');
+    let stream;
+    try{
+      stream=await requestCameraStream();
+      if(generation!==scanner.cameraGeneration||session!==scanner.session||state.view!=='scan'){
+        stream.getTracks().forEach(t=>t.stop());return;
       }
-      if(session!==scanner.session||state.view!=='scan'){stream.getTracks().forEach(track=>track.stop());return;}
       scanner.stream=stream;
       const video=document.querySelector('#scanVideo');if(!video){stopCamera();return;}
       video.srcObject=stream;
       await video.play();
-      if(session!==scanner.session||!scanner.stream){stopCamera();return;}
+      if(generation!==scanner.cameraGeneration||session!==scanner.session||scanner.stream!==stream){
+        stream.getTracks().forEach(t=>t.stop());return;
+      }
       document.querySelector('#scanPlaceholder').hidden=true;
       document.querySelector('#scanPreview').classList.add('live');
-      const actualLens=stream.getVideoTracks()[0]?.getSettings?.().facingMode;
-      setScanStatus(actualLens==='user'?'Front camera selected. Use Flip to try the rear camera for clearer text.':scanner.autoEnabled?'Automatic scanning active. Hold the card steady for a moment.':'Manual Capture mode. Press Capture card when the card is aligned.');
-      updateScanButtons();scheduleAutoScan(400);
-    }catch(err){stopCamera();setScanStatus('Could not start camera: '+(err.name==='NotAllowedError'?'permission denied. Allow camera in browser settings, or use Take / upload photo.':`${err.message || 'camera not available'}. You can still use a photo.`));updateScanButtons();}
+      const track=stream.getVideoTracks()[0],actualLens=track?.getSettings?.().facingMode;
+      setScanStatus(actualLens==='user'?'Front camera selected. Use Flip for the rear camera.':
+        scanner.autoEnabled?'Automatic scanning active. Hold NAME and ID in focus.':'Manual Capture mode. Press Capture card when both windows are sharp.');
+      updateScanButtons();scheduleAutoScan(scanner.cameraDeviceId?850:550);
+      refreshCameraControls().catch(()=>{});
+    }catch(err){
+      if(stream&&scanner.stream!==stream)stream.getTracks().forEach(t=>t.stop());
+      stopCamera();
+      setScanStatus('Could not start camera: '+(err.name==='NotAllowedError'?
+        'permission denied. Allow access in Safari settings or use Take / upload photo.':
+        (err.message||'camera not available')+'. Try another rear lens or use a photo.'));
+      updateScanButtons();
+    }
   }
   function scaledCanvas(source,width,height,maxEdge=1800) {
     if(!width||!height)throw new Error('Image could not be decoded.');
@@ -1788,6 +1939,7 @@
     }
     if(action==='start-camera'){startCamera();return;}
     if(action==='flip-camera'){flipCamera();return;}
+    if(action==='refocus-camera'){refocusCamera().catch(err=>setScanStatus('Refocus unavailable: '+(err.message||err)));return;}
     if(action==='stop-camera'){stopCamera();updateScanButtons();setScanStatus('Camera stopped. You can start it again or choose a photo.');return;}
     if(action==='capture-card'){captureCard();return;}
     if(action==='toggle-auto'){
@@ -2003,6 +2155,8 @@
     if(e.target.id==='reserveDeck'){const d=selectedDeck();if(d){d.reserved=e.target.checked;d.updatedAt=dateNow();persist();render();}}
     if(e.target.id==='savedFilterPreset'){const p=state.data.presets.find(x=>x.id===e.target.value);if(p)applySavedPreset(p);}
     if(e.target.id==='inventoryLocation'){state.inventoryLocation=e.target.value;render();}
+    if(e.target.id==='scanCameraChoice'){selectCameraDevice(e.target.value).catch(err=>setScanStatus('Camera switch failed: '+(err.message||err)));return;}
+    if(e.target.id==='scanCameraZoom'){changeCameraZoom(e.target.value).catch(err=>setScanStatus('Zoom failed: '+(err.message||err)));return;}
     if(e.target.id==='scanPhoto' && e.target.files?.[0]){const file=e.target.files[0];e.target.value='';recognizePhoto(file);}
     if(e.target.id==='scanVariantSelect'){const input=document.querySelector('#scanCardId');if(input){input.value=e.target.value;syncScanCard();}}
     if(e.target.id==='scanCandidateSelect'){const input=document.querySelector('#scanCardId');if(input){input.value=e.target.value;syncScanCard();}}
