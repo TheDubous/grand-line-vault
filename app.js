@@ -1,4 +1,4 @@
-/* Grand Line Vault v1.4.1 — rear camera selection and focus diagnostics.
+/* Grand Line Vault v1.4.2 — iPhone scanning, verified variants and navigation fixes.
    Existing collections migrated by 01-CREATE-AND-MIGRATE.sql. */
 (() => {
   'use strict';
@@ -108,8 +108,8 @@
   }
   const SCANNER_BOX_KEY = 'grand-line-vault-last-box-v1';
   const SCANNER_AUTO_KEY = 'grand-line-vault-auto-enabled';
-  const scanner = {stream:null,worker:null,workerLoading:null,scriptLoading:null,busy:false,session:0,lastLocationId:(localStorage.getItem(SCANNER_BOX_KEY)||'box-1'),lastSlot:'',saved:0, autoEnabled:localStorage.getItem(SCANNER_AUTO_KEY)!=='off', autoPaused:false, autoTimer:null, scanToken:0, autoHistory:[], autoCandidateKey:'', autoCandidateSeenAt:0, autoCandidateHits:0, autoAttempt:0, autoIgnoreId:'', autoClearFrames:0, facing:'environment', cameraDeviceId:'', cameraDevices:[], cameraGeneration:0, cameraInfo:'', focusInfo:'', zoomSupport:null, zoomValue:1, dialogOpen:false, matchId:'', nameCandidates:[], detectedName:''};
-  const state = {view:'dashboard', data:loadData(), catalog:[], loaded:false, catalogError:'', catalogLoadedAt:null, query:'', color:'all', colors:new Set(), set:'all', perPage:48, inventoryQuery:'', inventoryLocation:'all', bulkInventoryIds:new Set(), bulkCatalogIds:new Set(), deckAvailability:'all', deckValidOnly:false, deckMobileTab:'pool', deckPickOpen:false, deckPick:{deckId:'',checked:new Set()}, activeDeckId:'', intel:{feed:[],loaded:false,error:'',ref:null,draft:null,changes:[],mode:'exact',leaderFilter:'owned',maxMissing:10,playstyle:'balanced',display:20}, filters: {effect:'',effectMode:'all',effectTarget:'both',trait:'',traitMode:'any',category:'all',rarity:'all',attribute:'all',counter:'all',powerMin:'',powerMax:'',costs:new Set(),ownedOnly:false,sort:'id',hideVariants:false}};
+  const scanner = {stream:null,worker:null,workerLoading:null,scriptLoading:null,busy:false,session:0,lastLocationId:(localStorage.getItem(SCANNER_BOX_KEY)||'box-1'),lastSlot:'',saved:0, autoEnabled:localStorage.getItem(SCANNER_AUTO_KEY)!=='off', autoPaused:false, autoTimer:null, scanToken:0, autoHistory:[], autoCandidateKey:'', autoCandidateSeenAt:0, autoCandidateHits:0, autoAttempt:0, autoIgnoreId:'', autoClearFrames:0, facing:'environment', resumeAfterVisibility:false, resumingCamera:false, cameraStarting:false, beforeModalScroll:0, cameraDeviceId:'', cameraDevices:[], cameraGeneration:0, cameraInfo:'', focusInfo:'', zoomSupport:null, zoomValue:1, dialogOpen:false, matchId:'', nameCandidates:[], detectedName:''};
+  const state = {view:'dashboard', data:loadData(), catalog:[], catalogVariants:[], loaded:false, catalogError:'', catalogLoadedAt:null, query:'', color:'all', colors:new Set(), set:'all', perPage:48, inventoryQuery:'', inventoryLocation:'all', bulkInventoryIds:new Set(), bulkCatalogIds:new Set(), deckAvailability:'all', deckValidOnly:false, deckMobileTab:'pool', deckPickOpen:false, deckPick:{deckId:'',checked:new Set()}, activeDeckId:'', intel:{feed:[],loaded:false,error:'',ref:null,draft:null,changes:[],mode:'exact',leaderFilter:'all',maxMissing:10,playstyle:'balanced',display:20}, filters: {effect:'',effectMode:'all',effectTarget:'both',trait:'',traitMode:'any',category:'all',rarity:'all',attribute:'all',counter:'all',powerMin:'',powerMax:'',costs:new Set(),ownedOnly:false,sort:'id',hideVariants:false}};
   const CLOUD_KEY = 'grand-line-vault-cloud-settings-v1';
 
   // v1.2: Supabase is the only editable source; localStorage is read-only cache.
@@ -233,7 +233,7 @@
     return pageHeading('FAST CARD ENTRY','Scan your cards','Keep the name inside the pink window and the printed code inside the blue window. Use automatic recognition, or turn Auto OFF to use only Capture card.',`<button class="button btn-outline" data-view="inventory" type="button">View inventory →</button>`)+
     `<div class="scanner-layout"><section class="panel scanner-panel">
       <div class="scan-preview" id="scanPreview"><video id="scanVideo" autoplay playsinline muted></video><div class="scan-placeholder" id="scanPlaceholder"><span class="scan-camera-icon">◎</span><strong>Point your camera at one card</strong><small>Align its printed name and ID with the two colored windows.</small></div><div class="scan-name-target scan-ocr-target" aria-hidden="true"><span>NAME</span></div><div class="scan-id-target scan-ocr-target" aria-hidden="true"><span>ID</span></div></div>
-      <div class="scan-guide-legend" aria-hidden="true"><span><i></i>Card name</span><span><i class="id-swatch"></i>Printed ID</span></div><p class="scan-hint">Only the name and ID need to be readable. The whole card does not have to fit inside an outline.</p><div class="scanner-controls"><button class="button btn-primary" type="button" id="scanStart" data-action="start-camera">◎ Start camera</button><button class="button btn-primary" type="button" id="scanCapture" data-action="capture-card" disabled>▣ Capture card</button><button class="button btn-outline scan-auto-state" id="scanAuto" data-action="toggle-auto" type="button" aria-pressed="${scanner.autoEnabled}">Automatic scan: ${scanner.autoEnabled?'ON':'OFF'}</button><button class="button btn-outline" type="button" id="scanFlip" data-action="flip-camera" disabled>⇄ Flip</button><button class="button btn-ghost" type="button" id="scanStop" data-action="stop-camera" disabled>Stop</button></div>
+      <div class="scan-guide-legend" aria-hidden="true"><span><i></i>Card name</span><span><i class="id-swatch"></i>Printed ID</span></div><p class="scan-hint">Only the name and ID need to be readable. The whole card does not have to fit inside an outline.</p><div class="scanner-controls"><button class="button btn-primary" type="button" id="scanStart" data-action="start-camera">◎ Start camera</button><button class="button btn-primary" type="button" id="scanCapture" data-action="capture-card" disabled>▣ Capture card</button><button class="button btn-outline scan-auto-state" id="scanAuto" data-action="toggle-auto" type="button" aria-pressed="${scanner.autoEnabled}">Automatic scan: ${scanner.autoEnabled?'ON':'OFF'}</button><button class="button btn-ghost" type="button" id="scanStop" data-action="stop-camera" disabled>Stop</button></div>
       <div class="scan-camera-settings" id="scanCameraSettings"><label class="scan-camera-choice" id="scanCameraChoiceLabel" hidden>Camera lens <select class="select" id="scanCameraChoice" aria-label="Choose camera lens"><option value="">Auto rear (default)</option></select></label><label class="scan-camera-zoom" id="scanCameraZoomLabel" hidden>Supported zoom <select class="select" id="scanCameraZoom" aria-label="Choose supported camera zoom"></select></label><button class="button btn-outline small" type="button" data-action="refocus-camera" id="scanRefocus" disabled>↻ Refocus / restart</button></div><p class="scan-camera-detail" id="scanCameraDetail" aria-live="polite">Camera details will appear after permission. If card text is blurry, hold the phone about 20–30 cm away and use bright, even lighting.</p><label class="photo-import button btn-outline">↥ Use photo instead<input id="scanPhoto" type="file" accept="image/*" capture="environment" /></label>
       <p class="scan-status" id="scanStatus" role="status" aria-live="polite">Start the camera. Detection will suggest a card automatically, or tap Capture card.</p>
       <div class="scan-session"><strong>Cards saved in this session: <span id="scanSaved">${fmt(scanner.saved)}</span></strong><span id="scanResult"></span></div>
@@ -274,11 +274,10 @@
   function updateScanButtons() {
     if(state.view!=='scan')return;
     const ready=Boolean(scanner.stream)&&!scanner.busy;
-    const capture=document.querySelector('#scanCapture'),start=document.querySelector('#scanStart'),stop=document.querySelector('#scanStop'),auto=document.querySelector('#scanAuto'),flip=document.querySelector('#scanFlip');
+    const capture=document.querySelector('#scanCapture'),start=document.querySelector('#scanStart'),stop=document.querySelector('#scanStop'),auto=document.querySelector('#scanAuto');
     if(capture)capture.disabled=!ready;
     if(start){start.disabled=scanner.busy||!!scanner.stream;start.textContent=scanner.stream?'Camera running':'◎ Start rear camera';}
     if(stop)stop.disabled=!scanner.stream;
-    if(flip)flip.disabled=!scanner.stream||scanner.busy;
     const refocus=document.querySelector('#scanRefocus');if(refocus)refocus.disabled=!scanner.stream||scanner.busy;
     const device=document.querySelector('#scanCameraChoice');if(device)device.disabled=scanner.busy;
     const zoom=document.querySelector('#scanCameraZoom');if(zoom)zoom.disabled=!scanner.stream||scanner.busy;
@@ -408,20 +407,14 @@
     if(state.view!=='scan'||!scanner.stream||!scanner.autoEnabled||scanner.autoPaused||scanner.busy||document.hidden)return;
     scanner.autoTimer=setTimeout(()=>{scanner.autoTimer=null;runAutoScan();},delay);
   }
-  function stopCamera(){
-    clearAutoTimer();scanner.scanToken++;scanner.cameraGeneration++;clearAutoProgress();scanner.autoPaused=false;scanner.autoIgnoreId='';
+  function stopCamera({preserveDialog=false}={}){
+    clearAutoTimer();scanner.scanToken++;scanner.cameraGeneration++;clearAutoProgress();scanner.autoPaused=Boolean(preserveDialog&&scanner.dialogOpen);if(!preserveDialog)scanner.autoIgnoreId='';
     const current=scanner.stream;scanner.stream=null;
     if(current)current.getTracks().forEach(track=>track.stop());
     scanner.zoomSupport=null;scanner.cameraDevices=[];
     const video=document.querySelector('#scanVideo');if(video)video.srcObject=null;
     const placeholder=document.querySelector('#scanPlaceholder');if(placeholder)placeholder.hidden=false;
     const preview=document.querySelector('#scanPreview');if(preview)preview.classList.remove('live');
-  }
-  async function flipCamera(){
-    if(scanner.busy||!scanner.stream)return;
-    scanner.facing=scanner.facing==='environment'?'user':'environment';
-    scanner.cameraDeviceId='';scanner.zoomValue=1;
-    stopCamera();updateScanButtons();await startCamera();
   }
   async function requestCameraStream(){
     const basic={width:{ideal:1920},height:{ideal:1080}};
@@ -444,9 +437,10 @@
     }
   }
   async function startCamera(){
-    if(scanner.stream||scanner.busy)return;
+    if(scanner.stream||scanner.busy||scanner.cameraStarting)return;
+    scanner.cameraStarting=true;
     if(!navigator.mediaDevices?.getUserMedia){
-      setScanStatus('Live camera is not available here. Open GitHub Pages over HTTPS or use Take / upload photo.');return;
+      scanner.cameraStarting=false;setScanStatus('Live camera is not available here. Open GitHub Pages over HTTPS or use Take / upload photo.');return;
     }
     const session=scanner.session,generation=scanner.cameraGeneration;
     setScanStatus(scanner.cameraDeviceId?'Opening the selected camera lens…':'Requesting permission for the camera…');
@@ -466,8 +460,10 @@
       document.querySelector('#scanPlaceholder').hidden=true;
       document.querySelector('#scanPreview').classList.add('live');
       const track=stream.getVideoTracks()[0],actualLens=track?.getSettings?.().facingMode;
-      setScanStatus(actualLens==='user'?'Front camera selected. Use Flip for the rear camera.':
-        scanner.autoEnabled?'Automatic scanning active. Hold NAME and ID in focus.':'Manual Capture mode. Press Capture card when both windows are sharp.');
+      if(actualLens==='user'||(/\b(front|facetime)\b/i.test(track?.label||'')&&!/\b(back|rear)\b/i.test(track?.label||''))){
+        stopCamera();updateScanButtons();setScanStatus('Front camera was selected unexpectedly. This scanner uses rear cameras only. Choose a rear lens or Use photo instead.');return;
+      }
+      setScanStatus(scanner.autoEnabled?'Automatic scanning active. Hold NAME and ID in focus.':'Manual Capture mode. Press Capture card when both windows are sharp.');
       updateScanButtons();scheduleAutoScan(scanner.cameraDeviceId?850:550);
       refreshCameraControls().catch(()=>{});
     }catch(err){
@@ -477,7 +473,7 @@
         'permission denied. Allow access in Safari settings or use Take / upload photo.':
         (err.message||'camera not available')+'. Try another rear lens or use a photo.'));
       updateScanButtons();
-    }
+    }finally{scanner.cameraStarting=false;}
   }
   function scaledCanvas(source,width,height,maxEdge=1800) {
     if(!width||!height)throw new Error('Image could not be decoded.');
@@ -837,7 +833,8 @@
   function variantOptions(baseId) {
     if(!baseId)return [];
     const base=baseId.replace(/_p\d+$/i,'');
-    return state.catalog.filter(c=>c.id===base||c.id.startsWith(`${base}_p`)).sort((a,b)=>a.id.localeCompare(b.id,undefined,{numeric:true}));
+    return [...state.catalog.filter(c=>c.id===base),...state.catalogVariants.filter(c=>baseCardId(c.id)===base)]
+      .sort((a,b)=>a.id.localeCompare(b.id,undefined,{numeric:true}));
   }
   // Scan confirmations live in the modal layer above the camera, not in the
   // below-camera result column. Camera remains open but automatic OCR pauses.
@@ -846,13 +843,24 @@
     return `<div class="scan-popup-art"><img class="scan-confirm-image" id="scanMatchImage" data-fallback-src="${escapeHtml(imageUrl(id))}" data-attempt="0" src="${escapeHtml(src)}" alt="Catalog image of ${escapeHtml(known?.name||id||'card')}"/><div class="scan-art-fallback" hidden>Card image unavailable</div></div>`;
   }
   function scanModal(content,step){
+    if(!scanner.dialogOpen)scanner.beforeModalScroll=Math.max(0,Number(window.scrollY)||0);
     scanner.dialogOpen=true;scanner.autoPaused=true;clearAutoTimer();
     modalLayer.innerHTML=`<div class="modal-overlay scan-modal-overlay" id="modalOverlay"><section class="modal scan-modal" role="dialog" aria-modal="true" aria-label="${step==='confirm'?'Confirm detected card':'Add scanned card'}"><button class="modal-close" type="button" data-action="scan-reject" aria-label="Close card scanner dialog">×</button>${content}</section></div>`;
     const first=modalLayer.querySelector(step==='edit'?'.scan-save-buttons [type="submit"]':'[data-action="scan-reject"]');
     first?.focus({preventScroll:true});
   }
+  function restoreScanViewport(){
+    if(state.view!=='scan')return;
+    document.activeElement?.blur?.();
+    const y=scanner.beforeModalScroll;
+    setTimeout(()=>{
+      if(state.view!=='scan'||modalLayer.childElementCount)return;
+      try{window.scrollTo?.({top:y,behavior:'instant'});}
+      catch{window.scrollTo?.(0,y);}
+    },180);
+  }
   function resumeScanning({ignoreId='',message='Ready for the next card.'}={}){
-    scanner.dialogOpen=false;scanner.matchId='';closeModal();
+    scanner.dialogOpen=false;scanner.matchId='';closeModal();restoreScanViewport();
     scanner.autoPaused=false;scanner.autoIgnoreId=ignoreId;scanner.autoClearFrames=0;
     scanner.scanToken++;clearAutoProgress();
     setScanResult('');setScanStatus(message);updateScanButtons();scheduleAutoScan(380);
@@ -864,8 +872,20 @@
     renderScanEditor(id,manual);
     setScanResult('');
   }
+function scanVariantControls(id,options){
+  const alternate=options.filter(c=>c.id!==id);
+  const opts=alternate.map((c,i)=>`<option value="${escapeHtml(c.id)}">${escapeHtml(c.id)} · ${escapeHtml(c.rarity||'Alt art')} · Version ${i+1}</option>`).join('');
+  return `<div class="scan-variant-panel"><label class="scan-special-toggle">
+    <input type="checkbox" id="scanRareArtwork" name="rareArtwork" value="yes" ${alternate.length?'':'disabled'}>
+    <span>Rare / alternate artwork</span></label>
+    <div id="scanVariantWrap" class="scan-variant-options" hidden>
+      <label>Select artwork version
+        <select class="select" name="variantId" id="scanVariantSelect">${opts}</select>
+      </label><small id="scanVariantHelp">Check that the artwork in the preview matches your physical card.</small>
+    </div>${alternate.length?'':'<small class="scan-variant-unavailable">No verified alternate-art versions for this card in the current English catalog.</small>'}</div>`;
+}
   function renderScanEditor(detectedId='',manual=false){
-    const id=baseCardId(safeId(detectedId)),known=catalogCard(id),variants=[];
+    const id=baseCardId(safeId(detectedId)),known=catalogCard(id),variants=variantOptions(id);
     scanner.matchId=id;
     const nameChoices=!id&&scanner.nameCandidates.length?`<label class="scan-candidate-label">Detected name: ${escapeHtml(scanner.detectedName)} — choose the matching card ID<select id="scanCandidateSelect" class="select"><option value="">Choose card ID…</option>${scanner.nameCandidates.slice(0,50).map(c=>`<option value="${escapeHtml(baseCardId(c.id))}">${escapeHtml(baseCardId(c.id))} · ${escapeHtml(c.name)} · ${escapeHtml(c.colors||'')}</option>`).join('')}</select></label>`:'';
     const pic=scanImageHtml(id,known);
@@ -873,7 +893,7 @@
     scanModal(`<div class="scan-popup-eyebrow">${manual?'MANUAL CARD MATCH':'CARD FOUND'}</div><h2>${manual?'Enter the card number':'Is this your card?'}</h2>
       <form data-form="scan-add" class="scan-add-form">
       <div class="scan-match-card scan-popup-match">${pic}<div><strong id="scanMatchName">${escapeHtml(known?.name||'Card not in catalog')}</strong><span id="scanMatchMeta">${escapeHtml((id||'Unknown ID')+(known?.colors?' · '+known.colors:''))}</span><small id="scanOwnedCount">${fmt(qtyFor(id))} already owned</small>${ambiguous?'<small class="scan-art-warning">Catalog picture unavailable. Confirm the ID before saving.</small>':''}</div></div>
-      ${nameChoices}<div class="scan-fields-two"><label>Copies<input class="field" name="qty" type="number" min="1" max="${MAX_QTY}" value="1" required /></label><label>Box<select class="select" name="locationId">${locationOptions(scanner.lastLocationId)}</select></label></div>
+      ${nameChoices}${scanVariantControls(id,variants)}<div class="scan-fields-two"><label>Copies<input class="field scan-qty-input" name="qty" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" enterkeyhint="done" value="1" required aria-label="Number of copies" /></label><label>Box<select class="select" name="locationId">${locationOptions(scanner.lastLocationId)}</select></label></div>
       <details class="scan-advanced"><summary>Wrong ID or name? Correct it</summary><div class="form-fields"><label>Printed card ID<input id="scanCardId" class="field" name="cardId" maxlength="40" required spellcheck="false" autocapitalize="characters" placeholder="OP05-015" value="${escapeHtml(id)}" /></label>
       <label>Card name<input class="field" id="scanCardName" name="name" maxlength="150" value="${escapeHtml(known?.name||id)}" placeholder="Card name" /></label><label>Optional box slot<input class="field" name="slot" maxlength="100" value="${escapeHtml(scanner.lastSlot)}" placeholder="Optional" /></label></div></details>
       <div class="scan-confirm-buttons scan-save-buttons"><button class="button btn-outline" type="button" data-action="scan-reject">No · scan again</button><button class="button btn-primary" type="submit">✓ Add & next card</button></div>
@@ -881,17 +901,49 @@
     // Hidden detail controls stay in the same FORM for a one-tap positive path.
   }
   function syncScanCard(){
-    const input=document.querySelector('#scanCardId');if(!input)return;
-    const id=baseCardId(safeId(input.value)),known=catalogCard(id),variants=[];
-    const wrap=document.querySelector('#scanVariantWrap'),select=document.querySelector('#scanVariantSelect');
-    if(wrap&&select){wrap.hidden=variants.length<=1;select.innerHTML=variants.map(c=>`<option value="${escapeHtml(c.id)}" ${c.id===id?'selected':''}>${escapeHtml(c.id)} · ${escapeHtml(c.name)}</option>`).join('');}
-    const name=document.querySelector('#scanCardName');if(name&&(!name.dataset.custom||name.value===name.dataset.previous)){name.value=known?.name||id;name.dataset.previous=name.value;}
-    const matchName=document.querySelector('#scanMatchName'),matchMeta=document.querySelector('#scanMatchMeta'),owned=document.querySelector('#scanOwnedCount'),img=document.querySelector('#scanMatchImage');
-    if(matchName)matchName.textContent=known?.name||id||'Enter card ID';
-    if(matchMeta)matchMeta.textContent=(id||'Unknown ID')+(known?.colors?' · '+known.colors:'');
-    if(owned)owned.textContent=`${fmt(qtyFor(id))} copies owned`;
-    if(img){img.dataset.fallbackSrc=imageUrl(id);img.dataset.attempt='0';img.src=known?.image||imageUrl(id);img.alt='Catalog image of '+(known?.name||id||'card');img.hidden=false;const fallback=img.parentElement?.querySelector('.scan-art-fallback');if(fallback)fallback.hidden=true;}
+  const input=document.querySelector('#scanCardId');if(!input)return;
+  const id=baseCardId(safeId(input.value)),known=catalogCard(id);
+  const variants=variantOptions(id).filter(c=>c.id!==id);
+  const toggle=document.querySelector('#scanRareArtwork');
+  const wrap=document.querySelector('#scanVariantWrap'),select=document.querySelector('#scanVariantSelect');
+  if(toggle){
+    toggle.disabled=!variants.length;
+    if(!variants.length)toggle.checked=false;
   }
+  if(wrap&&select){
+    if(select.dataset.card!==id){
+      select.innerHTML=variants.map((c,i)=>`<option value="${escapeHtml(c.id)}">${escapeHtml(c.id)} · ${escapeHtml(c.rarity||'Alt art')} · Version ${i+1}</option>`).join('');
+      select.dataset.card=id;
+    }
+    wrap.hidden=!toggle?.checked||!variants.length;
+  }
+  const selected=toggle?.checked?variants.find(c=>c.id===select?.value):null;
+  const actualId=selected?.id||id;
+  const name=document.querySelector('#scanCardName');
+  if(name&&(!name.dataset.custom||name.value===name.dataset.previous)){
+    name.value=known?.name||id;name.dataset.previous=name.value;
+  }
+  const matchName=document.querySelector('#scanMatchName'),
+    matchMeta=document.querySelector('#scanMatchMeta'),
+    owned=document.querySelector('#scanOwnedCount'),
+    img=document.querySelector('#scanMatchImage'),
+    help=document.querySelector('#scanVariantHelp');
+  if(matchName)matchName.textContent=known?.name||id||'Enter card ID';
+  if(matchMeta)matchMeta.textContent=(actualId||'Unknown ID')+
+    (known?.colors?' · '+known.colors:'')+(selected?' · Alternate art':'');
+  if(owned)owned.textContent=`${fmt(qtyFor(actualId))} copies of this version owned`;
+  if(help)help.textContent=selected?.image?'Compare the alternate-art picture against your card.':
+    'Artwork unavailable for this printing. Confirm the version ID carefully.';
+  if(img){
+    img.dataset.fallbackSrc=imageUrl(actualId);
+    img.dataset.attempt='0';
+    img.src=selected?.image||known?.image||imageUrl(id);
+    img.alt='Catalog image of '+(known?.name||id||'card')+(selected?' alternate version':'');
+    img.hidden=false;
+    const fallback=img.parentElement?.querySelector('.scan-art-fallback');
+    if(fallback)fallback.hidden=true;
+  }
+}
 
   function dashboardView() {
     const total=allQty(), locations=state.data.locations;
@@ -1296,10 +1348,11 @@
     return t.feed.map(ref=>({ref,coverage:I.availability(ref,state.data.entries)}))
       .filter(row=>{
         if(t.leaderFilter==='owned'&&!own.get(row.ref.leaderId))return false;
-        if(t.leaderFilter!=='all'&&t.leaderFilter!=='owned'&&row.ref.leaderId!==t.leaderFilter)return false;
+        if(t.leaderFilter==='missing-leader'&&own.get(row.ref.leaderId))return false;
+        if(t.leaderFilter!=='all'&&t.leaderFilter!=='owned'&&t.leaderFilter!=='missing-leader'&&row.ref.leaderId!==t.leaderFilter)return false;
         return t.maxMissing===99||row.coverage.missingCopies<=t.maxMissing;
-      }).sort((a,b)=>b.coverage.coverage-a.coverage.coverage||
-        a.coverage.missingCopies-b.coverage.missingCopies||
+      }).sort((a,b)=>(a.coverage.missingCopies+(a.coverage.leaderOwned?0:1))-(b.coverage.missingCopies+(b.coverage.leaderOwned?0:1))||
+        b.coverage.coverage-a.coverage.coverage||
         Date.parse(b.ref.eventDate||0)-Date.parse(a.ref.eventDate||0)||
         (a.ref.placing||999)-(b.ref.placing||999));
   }
@@ -1307,6 +1360,12 @@
     const counts=engine().availability(ref,state.data.entries);
     const status=engine().guard(ref,state.catalog);
     return {counts,status};
+  }
+  function intelShortageLabel(coverage){
+    const missing=Number(coverage.missingCopies)||0;
+    if(coverage.leaderOwned)return missing===0?'Ready to assemble':missing+' main-deck '+(missing===1?'copy':'copies')+' missing';
+    return missing===0?'Only the Leader is missing':
+      'Leader + '+missing+' main-deck '+(missing===1?'copy':'copies')+' missing';
   }
   function intelReferenceList(){
     const t=state.intel,ranked=intelRanked(),list=ranked.slice(0,t.display);
@@ -1318,12 +1377,13 @@
         '<small>'+escapeHtml(ref.eventDate?friendlyDate(ref.eventDate):'Date unknown')+
         (ref.placing?' · Place #'+ref.placing:'')+'</small>'+
         '<div class="intel-progress" role="meter" aria-valuenow="'+coverage.coverage+'" aria-valuemin="0" aria-valuemax="100"><span style="width:'+coverage.coverage+'%"></span></div>'+
-        '<small>'+coverage.ownedCopies+'/50 owned · '+coverage.missingCopies+' missing'+(!coverage.leaderOwned?' · Leader missing':'')+'</small></div>'+
+        '<small>'+coverage.ownedCopies+'/50 main cards owned · '+escapeHtml(intelShortageLabel(coverage))+'</small></div>'+
         '<button type="button" class="button btn-outline tiny" data-action="intel-open" data-id="'+escapeHtml(ref.id)+'">Analyze</button></article>';
     }).join('');
     return '<section class="panel intel-sources"><div class="section-heading"><h2>Tournament references</h2><span class="hint">'+ranked.length+' matching lists</span></div>'+
       '<div class="toolbar"><label>Leader <select class="select" id="intelLeaderFilter">'+
-        '<option value="owned" '+(t.leaderFilter==='owned'?'selected':'')+'>Leaders I own</option>'+
+        '<option value="owned" '+(t.leaderFilter==='owned'?'selected':'')+'>Leaders I own</option>'+ 
+        '<option value="missing-leader" '+(t.leaderFilter==='missing-leader'?'selected':'')+'>Leader missing (near buildable)</option>'+
         '<option value="all" '+(t.leaderFilter==='all'?'selected':'')+'>All Leaders</option>'+
         [...new Set(t.feed.map(x=>x.leaderId))].sort().map(id=>'<option value="'+escapeHtml(id)+'" '+(t.leaderFilter===id?'selected':'')+'>'+escapeHtml(baseCatalogCard(id)?.name||id)+' · '+escapeHtml(id)+'</option>').join('')+
         '</select></label>'+
@@ -1358,6 +1418,7 @@
     if(!ref)return '<section class="panel intel-analysis">'+empty('♠','Choose a deck','Select a tournament list to see owned cards, missing copies and possible substitutions.')+'</section>';
     const exact=intelTotals(ref);
     const draft=t.draft||ref;
+    const leaderNotice=!exact.counts.leaderOwned?'<p class="intel-warning"><strong>Leader missing:</strong> '+escapeHtml(intelShortageLabel(exact.counts))+'. You can still save a virtual deck now and find the physical Leader later.</p>':'';
     const status=I.guard(draft,state.catalog),available=I.availability(draft,state.data.entries);
     const total=draft.cards.reduce((sum,c)=>sum+c.qty,0);
     const sourceLabel=ref.sourceType==='tournament'?'Tournament reference':'User-imported reference (performance unverified)';
@@ -1384,6 +1445,7 @@
       '<p class="hint">'+escapeHtml(ref.leaderId)+' · '+escapeHtml(ref.event||ref.source)+
       (ref.placing?' · Place #'+ref.placing:'')+' '+referenceSource+'</p></div>'+
       '<button class="button btn-ghost small" type="button" data-action="intel-clear">Close</button></div>'+summary+
+      leaderNotice+
       '<div class="intel-actions"><button class="button btn-outline small" type="button" data-action="intel-exact">Exact reference</button>'+
       '<button class="button btn-primary small" type="button" data-action="intel-owned">Build from owned cards</button>'+
       '<button class="button btn-outline small" type="button" data-action="intel-experiment">Experimental owned build</button></div>'+
@@ -1762,11 +1824,22 @@
     a.href=href;a.download=`grand-line-vault-${new Date().toISOString().slice(0,10)}.json`;a.click();
     setTimeout(()=>URL.revokeObjectURL(href),3000);toast('Backup file downloaded.');
   }
+  function setMenuOpen(open){
+    const sidebar=document.querySelector('.sidebar');
+    const toggle=document.querySelector('#menuToggle');
+    const backdrop=document.querySelector('#sidebarBackdrop');
+    if(!sidebar||!toggle)return;
+    const active=Boolean(open);
+    sidebar.classList.toggle('open',active);
+    toggle.setAttribute('aria-expanded',String(active));
+    toggle.setAttribute('aria-label',active?'Close menu':'Open menu');
+    if(backdrop)backdrop.hidden=!active;
+  }
   function setView(next) {
     if(!views.has(next)) return;
-    if(next===state.view){document.querySelector('.sidebar').classList.remove('open');return;}
-    if(state.view==='scan' && next!=='scan'){scanner.dialogOpen=false;scanner.matchId='';closeModal();stopCamera();scanner.session++;scanner.busy=false;}
-    state.view=next;document.querySelector('.sidebar').classList.remove('open');
+    if(next===state.view){setMenuOpen(false);return;}
+    if(state.view==='scan' && next!=='scan'){scanner.resumeAfterVisibility=false;scanner.dialogOpen=false;scanner.matchId='';closeModal();stopCamera();scanner.session++;scanner.busy=false;}
+    state.view=next;setMenuOpen(false);
     render();if(next==='intelligence'&&!state.intel.loaded)loadDeckIntelligence();window.scrollTo({top:0,behavior:'instant'});
   }
 
@@ -1938,9 +2011,8 @@
       item.qty+=action==='plus'?1:-1;item.updatedAt=dateNow();persist();render();return;
     }
     if(action==='start-camera'){startCamera();return;}
-    if(action==='flip-camera'){flipCamera();return;}
     if(action==='refocus-camera'){refocusCamera().catch(err=>setScanStatus('Refocus unavailable: '+(err.message||err)));return;}
-    if(action==='stop-camera'){stopCamera();updateScanButtons();setScanStatus('Camera stopped. You can start it again or choose a photo.');return;}
+    if(action==='stop-camera'){scanner.resumeAfterVisibility=false;stopCamera();updateScanButtons();setScanStatus('Camera stopped. You can start it again or choose a photo.');return;}
     if(action==='capture-card'){captureCard();return;}
     if(action==='toggle-auto'){
       scanner.autoEnabled=!scanner.autoEnabled;
@@ -2046,18 +2118,21 @@
     }
     if(type==='rename-deck'){const d=selectedDeck();if(!d)return;const name=String(f.get('name')||'').trim();if(!name)return;d.name=name.slice(0,100);d.updatedAt=dateNow();persist();closeModal();render();return;}
     if(type==='scan-add'){
-      const id=baseCardId(safeId(f.get('cardId'))),qty=qtyValue(f.get('qty')),loc=String(f.get('locationId')),slot=String(f.get('slot')||'').trim();
-      if(!isCardCode(id)||!qty||!locationById(loc)){toast('Check the printed card ID, quantity and location.',true);return;}
-      const known=catalogCard(id),name=known?.name||String(f.get('name')||'').trim()||id;
-      if(addCopies(id,name,qty,loc,slot,'',known?.rarity||'',known?.colors||'',false)){
+      const baseId=baseCardId(safeId(f.get('cardId'))),rawQty=String(f.get('qty')||'').trim(),qty=qtyValue(rawQty||'1'),loc=String(f.get('locationId')),slot=String(f.get('slot')||'').trim();
+      if(!isCardCode(baseId)||!qty||!locationById(loc)){toast('Check the printed card ID, quantity and location.',true);return;}
+      const isRare=f.get('rareArtwork')==='yes',variantId=safeId(f.get('variantId'));
+      const variant=isRare?variantOptions(baseId).find(c=>c.id===variantId&&c.id!==baseId):null;
+      if(isRare&&!variant){toast('Select a verified alternate-art version before saving.',true);return;}
+      const id=variant?.id||baseId,known=catalogCard(baseId),name=known?.name||String(f.get('name')||'').trim()||baseId;
+      if(addCopies(id,name,qty,loc,slot,'',variant?.rarity||known?.rarity||'',known?.colors||'',false)){
         scanner.lastLocationId=loc;localStorage.setItem(SCANNER_BOX_KEY,loc);scanner.lastSlot=slot;
         setScanStatus('Saving card to shared cloud…');
         const saveButton=form.querySelector('button[type=submit]');if(saveButton)saveButton.disabled=true;
         waitForCloudSave().then(ok=>{
           if(!ok){if(saveButton)saveButton.disabled=false;toast('Card was NOT saved. Check Cloud sync and retry.',true);return;}
-          scanner.saved+=qty;scanner.dialogOpen=false;scanner.matchId='';closeModal();
+          scanner.saved+=qty;scanner.dialogOpen=false;scanner.matchId='';closeModal();restoreScanViewport();
           const count=document.querySelector('#scanSaved');if(count)count.textContent=fmt(scanner.saved);
-          scanner.autoPaused=false;scanner.autoIgnoreId=id;scanner.autoClearFrames=0;scanner.autoHistory=[];
+          scanner.autoPaused=false;scanner.autoIgnoreId=baseId;scanner.autoClearFrames=0;scanner.autoHistory=[];
           setScanResult('');setScanStatus(`Cloud saved ${qty} × ${id} (${name}). Remove this card and present the next one.`);updateScanButtons();scheduleAutoScan(450);
           toast(`Cloud saved ${qty} × ${id}.`);establishCloud({silent:true});
         });
@@ -2158,17 +2233,75 @@
     if(e.target.id==='scanCameraChoice'){selectCameraDevice(e.target.value).catch(err=>setScanStatus('Camera switch failed: '+(err.message||err)));return;}
     if(e.target.id==='scanCameraZoom'){changeCameraZoom(e.target.value).catch(err=>setScanStatus('Zoom failed: '+(err.message||err)));return;}
     if(e.target.id==='scanPhoto' && e.target.files?.[0]){const file=e.target.files[0];e.target.value='';recognizePhoto(file);}
-    if(e.target.id==='scanVariantSelect'){const input=document.querySelector('#scanCardId');if(input){input.value=e.target.value;syncScanCard();}}
+    if(e.target.id==='scanVariantSelect'||e.target.id==='scanRareArtwork'){syncScanCard();return;}
     if(e.target.id==='scanCandidateSelect'){const input=document.querySelector('#scanCardId');if(input){input.value=e.target.value;syncScanCard();}}
     if(e.target.id==='scanCardId'){syncScanCard();}
+  });
+  document.addEventListener('focusin',e=>{
+    if(e.target.matches?.('.scan-qty-input')&&e.target.value==='1'){
+      e.target.value='';e.target.dataset.defaultOne='yes';
+    }
+  });
+  document.addEventListener('focusout',e=>{
+    if(e.target.matches?.('.scan-qty-input')&&e.target.dataset.defaultOne==='yes'&&!String(e.target.value).trim()){
+      e.target.value='1';
+    }
   });
   document.addEventListener('input',e=>{if(e.target.id==='scanCardId')syncScanCard();});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modalLayer.childElementCount){if(scanner.dialogOpen)resumeScanning({message:'Confirmation dismissed. Scanning resumes.'});else closeModal();}});
   modalLayer.addEventListener('click',e=>{if(e.target.id==='modalOverlay'){if(scanner.dialogOpen)resumeScanning({message:'Confirmation dismissed. Scanning resumes.'});else closeModal();}});
-  document.querySelector('#menuToggle').addEventListener('click',()=>document.querySelector('.sidebar').classList.toggle('open'));
+  document.querySelector('#menuToggle').addEventListener('click',()=>{
+    setMenuOpen(!document.querySelector('.sidebar')?.classList.contains('open'));
+  });
+  document.querySelector('#menuClose')?.addEventListener('click',()=>setMenuOpen(false));
+  document.querySelector('#sidebarBackdrop')?.addEventListener('click',()=>setMenuOpen(false));
+  window.addEventListener('resize',()=>{if(window.innerWidth>690)setMenuOpen(false);});
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&!modalLayer.childElementCount)setMenuOpen(false);
+  });
   document.querySelector('#backupBtn').addEventListener('click',downloadBackup);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden && scanner.stream){stopCamera();updateScanButtons();setScanStatus('Camera paused. Press Start camera to resume.');}});
-  window.addEventListener('pagehide',()=>{stopCamera();if(scanner.worker)scanner.worker.terminate();});
+  function resumeCameraIfNeeded(){
+    if(scanner.resumingCamera||!scanner.resumeAfterVisibility||document.hidden||state.view!=='scan')return;
+    scanner.resumingCamera=true;
+    const currentSession=scanner.session;
+    let attempts=0;
+    const retry=()=>{
+      if(!scanner.resumeAfterVisibility||document.hidden||state.view!=='scan'||scanner.session!==currentSession){
+        scanner.resumingCamera=false;return;
+      }
+      if(scanner.cameraStarting||scanner.busy){
+        if(++attempts<12){setTimeout(retry,400);return;}
+        scanner.resumingCamera=false;
+        setScanStatus('Camera was interrupted. Tap Start camera to resume.');return;
+      }
+      startCamera().then(()=>{
+        scanner.resumingCamera=false;scanner.resumeAfterVisibility=false;
+        if(scanner.stream&&!scanner.dialogOpen){
+          setScanStatus('Camera reconnected. Hold the card in the NAME and ID windows.');
+        }
+      }).catch(()=>{
+        scanner.resumingCamera=false;scanner.resumeAfterVisibility=false;
+        setScanStatus('Camera could not resume automatically. Tap Start camera.');
+      });
+    };
+    setTimeout(retry,320); // iOS needs its app/visual viewport to settle.
+  }
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden){
+      if(state.view==='scan'&&(scanner.stream||scanner.cameraStarting)){
+        scanner.resumeAfterVisibility=true;
+        stopCamera({preserveDialog:true});
+        updateScanButtons();
+        setScanStatus('Camera paused while app is in background. It will reconnect on return.');
+      }
+    }else resumeCameraIfNeeded();
+  });
+  window.addEventListener('pagehide',()=>{
+    if(state.view==='scan'&&(scanner.stream||scanner.cameraStarting))scanner.resumeAfterVisibility=true;
+    stopCamera({preserveDialog:true});
+    if(scanner.worker){scanner.worker.terminate();scanner.worker=null;scanner.workerLoading=null;}
+  });
+  window.addEventListener('pageshow',resumeCameraIfNeeded);
   document.addEventListener('error',e=>{if(e.target instanceof HTMLImageElement && e.target.matches('.scan-confirm-image')){if(e.target.dataset.attempt==='0'&&e.target.dataset.fallbackSrc&&e.target.src!==e.target.dataset.fallbackSrc){e.target.dataset.attempt='1';e.target.src=e.target.dataset.fallbackSrc;return;}e.target.hidden=true;const fallback=e.target.parentElement?.querySelector('.scan-art-fallback');if(fallback)fallback.hidden=false;}else if(e.target instanceof HTMLImageElement && e.target.closest('.card-art,.card-cell,.modal-card-heading'))e.target.style.visibility='hidden';},true);
 
   function normalizeCatalog(source) {
@@ -2185,6 +2318,7 @@
       effect:String(c.effect||''),trigger:String(c.trigger||''),
       image:typeof c.image==='string'&&/^https:\/\//.test(c.image)?c.image:''
     })).filter(c=>validId(c.id)&&c.name).sort((a,b)=>a.id.localeCompare(b.id,undefined,{numeric:true}));
+    state.catalogVariants=full.filter(c=>c.id!==baseCardId(c.id)&&/_p\d+$/i.test(c.id));
     const byBase=new Map();for(const c of full){const base=baseCardId(c.id);if(!byBase.has(base)||c.id===base)byBase.set(base,{...c,id:base});}
     return [...byBase.values()].sort((a,b)=>a.id.localeCompare(b.id,undefined,{numeric:true}));
   }
@@ -2204,7 +2338,7 @@
       const byId=new Map(cards.map(c=>[c.id,c]));let modified=false;
       for(const entry of state.data.entries){const match=byId.get(entry.cardId);if(match&&entry.name===entry.cardId){entry.name=match.name;entry.rarity=match.rarity;entry.colors=match.colors;modified=true;}}
       if(modified&&(!sync.config||!sync.user))persist();
-    }catch(err){state.catalog=fallbackCards;state.loaded=false;state.catalogError=err.message;
+    }catch(err){state.catalog=fallbackCards;state.catalogVariants=[];state.loaded=false;state.catalogError=err.message;
       catalogStatus.textContent='Catalog offline · limited search';catalogStatus.className='source-status offline';
       toast('Full card catalog unavailable. Saved inventory and decks still work.',true);
     }finally{clearTimeout(timeout);if(state.view!=='scan')render();}
@@ -2212,7 +2346,7 @@
   document.addEventListener('visibilitychange',()=>{
     if(!document.hidden&&sync.user&&!sync.writing)establishCloud({silent:true});
   });
-  window.addEventListener('focus',()=>{if(sync.user&&!sync.writing)establishCloud({silent:true});});
+  window.addEventListener('focus',()=>{resumeCameraIfNeeded();if(sync.user&&!sync.writing)establishCloud({silent:true});});
   window.addEventListener('online',()=>{if(sync.user)establishCloud({silent:true});});
   window.addEventListener('offline',()=>{sync.ready=false;syncStatus('Offline · read-only cached collection');});
   setInterval(()=>{if(sync.user&&!document.hidden&&!sync.writing&&!scanner.dialogOpen)establishCloud({silent:true});},90000);

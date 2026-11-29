@@ -1,3 +1,15 @@
+## v1.4.2 — iOS scanning, rare artwork and navigation
+
+- Rear-camera scanner only; the obsolete front Flip button and handler have been removed.
+- On the scan confirmation popup, tapping the Copies field clears the default 1 for typing; leaving it untouched keeps 1, and leaving it blank restores 1. The input is 16px with a numeric keyboard to avoid Safari autofocus zoom.
+- Rare / alternate artwork is an explicit checkbox; where the source English catalog provides known alternate-print IDs (suffix `_p1`, `_p2`, etc.), users choose and visually confirm the exact printing. These printings are stored separately under the existing inventory card ID field; deck logic continues grouping by the base ID. If the catalog has no verified variants, the option is disabled instead of inventing a version.
+- Camera stream is released when iOS backgrounds the page, then restarted after the viewport settles on return; session guards prevent duplicate streams. If Safari denies automatic camera reopening, users can press Start camera again. Existing scan confirmation remains open and paused.
+- Mobile preview uses stable responsive viewport dimensions and follows real aspect ratio; NAME/ID OCR rectangles continue to derive from the displayed live camera preview. No fixed phone model dimensions are assumed.
+- Mobile navigation has an accessible X close button and tappable outside backdrop; Escape, repeated menu toggle, changing view and desktop resize also dismiss it.
+- Deck Intelligence defaults to All Leaders and explicitly explains when only the physical Leader, or the Leader plus a few main-deck copies, are missing. Users can still save the matching virtual deck without claiming to own its Leader.
+- No changes to Supabase schema, authentication, physical collection migration or deck storage format. No SQL needed.
+- Automated tests cover scanner/camera lifecycle, rare variants, navigation and Leader shortages. Actual iPhone 12 / 15 Safari and Home Screen PWA tests are still required.
+
 ## v1.4.1 — iPhone 15 camera focus compatibility
 
 - Camera lens selector becomes available **after camera permission** when iOS Safari exposes distinct labeled rear camera devices. Use "Back Camera · physical main camera" instead of virtual Dual/Triple lenses when printed text goes blurry.
