@@ -1,4 +1,4 @@
-/* Grand Line Vault v1.2.6 — robust OCR and safe bulk actions.
+/* Grand Line Vault v1.4.1 — rear camera selection and focus diagnostics.
    Existing collections migrated by 01-CREATE-AND-MIGRATE.sql. */
 (() => {
   'use strict';
