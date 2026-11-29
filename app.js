@@ -285,6 +285,122 @@
     if(auto){auto.textContent=scanner.autoEnabled?'● Automatic scan ON':'○ Automatic scan OFF';auto.classList.toggle('is-on',scanner.autoEnabled);auto.setAttribute('aria-pressed',String(scanner.autoEnabled));}
     const picker=document.querySelector('#scanPhoto');if(picker)picker.disabled=scanner.busy;
   }
+
+  // Camera capability handling is deliberately optional. Safari can expose
+  // different rear lenses and may omit zoom/focus constraints on some iPhones.
+  function cameraLensLabel(label){
+    const name=String(label||'').trim();
+    if(!name)return 'Camera (label unavailable)';
+    if(/ultra[\s-]*wide/i.test(name))return name+' · ultra-wide / close range';
+    if(/(?:dual|triple)\s+(?:wide\s+)?camera/i.test(name))return name+' · virtual multi-lens';
+    if(/^back camera$/i.test(name))return name+' · physical main camera';
+    return name;
+  }
+  function rearCameraChoices(devices){
+    const videos=(devices||[]).filter(d=>d.kind==='videoinput'&&d.deviceId);
+    const rear=videos.filter(d=>/\b(back|rear|environment)\b/i.test(d.label||''));
+    // On browsers that hide labels, do not guess which physical lens is rear.
+    return rear.map(d=>({id:d.deviceId,label:cameraLensLabel(d.label)}));
+  }
+  function activeCameraTrack(){return scanner.stream?.getVideoTracks?.()[0]||null;}
+  function cameraTrackCapabilities(track){
+    try{return track?.getCapabilities?.()||{};}catch{return {};}
+  }
+  function zoomOptions(capabilities,settings){
+    const z=capabilities?.zoom,minimum=Number(z?.min),maximum=Number(z?.max);
+    if(!z||!Number.isFinite(minimum)||!Number.isFinite(maximum)||maximum-minimum<.05)return [];
+    const current=Number(settings?.zoom);
+    const sample=[.5,.75,1,1.25,1.5,2,3];
+    return [...new Set([...sample.filter(v=>v>=minimum-.001&&v<=maximum+.001),
+       ...[Number.isFinite(current)?current:Math.max(minimum,Math.min(1,maximum))]])]
+       .filter(v=>v>=minimum-.001&&v<=maximum+.001)
+       .sort((a,b)=>a-b);
+  }
+  async function refreshCameraControls(){
+    const track=activeCameraTrack();
+    if(!track||state.view!=='scan')return;
+    const media=navigator.mediaDevices;
+    try{
+      const list=typeof media?.enumerateDevices==='function'?await media.enumerateDevices():[];
+      if(!track || track!==activeCameraTrack()||state.view!=='scan')return;
+      scanner.cameraDevices=rearCameraChoices(list);
+    }catch{
+      scanner.cameraDevices=[];
+    }
+    const picker=document.querySelector('#scanCameraChoice'),holder=document.querySelector('#scanCameraChoiceLabel');
+    if(picker&&holder){
+      const settings=track.getSettings?.()||{};
+      const values=scanner.cameraDevices;
+      picker.innerHTML='<option value="">Auto rear (default)</option>'+
+        values.map(d=>'<option value="'+escapeHtml(d.id)+'">'+escapeHtml(d.label)+'</option>').join('');
+      const selected=values.some(d=>d.id===scanner.cameraDeviceId)?scanner.cameraDeviceId:'';
+      picker.value=selected;
+      holder.hidden=values.length<1;
+    }
+    const caps=cameraTrackCapabilities(track),settings=track.getSettings?.()||{};
+    const options=zoomOptions(caps,settings);
+    scanner.zoomSupport=options.length?{min:caps.zoom.min,max:caps.zoom.max}:null;
+    scanner.zoomValue=Number(settings.zoom)||1;
+    const zoom=document.querySelector('#scanCameraZoom'),zoomHolder=document.querySelector('#scanCameraZoomLabel');
+    if(zoom&&zoomHolder){
+      zoomHolder.hidden=options.length===0;
+      zoom.innerHTML=options.map(v=>'<option value="'+v+'">'+v.toFixed(v%1===0?0:2).replace(/0$/,'')+'×</option>').join('');
+      zoom.value=String(options.reduce((a,b)=>Math.abs(b-scanner.zoomValue)<Math.abs(a-scanner.zoomValue)?b:a,options[0]||1));
+    }
+    const focusModes=Array.isArray(caps.focusMode)?caps.focusMode:[];
+    scanner.focusInfo=focusModes.includes('continuous')?'Continuous autofocus available':'Focus controlled by the iPhone';
+    if(focusModes.includes('continuous')&&typeof track.applyConstraints==='function'){
+      try{await track.applyConstraints({advanced:[{focusMode:'continuous'}]});}
+      catch{scanner.focusInfo='Focus controlled by the iPhone';}
+    }
+    if(track!==activeCameraTrack()||state.view!=='scan')return;
+    const actual=(track.getSettings?.()||{}),selected= scanner.cameraDevices.find(d=>d.id===actual.deviceId);
+    const detail=document.querySelector('#scanCameraDetail');
+    if(detail){
+      detail.textContent=(selected?.label||track.label||'Camera')+' · '+
+        (actual.width||'?')+'×'+(actual.height||'?')+' stream · '+
+        scanner.focusInfo+
+        '. If NAME or ID is blurry, move the iPhone back about 20–30 cm; try a different rear lens.';
+    }
+  }
+  async function selectCameraDevice(id){
+    if(scanner.busy)return;
+    if(id&&!scanner.cameraDevices.some(d=>d.id===id)){setScanStatus('This camera is no longer available.');return;}
+    scanner.cameraDeviceId=id;
+    scanner.facing='environment';
+    scanner.zoomValue=1;
+    if(scanner.stream){stopCamera();updateScanButtons();await startCamera();}
+  }
+  async function changeCameraZoom(value){
+    const track=activeCameraTrack(),zoom=scanner.zoomSupport;
+    if(!track||!zoom||scanner.busy)return;
+    const amount=Number(value);
+    if(!Number.isFinite(amount)||amount<zoom.min||amount>zoom.max)return;
+    try{
+      clearAutoTimer();
+      await track.applyConstraints({advanced:[{zoom:amount}]});
+      scanner.zoomValue=Number(track.getSettings?.().zoom)||amount;
+      setScanStatus('Camera zoom adjusted to '+scanner.zoomValue+'×. Hold the card steady for focus.');
+      await refreshCameraControls();
+    }catch(err){setScanStatus('This lens does not support that zoom setting. Try another rear lens.');}
+    finally{scheduleAutoScan(950);}
+  }
+  async function refocusCamera(){
+    if(scanner.busy||!scanner.stream)return;
+    const track=activeCameraTrack(),modes=cameraTrackCapabilities(track).focusMode;
+    if(Array.isArray(modes)&&modes.includes('single-shot')&&typeof track.applyConstraints==='function'){
+      try{
+        clearAutoTimer();await track.applyConstraints({advanced:[{focusMode:'single-shot'}]});
+        setScanStatus('Requested a new focus pass. Hold the card still and allow the picture to settle.');
+        scheduleAutoScan(1100);return;
+      }catch{}
+    }
+    // iOS Safari commonly has no direct tap-to-focus API for web cameras.
+    // Restarting the selected stream is only a fallback, not guaranteed focus.
+    setScanStatus('Restarting this camera to request fresh autofocus…');
+    stopCamera();updateScanButtons();await startCamera();
+  }
+
   function clearAutoTimer(){if(scanner.autoTimer!==null){clearTimeout(scanner.autoTimer);scanner.autoTimer=null;}}
   function clearAutoProgress(){scanner.autoHistory=[];scanner.autoCandidateKey='';scanner.autoCandidateSeenAt=0;scanner.autoCandidateHits=0;scanner.autoAttempt=0;scanner.autoClearFrames=0;}
   function scheduleAutoScan(delay=300){
