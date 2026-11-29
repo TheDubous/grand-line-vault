@@ -409,9 +409,10 @@
     scanner.autoTimer=setTimeout(()=>{scanner.autoTimer=null;runAutoScan();},delay);
   }
   function stopCamera(){
-    clearAutoTimer();scanner.scanToken++;clearAutoProgress();scanner.autoPaused=false;scanner.autoIgnoreId='';
+    clearAutoTimer();scanner.scanToken++;scanner.cameraGeneration++;clearAutoProgress();scanner.autoPaused=false;scanner.autoIgnoreId='';
     const current=scanner.stream;scanner.stream=null;
     if(current)current.getTracks().forEach(track=>track.stop());
+    scanner.zoomSupport=null;scanner.cameraDevices=[];
     const video=document.querySelector('#scanVideo');if(video)video.srcObject=null;
     const placeholder=document.querySelector('#scanPlaceholder');if(placeholder)placeholder.hidden=false;
     const preview=document.querySelector('#scanPreview');if(preview)preview.classList.remove('live');
@@ -419,33 +420,64 @@
   async function flipCamera(){
     if(scanner.busy||!scanner.stream)return;
     scanner.facing=scanner.facing==='environment'?'user':'environment';
+    scanner.cameraDeviceId='';scanner.zoomValue=1;
     stopCamera();updateScanButtons();await startCamera();
+  }
+  async function requestCameraStream(){
+    const basic={width:{ideal:1920},height:{ideal:1080}};
+    if(scanner.cameraDeviceId){
+      try{
+        return await navigator.mediaDevices.getUserMedia({audio:false,video:{...basic,deviceId:{exact:scanner.cameraDeviceId}}});
+      }catch(err){
+        if(!['OverconstrainedError','NotFoundError','TypeError'].includes(err.name))throw err;
+        // Device IDs can be renewed by iOS and are not stable between sessions.
+        scanner.cameraDeviceId='';
+      }
+    }
+    try{
+      return await navigator.mediaDevices.getUserMedia({audio:false,
+        video:{...basic,facingMode:{exact:scanner.facing}}});
+    }catch(err){
+      if(!['OverconstrainedError','NotFoundError','TypeError'].includes(err.name))throw err;
+      return navigator.mediaDevices.getUserMedia({audio:false,
+        video:{...basic,facingMode:{ideal:scanner.facing}}});
+    }
   }
   async function startCamera(){
     if(scanner.stream||scanner.busy)return;
-    if(!navigator.mediaDevices?.getUserMedia){setScanStatus('Live camera is not available here. Open the app at its GitHub Pages HTTPS address or choose Take / upload photo.');return;}
-    const session=scanner.session;
-    setScanStatus('Requesting permission for rear camera…');
-    try {
-      // Ask for the selected lens explicitly on phones; ideal-only constraints
-      // can silently select a front-facing camera on some devices.
-      let stream;
-      try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{exact:scanner.facing},width:{ideal:1920},height:{ideal:1080}}});}
-      catch(err){if(!['OverconstrainedError','NotFoundError','TypeError'].includes(err.name))throw err;
-        stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:scanner.facing},width:{ideal:1920},height:{ideal:1080}}});
+    if(!navigator.mediaDevices?.getUserMedia){
+      setScanStatus('Live camera is not available here. Open GitHub Pages over HTTPS or use Take / upload photo.');return;
+    }
+    const session=scanner.session,generation=scanner.cameraGeneration;
+    setScanStatus(scanner.cameraDeviceId?'Opening the selected camera lens…':'Requesting permission for the camera…');
+    let stream;
+    try{
+      stream=await requestCameraStream();
+      if(generation!==scanner.cameraGeneration||session!==scanner.session||state.view!=='scan'){
+        stream.getTracks().forEach(t=>t.stop());return;
       }
-      if(session!==scanner.session||state.view!=='scan'){stream.getTracks().forEach(track=>track.stop());return;}
       scanner.stream=stream;
       const video=document.querySelector('#scanVideo');if(!video){stopCamera();return;}
       video.srcObject=stream;
       await video.play();
-      if(session!==scanner.session||!scanner.stream){stopCamera();return;}
+      if(generation!==scanner.cameraGeneration||session!==scanner.session||scanner.stream!==stream){
+        stream.getTracks().forEach(t=>t.stop());return;
+      }
       document.querySelector('#scanPlaceholder').hidden=true;
       document.querySelector('#scanPreview').classList.add('live');
-      const actualLens=stream.getVideoTracks()[0]?.getSettings?.().facingMode;
-      setScanStatus(actualLens==='user'?'Front camera selected. Use Flip to try the rear camera for clearer text.':scanner.autoEnabled?'Automatic scanning active. Hold the card steady for a moment.':'Manual Capture mode. Press Capture card when the card is aligned.');
-      updateScanButtons();scheduleAutoScan(400);
-    }catch(err){stopCamera();setScanStatus('Could not start camera: '+(err.name==='NotAllowedError'?'permission denied. Allow camera in browser settings, or use Take / upload photo.':`${err.message || 'camera not available'}. You can still use a photo.`));updateScanButtons();}
+      const track=stream.getVideoTracks()[0],actualLens=track?.getSettings?.().facingMode;
+      setScanStatus(actualLens==='user'?'Front camera selected. Use Flip for the rear camera.':
+        scanner.autoEnabled?'Automatic scanning active. Hold NAME and ID in focus.':'Manual Capture mode. Press Capture card when both windows are sharp.');
+      updateScanButtons();scheduleAutoScan(scanner.cameraDeviceId?850:550);
+      refreshCameraControls().catch(()=>{});
+    }catch(err){
+      if(stream&&scanner.stream!==stream)stream.getTracks().forEach(t=>t.stop());
+      stopCamera();
+      setScanStatus('Could not start camera: '+(err.name==='NotAllowedError'?
+        'permission denied. Allow access in Safari settings or use Take / upload photo.':
+        (err.message||'camera not available')+'. Try another rear lens or use a photo.'));
+      updateScanButtons();
+    }
   }
   function scaledCanvas(source,width,height,maxEdge=1800) {
     if(!width||!height)throw new Error('Image could not be decoded.');
