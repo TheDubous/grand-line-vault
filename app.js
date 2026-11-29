@@ -1,4 +1,4 @@
-/* Grand Line Vault v1.4.1 — rear camera selection and focus diagnostics.
+/* Grand Line Vault v1.4.2 — iPhone scanning, verified variants and navigation fixes.
    Existing collections migrated by 01-CREATE-AND-MIGRATE.sql. */
 (() => {
   'use strict';
