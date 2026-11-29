@@ -50,7 +50,7 @@ assert.equal(D.generateOwned(ref,{catalog,inventory:inventory.filter(e=>e.cardId
 const banned={leaderId:'OP13-001',cards:[{cardId:'EB05-001',qty:1}]};
 assert(D.guard(banned,[...catalog,{id:'OP13-001',category:'Leader',colors:'Red',types:[]}],false).errors.some(e=>e.includes('Restricted pairing')),'known banned pair flagged');
 const generated=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
-assert(generated.includes('deck-intelligence.js?v=1.4.0')&&generated.includes('data-view="intelligence"'));
+assert(/deck-intelligence\.js\?v=1\.\d+\.\d+/.test(generated)&&generated.includes('data-view="intelligence"'),'Deck Intelligence should remain loaded across app version updates');
 const app=fs.readFileSync(path.join(__dirname,'..','app.js'),'utf8');
 assert(app.includes("state.view==='intelligence'")&&app.includes("engine().generateOwned"));
 assert(app.includes("if(!requireCloudEdit())return;"),'cloud authorization is retained');
