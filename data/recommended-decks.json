@@ -1,9 +1,161 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-27T12:02:46.065Z",
+  "generatedAt": "2026-11-30T16:49:40.071Z",
   "source": "Limitless TCG public tournament API",
   "note": "Historical tournament lists. Format and current bans/restrictions must be checked separately.",
   "decks": [
+    {
+      "id": "6ad30a6b115c12b73a5a5e5b:juanfre",
+      "leaderId": "OP09-042",
+      "cards": [
+        {
+          "cardId": "OP09-056",
+          "qty": 4
+        },
+        {
+          "cardId": "OP17-050",
+          "qty": 4
+        },
+        {
+          "cardId": "ST25-002",
+          "qty": 4
+        },
+        {
+          "cardId": "ST25-004",
+          "qty": 4
+        },
+        {
+          "cardId": "ST25-005",
+          "qty": 4
+        },
+        {
+          "cardId": "OP16-056",
+          "qty": 4
+        },
+        {
+          "cardId": "OP12-049",
+          "qty": 4
+        },
+        {
+          "cardId": "OP16-051",
+          "qty": 4
+        },
+        {
+          "cardId": "OP09-048",
+          "qty": 4
+        },
+        {
+          "cardId": "ST25-003",
+          "qty": 4
+        },
+        {
+          "cardId": "EB05-021",
+          "qty": 4
+        },
+        {
+          "cardId": "OP09-057",
+          "qty": 4
+        },
+        {
+          "cardId": "OP16-058",
+          "qty": 2
+        }
+      ],
+      "name": "Buggy",
+      "player": "Juan Alvarez",
+      "placing": 1,
+      "event": "PHOENIX DEVOTO - ONE PIECE - OPEN",
+      "eventDate": "2026-11-29T03:10:00.000Z",
+      "players": 14,
+      "source": "Limitless TCG",
+      "sourceType": "tournament",
+      "url": "https://play.limitlesstcg.com/tournament/6ad30a6b115c12b73a5a5e5b/player/juanfre/decklist",
+      "format": "unknown",
+      "legality": "not-verified",
+      "collectedAt": "2026-11-30T16:49:40.071Z"
+    },
+    {
+      "id": "6ad30a6b115c12b73a5a5e5b:phoenixlp",
+      "leaderId": "EB05-010",
+      "cards": [
+        {
+          "cardId": "OP09-106",
+          "qty": 4
+        },
+        {
+          "cardId": "OP13-113",
+          "qty": 4
+        },
+        {
+          "cardId": "EB05-050",
+          "qty": 2
+        },
+        {
+          "cardId": "EB05-057",
+          "qty": 4
+        },
+        {
+          "cardId": "OP17-109",
+          "qty": 4
+        },
+        {
+          "cardId": "EB04-018",
+          "qty": 3
+        },
+        {
+          "cardId": "EB05-052",
+          "qty": 3
+        },
+        {
+          "cardId": "OP12-112",
+          "qty": 1
+        },
+        {
+          "cardId": "EB05-055",
+          "qty": 4
+        },
+        {
+          "cardId": "OP17-114",
+          "qty": 4
+        },
+        {
+          "cardId": "EB05-016",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-108",
+          "qty": 3
+        },
+        {
+          "cardId": "OP13-031",
+          "qty": 2
+        },
+        {
+          "cardId": "OP16-119",
+          "qty": 2
+        },
+        {
+          "cardId": "OP17-022",
+          "qty": 3
+        },
+        {
+          "cardId": "OP14-118",
+          "qty": 3
+        }
+      ],
+      "name": "Nico Robin",
+      "player": "Imanol Calvo",
+      "placing": 2,
+      "event": "PHOENIX DEVOTO - ONE PIECE - OPEN",
+      "eventDate": "2026-11-29T03:10:00.000Z",
+      "players": 14,
+      "source": "Limitless TCG",
+      "sourceType": "tournament",
+      "url": "https://play.limitlesstcg.com/tournament/6ad30a6b115c12b73a5a5e5b/player/phoenixlp/decklist",
+      "format": "unknown",
+      "legality": "not-verified",
+      "collectedAt": "2026-11-30T16:49:40.071Z"
+    },
     {
       "id": "6afdc376b2fccaf0272d582d:zockerdima",
       "leaderId": "OP18-021",
@@ -76,7 +228,7 @@
       "url": "https://play.limitlesstcg.com/tournament/6afdc376b2fccaf0272d582d/player/zockerdima/decklist",
       "format": "unknown",
       "legality": "not-verified",
-      "collectedAt": "2026-11-27T12:02:46.065Z"
+      "collectedAt": "2026-11-30T16:49:40.071Z"
     },
     {
       "id": "6afdc376b2fccaf0272d582d:neoerlandsson",
@@ -158,7 +310,7 @@
       "url": "https://play.limitlesstcg.com/tournament/6afdc376b2fccaf0272d582d/player/neoerlandsson/decklist",
       "format": "unknown",
       "legality": "not-verified",
-      "collectedAt": "2026-11-27T12:02:46.065Z"
+      "collectedAt": "2026-11-30T16:49:40.071Z"
     },
     {
       "id": "6afdc376b2fccaf0272d582d:kevnoa",
@@ -240,7 +392,7 @@
       "url": "https://play.limitlesstcg.com/tournament/6afdc376b2fccaf0272d582d/player/kevnoa/decklist",
       "format": "unknown",
       "legality": "not-verified",
-      "collectedAt": "2026-11-27T12:02:46.065Z"
+      "collectedAt": "2026-11-30T16:49:40.071Z"
     },
     {
       "id": "6afdc376b2fccaf0272d582d:rubentr",
@@ -314,7 +466,7 @@
       "url": "https://play.limitlesstcg.com/tournament/6afdc376b2fccaf0272d582d/player/rubentr/decklist",
       "format": "unknown",
       "legality": "not-verified",
-      "collectedAt": "2026-11-27T12:02:46.065Z"
+      "collectedAt": "2026-11-30T16:49:40.071Z"
     },
     {
       "id": "6afdc376b2fccaf0272d582d:fuat",
@@ -392,7 +544,7 @@
       "url": "https://play.limitlesstcg.com/tournament/6afdc376b2fccaf0272d582d/player/fuat/decklist",
       "format": "unknown",
       "legality": "not-verified",
-      "collectedAt": "2026-11-27T12:02:46.065Z"
+      "collectedAt": "2026-11-30T16:49:40.071Z"
     },
     {
       "id": "6afdc376b2fccaf0272d582d:solmyr",
@@ -470,7 +622,7 @@
       "url": "https://play.limitlesstcg.com/tournament/6afdc376b2fccaf0272d582d/player/solmyr/decklist",
       "format": "unknown",
       "legality": "not-verified",
-      "collectedAt": "2026-11-27T12:02:46.065Z"
+      "collectedAt": "2026-11-30T16:49:40.071Z"
     },
     {
       "id": "6afdc376b2fccaf0272d582d:vladtiv",
@@ -544,7 +696,7 @@
       "url": "https://play.limitlesstcg.com/tournament/6afdc376b2fccaf0272d582d/player/vladtiv/decklist",
       "format": "unknown",
       "legality": "not-verified",
-      "collectedAt": "2026-11-27T12:02:46.065Z"
+      "collectedAt": "2026-11-30T16:49:40.071Z"
     },
     {
       "id": "6af5aceedcbca32da6c4f190:serifisss",
@@ -614,7 +766,7 @@
       "url": "https://play.limitlesstcg.com/tournament/6af5aceedcbca32da6c4f190/player/serifisss/decklist",
       "format": "unknown",
       "legality": "not-verified",
-      "collectedAt": "2026-11-27T12:02:46.065Z"
+      "collectedAt": "2026-11-30T16:49:40.071Z"
     },
     {
       "id": "6af5aceedcbca32da6c4f190:cardboardlover",
@@ -688,7 +840,7 @@
       "url": "https://play.limitlesstcg.com/tournament/6af5aceedcbca32da6c4f190/player/cardboardlover/decklist",
       "format": "unknown",
       "legality": "not-verified",
-      "collectedAt": "2026-11-27T12:02:46.065Z"
+      "collectedAt": "2026-11-30T16:49:40.071Z"
     },
     {
       "id": "6afb2de9b2fccaf0272d400b:gon_tcg",
@@ -766,7 +918,7 @@
       "url": "https://play.limitlesstcg.com/tournament/6afb2de9b2fccaf0272d400b/player/gon_tcg/decklist",
       "format": "unknown",
       "legality": "not-verified",
-      "collectedAt": "2026-11-27T12:02:46.065Z"
+      "collectedAt": "2026-11-30T16:49:40.071Z"
     },
     {
       "id": "6afb2de9b2fccaf0272d400b:laaz_j",
@@ -844,7 +996,7 @@
       "url": "https://play.limitlesstcg.com/tournament/6afb2de9b2fccaf0272d400b/player/laaz_j/decklist",
       "format": "unknown",
       "legality": "not-verified",
-      "collectedAt": "2026-11-27T12:02:46.065Z"
+      "collectedAt": "2026-11-30T16:49:40.071Z"
     },
     {
       "id": "6ae92cdbe94eae0f94746038:antinomy22",
@@ -934,7 +1086,7 @@
       "url": "https://play.limitlesstcg.com/tournament/6ae92cdbe94eae0f94746038/player/antinomy22/decklist",
       "format": "unknown",
       "legality": "not-verified",
-      "collectedAt": "2026-11-27T12:02:46.065Z"
+      "collectedAt": "2026-11-30T16:49:40.071Z"
     },
     {
       "id": "6addff8d97e21d82e5c6ec84:shirohige06",
@@ -1016,7 +1168,7 @@
       "url": "https://play.limitlesstcg.com/tournament/6addff8d97e21d82e5c6ec84/player/shirohige06/decklist",
       "format": "unknown",
       "legality": "not-verified",
-      "collectedAt": "2026-11-27T12:02:46.065Z"
+      "collectedAt": "2026-11-30T16:49:40.071Z"
     },
     {
       "id": "6addff8d97e21d82e5c6ec84:thunderb8",
@@ -1098,7 +1250,7 @@
       "url": "https://play.limitlesstcg.com/tournament/6addff8d97e21d82e5c6ec84/player/thunderb8/decklist",
       "format": "unknown",
       "legality": "not-verified",
-      "collectedAt": "2026-11-27T12:02:46.065Z"
+      "collectedAt": "2026-11-30T16:49:40.071Z"
     },
     {
       "id": "6addff8d97e21d82e5c6ec84:mavros",
@@ -1180,7 +1332,7 @@
       "url": "https://play.limitlesstcg.com/tournament/6addff8d97e21d82e5c6ec84/player/mavros/decklist",
       "format": "unknown",
       "legality": "not-verified",
-      "collectedAt": "2026-11-27T12:02:46.065Z"
+      "collectedAt": "2026-11-30T16:49:40.071Z"
     },
     {
       "id": "6addff8d97e21d82e5c6ec84:salamander23",
@@ -1258,7 +1410,7 @@
       "url": "https://play.limitlesstcg.com/tournament/6addff8d97e21d82e5c6ec84/player/salamander23/decklist",
       "format": "unknown",
       "legality": "not-verified",
-      "collectedAt": "2026-11-27T12:02:46.065Z"
+      "collectedAt": "2026-11-30T16:49:40.071Z"
     },
     {
       "id": "6ae3584122fd412b92a4f50f:jordigiro03",
@@ -1328,7 +1480,7 @@
       "url": "https://play.limitlesstcg.com/tournament/6ae3584122fd412b92a4f50f/player/jordigiro03/decklist",
       "format": "unknown",
       "legality": "not-verified",
-      "collectedAt": "2026-11-27T12:02:46.065Z"
+      "collectedAt": "2026-11-30T16:49:40.071Z"
     },
     {
       "id": "6ae3584122fd412b92a4f50f:jdaigo",
@@ -1410,241 +1562,7 @@
       "url": "https://play.limitlesstcg.com/tournament/6ae3584122fd412b92a4f50f/player/jdaigo/decklist",
       "format": "unknown",
       "legality": "not-verified",
-      "collectedAt": "2026-11-27T12:02:46.065Z"
-    },
-    {
-      "id": "6adfa75822fd412b92a4d72a:raiguy425",
-      "leaderId": "OP13-004",
-      "cards": [
-        {
-          "cardId": "OP17-086",
-          "qty": 4
-        },
-        {
-          "cardId": "OP17-084",
-          "qty": 2
-        },
-        {
-          "cardId": "OP17-080",
-          "qty": 4
-        },
-        {
-          "cardId": "OP17-082",
-          "qty": 4
-        },
-        {
-          "cardId": "OP17-095",
-          "qty": 4
-        },
-        {
-          "cardId": "ST01-011",
-          "qty": 3
-        },
-        {
-          "cardId": "OP17-087",
-          "qty": 3
-        },
-        {
-          "cardId": "OP17-081",
-          "qty": 2
-        },
-        {
-          "cardId": "OP17-083",
-          "qty": 2
-        },
-        {
-          "cardId": "EB05-047",
-          "qty": 4
-        },
-        {
-          "cardId": "OP17-089",
-          "qty": 3
-        },
-        {
-          "cardId": "OP17-119",
-          "qty": 4
-        },
-        {
-          "cardId": "EB04-007",
-          "qty": 2
-        },
-        {
-          "cardId": "OP17-093",
-          "qty": 3
-        },
-        {
-          "cardId": "OP04-016",
-          "qty": 2
-        },
-        {
-          "cardId": "OP14-096",
-          "qty": 2
-        },
-        {
-          "cardId": "OP17-098",
-          "qty": 2
-        }
-      ],
-      "name": "Sabo",
-      "player": "raiguy425",
-      "placing": 1,
-      "event": "ONLINE EB05 SIM TOURNAMENT",
-      "eventDate": "2026-10-28T23:00:00.000Z",
-      "players": 16,
-      "source": "Limitless TCG",
-      "sourceType": "tournament",
-      "url": "https://play.limitlesstcg.com/tournament/6adfa75822fd412b92a4d72a/player/raiguy425/decklist",
-      "format": "unknown",
-      "legality": "not-verified",
-      "collectedAt": "2026-11-27T12:02:46.065Z"
-    },
-    {
-      "id": "6adfa75822fd412b92a4d72a:shuppen",
-      "leaderId": "OP12-061",
-      "cards": [
-        {
-          "cardId": "OP10-065",
-          "qty": 3
-        },
-        {
-          "cardId": "OP16-064",
-          "qty": 3
-        },
-        {
-          "cardId": "OP12-108",
-          "qty": 2
-        },
-        {
-          "cardId": "EB05-034",
-          "qty": 2
-        },
-        {
-          "cardId": "P-088",
-          "qty": 4
-        },
-        {
-          "cardId": "P-093",
-          "qty": 4
-        },
-        {
-          "cardId": "ST10-010",
-          "qty": 3
-        },
-        {
-          "cardId": "EB04-058",
-          "qty": 4
-        },
-        {
-          "cardId": "EB04-038",
-          "qty": 4
-        },
-        {
-          "cardId": "OP16-065",
-          "qty": 4
-        },
-        {
-          "cardId": "OP15-078",
-          "qty": 4
-        },
-        {
-          "cardId": "EB05-040",
-          "qty": 4
-        },
-        {
-          "cardId": "OP12-115",
-          "qty": 4
-        },
-        {
-          "cardId": "OP09-077",
-          "qty": 1
-        },
-        {
-          "cardId": "OP16-078",
-          "qty": 4
-        }
-      ],
-      "name": "Donquixote Rosinante",
-      "player": "Shuppen",
-      "placing": 2,
-      "event": "ONLINE EB05 SIM TOURNAMENT",
-      "eventDate": "2026-10-28T23:00:00.000Z",
-      "players": 16,
-      "source": "Limitless TCG",
-      "sourceType": "tournament",
-      "url": "https://play.limitlesstcg.com/tournament/6adfa75822fd412b92a4d72a/player/shuppen/decklist",
-      "format": "unknown",
-      "legality": "not-verified",
-      "collectedAt": "2026-11-27T12:02:46.065Z"
-    },
-    {
-      "id": "6adfa75822fd412b92a4d72a:landothatg",
-      "leaderId": "OP12-001",
-      "cards": [
-        {
-          "cardId": "OP03-008",
-          "qty": 4
-        },
-        {
-          "cardId": "OP12-006",
-          "qty": 4
-        },
-        {
-          "cardId": "OP01-016",
-          "qty": 2
-        },
-        {
-          "cardId": "OP12-014",
-          "qty": 4
-        },
-        {
-          "cardId": "OP10-005",
-          "qty": 4
-        },
-        {
-          "cardId": "EB05-061",
-          "qty": 4
-        },
-        {
-          "cardId": "OP12-015",
-          "qty": 4
-        },
-        {
-          "cardId": "EB05-004",
-          "qty": 4
-        },
-        {
-          "cardId": "OP12-016",
-          "qty": 4
-        },
-        {
-          "cardId": "OP12-017",
-          "qty": 4
-        },
-        {
-          "cardId": "OP12-018",
-          "qty": 4
-        },
-        {
-          "cardId": "EB05-008",
-          "qty": 4
-        },
-        {
-          "cardId": "EB05-009",
-          "qty": 4
-        }
-      ],
-      "name": "Silvers Rayleigh",
-      "player": "LandothatG",
-      "placing": 4,
-      "event": "ONLINE EB05 SIM TOURNAMENT",
-      "eventDate": "2026-10-28T23:00:00.000Z",
-      "players": 16,
-      "source": "Limitless TCG",
-      "sourceType": "tournament",
-      "url": "https://play.limitlesstcg.com/tournament/6adfa75822fd412b92a4d72a/player/landothatg/decklist",
-      "format": "unknown",
-      "legality": "not-verified",
-      "collectedAt": "2026-11-27T12:02:46.065Z"
+      "collectedAt": "2026-11-30T16:49:40.071Z"
     }
   ]
 }
