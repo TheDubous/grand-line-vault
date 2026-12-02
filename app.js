@@ -1019,6 +1019,13 @@ function scanVariantControls(id,options){
   function filteredCatalog() {
     const f=state.filters;
     const q=state.query.trim().toLowerCase().replaceAll(' ','');
+    // Build ownership totals once per search, rather than scanning thousands of
+    // physical entries once per catalog result or once per sort comparison.
+    const ownedCounts=(f.ownedOnly||f.sort==='owned')?new Map():null;
+    if(ownedCounts)for(const e of state.data.entries){
+      const id=baseCardId(e.cardId);
+      ownedCounts.set(id,(ownedCounts.get(id)||0)+e.qty);
+    }
     let cards=state.catalog.filter(c=>{
       if(q && !`${c.id} ${c.name}`.toLowerCase().replaceAll(' ','').includes(q))return false;
       if(state.colors.size&&!c.colors.toLowerCase().split(/\s*\/\s*/).some(color=>state.colors.has(color[0].toUpperCase()+color.slice(1))))return false;
@@ -1032,14 +1039,14 @@ function scanVariantControls(id,options){
       if(f.counter!=='all'&&f.counter!=='none'&&c.counter!==Number(f.counter))return false;
       if(f.powerMin!==''&&(!Number.isFinite(c.power)||c.power<Number(f.powerMin)))return false;
       if(f.powerMax!==''&&(!Number.isFinite(c.power)||c.power>Number(f.powerMax)))return false;
-      if(f.ownedOnly&&!ownedBaseQty(c.id))return false;
+      if(f.ownedOnly&&!(ownedCounts.get(baseCardId(c.id))||0))return false;
       return matchesEffect(c,f.effect,f.effectMode,f.effectTarget);
     });
     if(f.hideVariants){const byBase=new Map(); for(const c of cards){const id=baseCardId(c.id);if(!byBase.has(id)||c.id===id)byBase.set(id,c);} cards=[...byBase.values()];}
     if(f.sort==='name')cards.sort((a,b)=>a.name.localeCompare(b.name)||a.id.localeCompare(b.id));
     else if(f.sort==='cost')cards.sort((a,b)=>(a.cost??999)-(b.cost??999)||a.id.localeCompare(b.id));
     else if(f.sort==='power')cards.sort((a,b)=>(b.power??-1)-(a.power??-1)||a.id.localeCompare(b.id));
-    else if(f.sort==='owned')cards.sort((a,b)=>ownedBaseQty(b.id)-ownedBaseQty(a.id)||a.id.localeCompare(b.id));
+    else if(f.sort==='owned')cards.sort((a,b)=>(ownedCounts.get(baseCardId(b.id))||0)-(ownedCounts.get(baseCardId(a.id))||0)||a.id.localeCompare(b.id));
     else cards.sort((a,b)=>a.id.localeCompare(b.id,undefined,{numeric:true}));
     return cards;
   }
@@ -1985,13 +1992,22 @@ function scanVariantControls(id,options){
   }
 
   function paintFilterResults(){if(state.view==='catalog')paintCatalog();if(state.view==='decks')paintDeckPool();}
-  let searchPaintFrame=0;
+  let searchPaintFrame=0,inventorySearchTimer=0;
   function scheduleSearchPaint(){
+    if(state.view==='inventory'){
+      // Inventory can contain 5,000+ physical records; avoid rebuilding a large
+      // HTML table after every keystroke, especially while the iPhone keyboard is open.
+      if(inventorySearchTimer)clearTimeout(inventorySearchTimer);
+      inventorySearchTimer=setTimeout(()=>{
+        inventorySearchTimer=0;
+        if(state.view==='inventory')paintInventory();
+      },110);
+      return;
+    }
     if(searchPaintFrame)cancelAnimationFrame(searchPaintFrame);
     searchPaintFrame=requestAnimationFrame(()=>{
       searchPaintFrame=0;
-      if(state.view==='inventory')paintInventory();
-      else paintFilterResults();
+      paintFilterResults();
     });
   }
   document.addEventListener('click',e=>{
