@@ -1,4 +1,4 @@
-/* Grand Line Vault v1.4.7 — Vault physical sorting, preserved scanner, organized Deck filters; iPhone scanning, verified variants and navigation fixes.
+/* Grand Line Vault v1.4.8 — Vault printable PDF cut-outs and art; scanner untouched; iPhone scanning, verified variants and navigation fixes.
    Existing collections migrated by 01-CREATE-AND-MIGRATE.sql. */
 (() => {
   'use strict';
@@ -1693,7 +1693,7 @@ function scanVariantControls(id,options){
     const entries=state.data.entries.filter(e=>e.locationId===box.id);
     return window.VaultBoxOrganizer.buildPlan(entries,state.catalog,{
       sort:state.vaultSort,group:state.vaultGroup,
-      capacity:state.vaultCapacity,descending:state.vaultDescending
+      capacity:state.vaultCapacity,descending:state.vaultDescending,variants:state.catalogVariants
     });
   }
   function vaultPlanHtml(){
@@ -1711,8 +1711,10 @@ function scanVariantControls(id,options){
           `<label class="vault-row ${state.vaultChecked.has(item.id)?'is-sorted':''}">
              <input type="checkbox" data-vault-mark="${escapeHtml(item.id)}" ${state.vaultChecked.has(item.id)?'checked':''} aria-label="Physically sorted ${escapeHtml(item.cardId)}">
              <span class="vault-position">${escapeHtml(item.position)}</span>
+             <span class="vault-art"><img data-vault-art loading="lazy" decoding="async" src="${escapeHtml(item.image||(item.cardId===item.baseId?imageUrl(item.baseId):''))}" alt="Artwork preview for ${escapeHtml(item.name)}" ${item.image||(item.cardId===item.baseId?imageUrl(item.baseId):'')?'':'hidden'}><span class="vault-art-placeholder" ${item.image||(item.cardId===item.baseId?imageUrl(item.baseId):'')?'hidden':''}>No art</span></span>
              <span class="vault-card-info"><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(item.cardId)} · ${item.cost===null?'DON!! cost unknown':'DON!! '+item.cost} · ${escapeHtml(item.color)}</small>
-             <small>Existing position: ${escapeHtml(item.slot||'Not assigned')}</small></span>
+             <small>Existing position: ${escapeHtml(item.slot||'Not assigned')}</small>
+             ${item.artStatus==='representative'?'<small class="vault-art-note">Base art shown — exact printing not verified</small>':''}</span>
              <span class="vault-qty">×${fmt(item.qty)}</span>
            </label>`).join('')}</div></section>`;
     }).join('');
@@ -1750,7 +1752,8 @@ function scanVariantControls(id,options){
       '</div><div class="vault-control-bottom"><label><input id="vaultDescending" type="checkbox" '+(state.vaultDescending?'checked':'')+'> Reverse selected sort order</label>'+
       '<div class="actions"><button class="button btn-outline small" data-action="vault-export" type="button">↓ Download CSV sorting plan</button>'+
       '<button class="button btn-outline small" data-action="vault-copy" type="button">Copy codes & positions</button>'+
-      '<button class="button btn-primary small" data-action="vault-print" type="button">Print sorting guide</button></div></div></section>'+
+      '<button class="button btn-primary small" data-action="vault-pdf" type="button">↓ PDF dividers & labels</button>'+
+      '<button class="button btn-outline small" data-action="vault-print" type="button">Print sorting guide</button></div></div></section>'+
       '<div id="vaultPlan">'+vaultPlanHtml()+'</div>'+
       '<details class="panel vault-pricing"><summary>Cardmarket prices — planned next stage</summary>'+
       '<p class="hint">The box organizer is available now without changing your database. Cardmarket valuations and 14-day median history are not connected in this release. Each artwork printing requires a verified price mapping and permission to display the data. The app will not invent prices.</p></details>';
@@ -2553,6 +2556,14 @@ function scanVariantControls(id,options){
       persist();closeModal();setView('inventory');toast(`Imported ${fmt(total)} cards from ${fmt(result.parsed.size)} IDs.`);return;
     }
   });
+
+  document.addEventListener('error',event=>{
+    const img=event.target;
+    if(!img?.matches?.('img[data-vault-art]'))return;
+    img.hidden=true;
+    const fallback=img.nextElementSibling;
+    if(fallback)fallback.hidden=false;
+  },true);
   document.addEventListener('input',e=>{
     if(e.target.id==='catalogSearch'){state.query=e.target.value;state.perPage=48;scheduleSearchPaint();}
     if(['catalogTrait','catalogEffect','catalogPowerMin','catalogPowerMax'].includes(e.target.id)){
