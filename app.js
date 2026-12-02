@@ -2841,7 +2841,7 @@ function scanVariantControls(id,options){
       catalogStatus.textContent=`${fmt(cards.length)} English card IDs available`+
         (audit.mismatched?` · ${fmt(audit.mismatched)} source-name warnings (protected)`:'');
       catalogStatus.className=audit.mismatched?'source-status warning':'source-status ready';
-      // Intentionally no entry writes, persist(), or cloud calls here.
+      // Catalog processing is read-only and never updates saved collection metadata.
     }catch(err){state.catalog=fallbackCards;state.catalogVariants=[];state.loaded=false;state.catalogIdentityWarnings=0;state.catalogError=err.message;
       catalogStatus.textContent='Catalog offline · limited search';catalogStatus.className='source-status offline';
       toast('Full card catalog unavailable. Saved inventory and decks still work.',true);
