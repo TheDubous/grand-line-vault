@@ -82,5 +82,5 @@ assert.match(app,/const allCatalogMatches=state.catalog.length\?filteredCatalog\
 assert.match(css,/\.catalog-search-fields\{display:grid/);
 assert.match(css,/\.catalog-active-chip\{/);
 assert.match(css,/\.sidebar\{overflow-y:auto;overscroll-behavior:contain\}/);
-assert.match(index,/card-search\.js\?v=1\.4\.\d+/,'Card search must load on any v1.4 release');
+assert.match(index,/card-search\.js\?v=1\.\d+\.\d+(?:\.\d+)?"/,'Card search must remain loaded across v1 releases');
 console.log('Catalog v1.4.6 search/filter/UI regression tests passed');

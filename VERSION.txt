@@ -1,1 +1,1 @@
-Grand Line Vault 1.4.9.1 — box sections group by exact DON!! cost / sorting category, not by arbitrary copy-count limits.
+Grand Line Vault 1.5.0 — Cardmarket-linked prices and historical analytics (read-only).

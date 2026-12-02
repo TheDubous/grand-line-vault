@@ -1,4 +1,4 @@
-/* Grand Line Vault v1.4.9.1 — category-based Vault dividers; scanner untouched; iPhone scanning, verified variants and navigation fixes.
+/* Grand Line Vault v1.5.0 — read-only market analytics; scanner untouched; iPhone scanning, verified variants and navigation fixes.
    Existing collections migrated by 01-CREATE-AND-MIGRATE.sql. */
 (() => {
   'use strict';
@@ -12,7 +12,7 @@
   const modalLayer = document.querySelector('#modalLayer');
   const catalogStatus = document.querySelector('#catalogStatus');
   const toasts = document.querySelector('#toast');
-  const views = new Set(['dashboard', 'catalog', 'inventory', 'locations', 'vault', 'scan', 'decks', 'intelligence', 'cloud']);
+  const views = new Set(['dashboard', 'catalog', 'inventory', 'locations', 'vault', 'scan', 'decks', 'intelligence', 'cloud', 'pricing']);
   const DEFAULT_LOCATION_ID = 'unsorted';
   const MAX_QTY = 999999;
   const dateNow = () => new Date().toISOString();
@@ -223,7 +223,9 @@
     else if (state.view==='decks') app.innerHTML=decksView();
     else if (state.view==='intelligence') app.innerHTML=intelligenceView();
     else if (state.view==='cloud') app.innerHTML=cloudView();
+    else if (state.view==='pricing') app.innerHTML=pageHeading('MARKET ANALYTICS','Cardmarket prices','Read-only valuation estimates for exact card printings.')+'<div id="vaultPriceAnalytics"></div>'; 
     else app.innerHTML=dashboardView();
+    if(state.view==='pricing')window.VaultPricing?.mount(()=>state.data);
     if(state.view==='catalog')paintCatalog();
     if(state.view==='decks')paintDeckPool();
   }
@@ -1760,8 +1762,8 @@ function scanVariantControls(id,options){
       '<button class="button btn-primary small" data-action="vault-pdf" type="button">↓ PDF dividers & labels</button>'+
       '<button class="button btn-outline small" data-action="vault-print" type="button">Print sorting guide</button></div></div></section>'+
       '<div id="vaultPlan">'+vaultPlanHtml()+'</div>'+
-      '<details class="panel vault-pricing"><summary>Cardmarket prices — planned next stage</summary>'+
-      '<p class="hint">The box organizer is available now without changing your database. Cardmarket valuations and 14-day median history are not connected in this release. Each artwork printing requires a verified price mapping and permission to display the data. The app will not invent prices.</p></details>';
+      '<details class="panel vault-pricing"><summary>Cardmarket price analytics</summary>'+
+      '<p class="hint">See read-only estimates and daily history in <button class="text-button" type="button" data-view="pricing">Cardmarket prices</button>. Unknown or ambiguous printings remain unpriced.</p></details>';
   }
 
 
