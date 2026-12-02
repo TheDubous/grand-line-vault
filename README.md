@@ -1,3 +1,10 @@
+# Grand Line Vault v1.5.0.2 — Exact printing previews
+
+- Inventory and dashboard thumbnails, detail and hover previews retain the exact stored printing ID. No substitution of base artwork when a variant is selected.
+- Card detail offers illustrated printing choices with exact per-printing owned counts. Family totals and virtual deck reservations remain family-based. Physical locations show each saved printing ID. Add copies targets the explicitly selected printing; deck actions retain base IDs.
+- Correct diagnostic version (previous exporter had a stale hardcoded 1.4.6). Improve metadata contrast on the light modal.
+- Read-only display change; existing stored names, IDs, quantities and positions are not automatically corrected or rewritten. If an alternate was originally saved as standard, verify the record and correct it deliberately. No Supabase migration, scanner or OCR changes.
+
 # Grand Line Vault v1.5.0.1 — Scanner feedback & artwork picker
 
 - Capture button displays Scanning… hold steady while OCR is running and Confirm card in popup when confirmation is needed. A separate green last-saved message appears only after successful cloud acknowledgement; a failed cloud save explicitly reports failure.
