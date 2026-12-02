@@ -1,8 +1,9 @@
-/* Grand Line Vault v1.5.0.1 — scanner feedback and exact artwork picker; iPhone scanning, verified variants and navigation fixes.
+/* Grand Line Vault v1.5.0.2 — scanner feedback and exact artwork picker; iPhone scanning, verified variants and navigation fixes.
    Existing collections migrated by 01-CREATE-AND-MIGRATE.sql. */
 (() => {
   'use strict';
 
+  const APP_VERSION = '1.5.0.2';
   const KEY = 'grand-line-vault-v1';
   const SOURCE = 'https://cdn.jsdelivr.net/gh/michalkiral/optcg-data-limitless@main/data/index/cards_by_id.json';
   const SOURCE_BACKUP = 'https://raw.githubusercontent.com/michalkiral/optcg-data-limitless/main/data/index/cards_by_id.json';
@@ -232,7 +233,12 @@
   const pageHeading = (label,title,description,button='') => `<div class="headerline"><div><div class="overline">${escapeHtml(label)}</div><h1>${escapeHtml(title)}</h1><p class="subhead">${escapeHtml(description)}</p></div>${button}</div>`;
   const empty = (icon,title,description,button='') => `<div class="empty"><div class="empty-icon">${icon}</div><h3>${escapeHtml(title)}</h3><p>${escapeHtml(description)}</p>${button}</div>`;
   const pill = (id) => `<span class="location-pill">${escapeHtml(locationById(id)?.name || 'Unsorted')}</span>`;
-  const miniImg = (id) => `<img class="card-mini preview-trigger" data-card-preview="${escapeHtml(baseCardId(id))}" data-action="card-detail" data-id="${escapeHtml(baseCardId(id))}" role="button" tabindex="0" loading="lazy" src="${escapeHtml(catalogCard(id)?.image||imageUrl(id))}" alt=""/>`;
+  function exactPrinting(id){
+    const key=safeId(id).toUpperCase(),family=baseCardId(key);
+    return key===family?state.catalog.find(c=>c.id.toUpperCase()===key):state.catalogVariants.find(c=>c.id.toUpperCase()===key);
+  }
+  const exactArt=id=>exactPrinting(id)?.image||imageUrl(safeId(id));
+  const miniImg = (id) => `<img class="card-mini preview-trigger" data-card-preview="${escapeHtml(safeId(id))}" data-action="card-detail" data-id="${escapeHtml(safeId(id))}" role="button" tabindex="0" loading="lazy" src="${escapeHtml(exactArt(id))}" alt=""/>`;
   const cardMeta = card => [card.rarity,card.colors || ''].filter(Boolean).join(' · ') || card.category || 'One Piece TCG';
 
 
@@ -1855,11 +1861,13 @@ function scanVariantControls(id,options){
 
   // Read-only card detail shared by catalog, inventory and deck builder.
   function openCardDetail(cardId){
-    const id=baseCardId(safeId(cardId)),card=baseCatalogCard(id);
+    const printingId=safeId(cardId),id=baseCardId(printingId),card=baseCatalogCard(id),printing=exactPrinting(printingId);
     const rows=state.data.entries.filter(e=>baseCardId(e.cardId)===id);
     const owned=rows.reduce((sum,e)=>sum+e.qty,0),reserved=reservedTotal(id);
     const deck=selectedDeck(),included=deck?.cards.find(e=>e.cardId===id)?.qty||0;
-    const name=card?.name||rows[0]?.name||id, art=card?.image||imageUrl(id);
+    const name=card?.name||rows[0]?.name||id, art=exactArt(printingId);
+    const versions=variantOptions(id),exactOwned=rows.filter(e=>safeId(e.cardId).toUpperCase()===printingId.toUpperCase()).reduce((sum,e)=>sum+e.qty,0);
+    const picker=versions.length>1?'<div class="card-printing-choices"><h3>Artwork / printing</h3><div class="card-printing-grid">'+versions.map(v=>{const qty=rows.filter(e=>safeId(e.cardId).toUpperCase()===v.id.toUpperCase()).reduce((n,e)=>n+e.qty,0);return '<button type="button" class="card-printing-choice" data-action="card-detail" data-id="'+escapeHtml(v.id)+'" aria-pressed="'+String(v.id.toUpperCase()===printingId.toUpperCase())+'"><img loading="lazy" src="'+escapeHtml(exactArt(v.id))+'" alt=""><strong>'+escapeHtml(v.id)+'</strong><small>'+escapeHtml(v.set||'')+' · '+escapeHtml(v.rarity||'Printing')+'</small><small>'+fmt(qty)+' owned</small></button>';}).join('')+'</div></div>':'';
     const props=card?[
       ['Type',card.category],['Colors',card.colors],['Cost',card.cost??'—'],
       ['Power',card.power??'—'],['Counter',card.counter??'—'],
@@ -1868,20 +1876,20 @@ function scanVariantControls(id,options){
     const meta=props.map(pair=>'<div><dt>'+escapeHtml(pair[0])+'</dt><dd>'+escapeHtml(pair[1]||'—')+'</dd></div>').join('');
     const locations=rows.length?rows.map(row=>
       '<div><strong>'+escapeHtml(locationById(row.locationId)?.name||'Unsorted')+'</strong>'+
-      (row.slot?'<small>'+escapeHtml(row.slot)+'</small>':'')+
+      '<small>'+escapeHtml(row.cardId)+(row.slot?' · '+escapeHtml(row.slot):'')+'</small>'+
       '<span>'+fmt(row.qty)+'×</span></div>').join(''):'<p class="hint">Not in your physical inventory.</p>';
     const deckAction=deck?'<button class="button btn-primary small" type="button" data-action="detail-add-deck" data-id="'+escapeHtml(id)+'"'+
       (card?.category!=='Leader'&&included>=4?' disabled':'')+'>'+
       (card?.category==='Leader'?'Set as Leader':'＋ Add to deck ('+included+'/4)')+'</button>':'';
     modal('<div class="card-detail"><div class="card-detail-art"><img loading="lazy" src="'+escapeHtml(art)+'" alt="Artwork for '+escapeHtml(name)+'"></div>'+
-      '<div class="card-detail-info"><div class="overline">CARD DETAILS · '+escapeHtml(id)+'</div><h2>'+escapeHtml(name)+'</h2>'+
-      '<div class="card-detail-totals"><span><strong>'+fmt(owned)+'×</strong> owned</span><span><strong>'+fmt(reserved)+'×</strong> reserved</span><span><strong>'+fmt(Math.max(0,owned-reserved))+'×</strong> free</span></div>'+
-      (meta?'<dl class="card-detail-metadata">'+meta+'</dl>':'')+
+      '<div class="card-detail-info"><div class="overline">CARD DETAILS · '+escapeHtml(printingId)+'</div><h2>'+escapeHtml(name)+'</h2><p class="hint">'+escapeHtml(printing?.rarity||'Printing not in catalog')+' · '+escapeHtml(printing?.set||'')+' · '+fmt(exactOwned)+' copies of this printing</p>'+
+      '<div class="card-detail-totals"><span><strong>'+fmt(owned)+'×</strong> family owned</span><span><strong>'+fmt(reserved)+'×</strong> reserved</span><span><strong>'+fmt(Math.max(0,owned-reserved))+'×</strong> free</span></div>'+
+      picker+(meta?'<dl class="card-detail-metadata">'+meta+'</dl>':'')+
       (card?.effect?'<div class="card-detail-effect"><strong>Effect</strong><p>'+escapeHtml(card.effect)+'</p></div>':'')+
       (card?.trigger?'<div class="card-detail-effect"><strong>Trigger</strong><p>'+escapeHtml(card.trigger)+'</p></div>':'')+
       '<h3>Physical storage</h3><div class="card-detail-locations">'+locations+'</div>'+
       '<div class="card-detail-actions">'+deckAction+
-      '<button type="button" class="button btn-outline small" data-action="detail-add-copy" data-id="'+escapeHtml(id)+'">＋ Add copies</button>'+
+      '<button type="button" class="button btn-outline small" data-action="detail-add-copy" data-id="'+escapeHtml(printingId)+'">＋ Add copies</button>'+
       '<button type="button" class="button btn-outline small" data-action="detail-show-inventory" data-id="'+escapeHtml(id)+'">View / move copies</button></div></div></div>',true);
   }
   let hoverCardEl=null;
@@ -1893,7 +1901,7 @@ function scanVariantControls(id,options){
   }
   function showCardHover(id,x,y){
     if(!window.matchMedia?.('(hover: hover) and (pointer: fine)').matches||modalLayer.childElementCount)return;
-    const c=baseCatalogCard(id),img=c?.image||imageUrl(id);
+    const c=exactPrinting(id),img=exactArt(id);
     if(!hoverCardEl){hoverCardEl=document.createElement('div');hoverCardEl.className='card-hover-preview';hoverCardEl.setAttribute('aria-hidden','true');document.body.appendChild(hoverCardEl);}
     if(hoverCardEl.dataset.card!==id){
       hoverCardEl.innerHTML='<img src="'+escapeHtml(img)+'" alt=""><div><strong>'+escapeHtml(c?.name||id)+'</strong><small>'+escapeHtml(id)+' · Click for details</small></div>';
@@ -2192,7 +2200,7 @@ function scanVariantControls(id,options){
     const allCatalogMatches=state.catalog.length?filteredCatalog():[];
     const catalogResults=allCatalogMatches.slice(0,60).map(c=>({id:c.id,name:c.name,types:c.types}));
     const report={
-      format:'grand-line-vault-ui-diagnostics',schemaVersion:1,appVersion:'1.4.6',createdAt:dateNow(),
+      format:'grand-line-vault-ui-diagnostics',schemaVersion:1,appVersion:APP_VERSION,createdAt:dateNow(),
       view:state.view,
       device:{platform:navigator.userAgentData?.platform||navigator.platform||'unknown',
         viewport:{width:window.innerWidth,height:window.innerHeight,
@@ -2418,7 +2426,7 @@ function scanVariantControls(id,options){
     if(action==='open-import'){toast('Full backup replacement is disabled. Use CSV import or the migration instructions.',true);return;}
 
     if(action==='card-detail'){openCardDetail(id);return;}
-    if(action==='detail-add-copy'){openAdd(baseCatalogCard(id)||catalogCard(id));return;}
+    if(action==='detail-add-copy'){const printing=exactPrinting(id);if(!printing){toast('Exact printing is unavailable in the catalog. Check the ID before adding copies.',true);return;}openAdd(printing);return;}
     if(action==='detail-show-inventory'){
       hideCardHover();closeModal();state.inventoryQuery=id;state.inventoryLocation='all';setView('inventory');return;
     }
