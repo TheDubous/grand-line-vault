@@ -1,4 +1,4 @@
-/* Grand Line Vault v1.4.5 — precise search and responsive scroll; iPhone scanning, verified variants and navigation fixes.
+/* Grand Line Vault v1.4.6 — separated Catalog search and organized filters; iPhone scanning, verified variants and navigation fixes.
    Existing collections migrated by 01-CREATE-AND-MIGRATE.sql. */
 (() => {
   'use strict';
@@ -2014,10 +2014,11 @@ function scanVariantControls(id,options){
       return {element:selector,scrollTop:Math.round(el.scrollTop),
         clientHeight:el.clientHeight,scrollHeight:el.scrollHeight,overflowY:style.overflowY};
     };
-    const catalogResults=state.catalog.length&&['catalog','decks'].includes(state.view)?
-      filteredCatalog().slice(0,60).map(c=>({id:c.id,name:c.name,types:c.types})): [];
+    // Include public catalog matches even when the diagnostics are downloaded from Cloud Sync.
+    const allCatalogMatches=state.catalog.length?filteredCatalog():[];
+    const catalogResults=allCatalogMatches.slice(0,60).map(c=>({id:c.id,name:c.name,types:c.types}));
     const report={
-      format:'grand-line-vault-ui-diagnostics',schemaVersion:1,appVersion:'1.4.5',createdAt:dateNow(),
+      format:'grand-line-vault-ui-diagnostics',schemaVersion:1,appVersion:'1.4.6',createdAt:dateNow(),
       view:state.view,
       device:{platform:navigator.userAgentData?.platform||navigator.platform||'unknown',
         viewport:{width:window.innerWidth,height:window.innerHeight,
@@ -2026,7 +2027,7 @@ function scanVariantControls(id,options){
         pixelRatio:window.devicePixelRatio||1,touchPoints:navigator.maxTouchPoints||0,
         standalone:window.matchMedia?.('(display-mode:standalone)').matches||false},
       cloud:{connected:Boolean(sync.ready),online:navigator.onLine},
-      counts:{catalog:state.catalog.length,inventoryRecords:state.data.entries.length,
+      counts:{catalog:state.catalog.length,catalogMatches:allCatalogMatches.length,inventoryRecords:state.data.entries.length,
         decks:state.data.decks.length,storageLocations:state.data.locations.length},
       filters:{nameOrId:state.query,traits:state.filters.trait,traitMode:state.filters.traitMode,
         effect:state.filters.effect,effectMode:state.filters.effectMode,
