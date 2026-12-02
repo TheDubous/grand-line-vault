@@ -1,1 +1,1 @@
-Grand Line Vault 1.4.5 — exact Traits/Crews search, smoother Windows/iPhone navigation, UI diagnostics export.
+Grand Line Vault 1.4.6 — separated Catalog search fields, organized filters, active chips and accurate grouped ownership.
