@@ -1,1 +1,1 @@
-Grand Line Vault 1.4.8.1 — text-only cut-out box dividers and sorting labels, with meaningful DON!! cost, color, set and card-code headings.
+Grand Line Vault 1.4.9 — verified card-name lock, safe printing-family lookup, and no catalog-triggered inventory renames or database migrations.

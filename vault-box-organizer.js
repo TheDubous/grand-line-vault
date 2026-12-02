@@ -32,7 +32,11 @@
   ];
   const SORT_IDS=new Set(SORTS.map(x=>x[0]));
   const GROUP_IDS=new Set(GROUPS.map(x=>x[0]));
-  const baseId=value=>String(value||'').trim().toUpperCase().replace(/_R\d+$/,'').replace(/_P\d+$/,'');
+  // Share the same read-only canonical printing lookup as Catalog and Inventory.
+  const identity=typeof window!=='undefined'?window.CardIdentity:
+    (typeof require==='function'?require('./card-identity.js'):null);
+  const baseId=value=>identity?.baseId(value)||
+    String(value||'').trim().toUpperCase().replace(/(?:_P\d+|_R\d+)+$/g,'');
   const positive=value=>Number.isSafeInteger(Number(value))&&Number(value)>0?Number(value):0;
   const text=value=>String(value??'').trim();
   const numberOf=value=>{if(value===null||value===undefined||value==='')return null;const n=Number(value);return Number.isFinite(n)&&n>=0?n:null;};

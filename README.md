@@ -1,3 +1,13 @@
+# Grand Line Vault v1.4.9 — Card Identity & Collection Name Protection
+
+- **Saved names are authoritative:** catalog downloads never rewrite physical inventory `name`, `rarity` or `colors` metadata. Even records whose name equals their code stay exactly unchanged. Scanning/importing additional copies into an existing inventory record preserves its saved name.
+- **Verified name lock:** the `card-identity.js` module carries the 2,980 unique English base-card ID/name pairs confirmed from 5,359 public card printings on 2026-12-02. If an updated external feed unexpectedly associates an already-reviewed Zoro ID with Robin's name, the public catalog retains Zoro, reports the discrepancy and NEVER changes saved physical names. Newly published IDs can still appear but are not yet name-locked.
+- **Canonical family IDs:** read-only lookups remove chained `_p#` and `_r#` suffixes from printing IDs (e.g. `EB01-006_p2_r1` belongs to `EB01-006`). All 9 previously split nested printing IDs now group correctly in the catalog. Original physical `cardId` strings, quantities, box assignments and alternate-art selections are never rewritten.
+- **Legacy deck-load protection:** existing saved deck IDs are decoded with the previous legacy normalizer to avoid automatically transforming historical deck records. Card lookup and counting use the improved canonical family view without making persisted deck edits.
+- **Shared read-only identity:** Catalog, Vault sorting, and JPG deck export use one canonical-ID helper. No OCR algorithm, camera, focus, scanner popup or confirmation changes.
+- **Safety validation:** new tests simulate an external catalog that falsely names an existing Zoro card as Robin, verify every saved name and physical metadata field stays byte-for-byte identical, and confirm loading the catalog triggers no cloud writes. Duplicate-copy merges also retain the existing name.
+- **Absolutely no Supabase schema or migration changes, no database-wide repair, no automatic record rewrite, and no rescan required.** No update will be merged if these automated protections fail. Reverting the frontend code does not require restoring or migrating the database.
+
 # Grand Line Vault v1.4.8.1 — minimal text-only physical box dividers
 
 - Cut-out physical divider cards and small insert labels now show **only the divider ID (S01, S02...) and the sorting category**, never card pictures, quantities, ownership, or printed-image warnings.
