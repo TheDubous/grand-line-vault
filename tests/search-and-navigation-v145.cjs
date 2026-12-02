@@ -28,7 +28,9 @@ assert.deepEqual(Search.traitTerms('Animal, Animal Kingdom Pirates'),['animal','
 const app=fs.readFileSync(path.join(__dirname,'..','app.js'),'utf8');
 const index=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 const styles=fs.readFileSync(path.join(__dirname,'..','styles.css'),'utf8');
-assert.ok(index.indexOf('card-search.js?v=1.4.5')<index.indexOf('app.js?v=1.4.5'),'trait matcher must load before app');
+const searchScript=index.indexOf('<script src="card-search.js?v=');
+const mainScript=index.indexOf('<script src="app.js?v=');
+assert.ok(searchScript>=0&&mainScript>searchScript,'trait matcher must load before app on every release');
 assert.match(app,/CardSearch\.matchesTraits\(c\.types,f\.trait,f\.traitMode\)/);
 assert.ok(!app.includes('t.toLowerCase().includes(x)'), 'old fuzzy trait matching must not remain');
 const inventoryHandler=app.match(/if\(e\.target\.id==='inventorySearch'\)\{([\s\S]*?)\n    \}/);
