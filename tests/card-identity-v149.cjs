@@ -85,7 +85,7 @@ const before=JSON.stringify(ctx.state.data);
 assert.equal(JSON.stringify(original),beforeInput,'initial read must not mutate supplied snapshot');
 assert.equal(ctx.state.data.decks[0].cards[0].cardId,'EB01-006_P2',
   'legacy deck parser must retain its prior version behavior rather than new canonical rewrite');
-assert.deepEqual(ctx.state.data.entries.map(e=>e.name),[
+assert.deepEqual(Array.from(ctx.state.data.entries,e=>e.name),[
   'Roronoa Zoro','My signed Zoro','EB01-006_P2_R1','Nico Robin'
 ]);
 
