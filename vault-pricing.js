@@ -7,8 +7,8 @@ const norm=v=>String(v||'').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g
 const valid=v=>typeof v==='number'&&Number.isFinite(v)&&v>0;
 const date=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v));
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function productUrl(raw,code){if(typeof raw!=='string')return null;const m=raw.match(/^https:\/\/www\.cardmarket\.com\/en\/OnePiece\/Products\/Singles\/([A-Za-z0-9_%.-]+)\/([A-Za-z0-9_%.-]+)$/);return m&&m[2].toUpperCase().split(base(code)).length===2?raw:null;}
-function prepare(summary,history,catalog){
+function productUrl(raw,code){if(typeof raw!=='string')return null;const m=raw.match(/^https:\/\/www\.cardmarket\.com\/en\/OnePiece\/Products\/Singles\/([A-Za-z0-9_%.-]+)\/([A-Za-z0-9_%.-]+)$/);return m&&!/(?:Japanese|Non-English|Korean|Chinese)/i.test(m[1])&&m[2].toUpperCase().split(base(code)).length===2?raw:null;}
+function prepare(summary,history,catalog,identity){
  if(!summary||!date(summary.updatedAt)||!summary.cards||!history||!Array.isArray(history.dates)||!history.cards||!catalog||typeof catalog!=='object')throw Error('Invalid public price data');
  const dates=history.dates;
  if(!dates.length||dates.length>400||dates.some((d,i)=>!date(d)||(i>0&&d<=dates[i-1]))||dates.at(-1)!==summary.updatedAt)throw Error('Price summary and history have different dates; retry after source refresh');
@@ -16,6 +16,8 @@ function prepare(summary,history,catalog){
  for(const [key,c] of Object.entries(catalog)){
   if(!c||typeof c.name!=='string')continue;
   const code=id(c.id||key);if(!code||id(key)!==code)continue;
+  const locked=identity?.lockedName(code);if(locked&&norm(locked)!==norm(c.name))continue;
+  if(identity){const image=String(c.image||'');const art=image.match(/\/([^/]+)_EN\.webp$/i);if(!art||id(art[1])!==code)continue;}
   if(cards.has(code)){ambiguous.add(code);continue;}
   cards.set(code,{id:code,name:c.name,image:typeof c.image==='string'?c.image:''});
  }
@@ -70,13 +72,13 @@ function valuation(feed,entries){
 function deckRows(deck){return [...(deck.leaderId?[{cardId:base(deck.leaderId),qty:1}]:[]),...(deck.cards||[]).map(c=>({cardId:base(c.cardId),qty:c.qty}))];}
 const hosts=['https://cdn.jsdelivr.net/gh/michalkiral/optcg-data-limitless@main/data/','https://raw.githubusercontent.com/michalkiral/optcg-data-limitless/main/data/'];
 let feed=null,fx=null,busy=false,error='',attempt=0,context=null,query='',onlyOwned=true,sort='value',selected='',currency='EUR';
-async function json(url){const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),30000);try{const r=await fetch(url,{signal:ac.signal,cache:'no-cache'});if(!r.ok)throw Error('HTTP '+r.status);return await r.json();}finally{clearTimeout(timer);}}
+async function json(url){const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),30000);try{const r=await fetch(url,{signal:ac.signal,cache:'no-cache',referrerPolicy:'no-referrer'});if(!r.ok)throw Error('HTTP '+r.status);return await r.json();}finally{clearTimeout(timer);}}
 async function refresh(force=false){
  if(busy||(!force&&Date.now()-attempt<3600000))return;
  busy=true;attempt=Date.now();error='';paint();
  try{
   let next,last;
-  for(const host of hosts){try{const [s,h,c]=await Promise.all(['prices/summary.json','prices/history.json','index/cards_by_id.json'].map(path=>json(host+path)));next=prepare(s,h,c);break;}catch(e){last=e;}}
+  for(const host of hosts){try{const [s,h,c]=await Promise.all(['prices/summary.json','prices/history.json','index/cards_by_id.json'].map(path=>json(host+path)));next=prepare(s,h,c,globalThis.CardIdentity);break;}catch(e){last=e;}}
   if(!next)throw last||Error('Price feed unavailable');
   if(feed&&next.updatedAt<feed.updatedAt)throw Error('Older snapshot refused');
   feed=next;
@@ -102,28 +104,29 @@ function table(rows){return '<div style="overflow:auto"><table style="width:100%
 function paint(){
  const el=typeof document!=='undefined'&&document.getElementById('vaultPriceAnalytics');if(!el||!context)return;
  const data=context();
- if(!feed){el.innerHTML='<section class="panel"><h2>Cardmarket price analytics</h2><p role="status">'+esc(busy?'Loading public price files…':error||'Prices not loaded.')+'</p><button class="button btn-outline" type="button" data-price-refresh>Retry</button><p class="hint">No inventory records are changed.</p></section>';return;}
+ if(!feed){el.innerHTML='<section class="panel"><h2>Cardmarket price analytics</h2><p role="status">'+esc(busy?'Loading public price files…':error||'Prices not loaded. Select Load prices to use the external beta feed.')+'</p><button class="button btn-outline" type="button" data-price-refresh>'+(attempt?'Retry':'Load prices')+'</button><p class="hint">No inventory records are changed.</p></section>';return;}
  const v=valuation(feed,data.entries);
- const rows=onlyOwned?v.rows:[...feed.cards.values()].map(c=>{const p=feed.prices.get(c.id);return {id:c.id,name:c.name,qty:0,p,amount:null};});
+ const owned=new Map(v.rows.filter(r=>r.p).map(r=>[r.id,r]));
+ const rows=onlyOwned?v.rows:[...feed.cards.values()].map(c=>owned.get(c.id)||{id:c.id,name:c.name,qty:0,p:feed.prices.get(c.id),amount:null});
  const q=query.trim().toLowerCase();
  const filtered=rows.filter(r=>!q||(r.id+' '+r.name).toLowerCase().includes(q));
  const rank=r=>sort==='rise'?(change14(r.p,feed.updatedAt)??-Infinity):sort==='fall'?-(change14(r.p,feed.updatedAt)??Infinity):sort==='each'?(r.p?.price??-Infinity):(r.p?r.amount??0:-Infinity);
  filtered.sort((a,b)=>rank(b)-rank(a)||a.id.localeCompare(b.id));
  const card=feed.cards.get(selected),p=feed.prices.get(selected),m=median14(p,feed.updatedAt);
  const stale=Date.now()-Date.parse(feed.updatedAt)>3*86400000;
- el.innerHTML='<section class="panel"><h2>Collection valuation</h2><div class="stat-number">'+esc(money(v.value))+'</div><p>'+v.priced.toLocaleString()+' / '+v.total.toLocaleString()+' copies priced · '+(v.total-v.priced).toLocaleString()+' unpriced</p><p class="hint">Partial estimate, not guaranteed sale proceeds. Source: Cardmarket-linked EUR prices via Limitless / optcg-data-limitless. Snapshot '+esc(feed.updatedAt)+(stale?' · STALE':'')+(busy?' · refreshing…':'')+'</p>'+
- '<p class="hint">Exact printing IDs and distinct product links only. Upstream artwork mapping is not independently verified; compare the product picture. No substitute prices for missing arts. Currency conversion: '+(fx?esc(fx.date+' · '+fx.rate+' CZK/EUR'):'unavailable')+'.</p>'+
+ el.innerHTML='<section class="panel"><h2>Collection valuation</h2><div class="stat-number">'+esc(money(v.value))+'</div><p>'+v.priced.toLocaleString()+' / '+v.total.toLocaleString()+' copies priced · '+(v.total-v.priced).toLocaleString()+' unpriced</p><p class="hint">Partial estimate, not guaranteed sale proceeds. Source: Cardmarket-linked EUR estimates via Limitless / optcg-data-limitless (beta; not a direct API). Snapshot '+esc(feed.updatedAt)+(stale?' · STALE':'')+(busy?' · refreshing…':'')+'</p>'+
+ '<p class="hint">Exact English artwork filename, locked card name where available, and distinct product links only. Cardmarket artwork mapping remains provisional; compare the product picture. No substitute prices for missing arts. Currency conversion: '+(fx?esc(fx.date+' · '+fx.rate+' CZK/EUR'):'unavailable')+'.</p>'+
  (error?'<p role="alert">'+esc(error)+' · showing last successful data</p>':'')+'<div class="actions"><button type="button" class="button btn-outline" data-price-refresh>Refresh prices</button><button type="button" class="button btn-outline" data-price-currency '+(!fx?'disabled':'')+'>'+currency+' · switch currency</button></div></section>'+
  '<section class="panel"><h2>Box values</h2>'+data.locations.map(l=>'<p><strong>'+esc(l.name)+'</strong> · '+status(valuation(feed,data.entries.filter(e=>e.locationId===l.id)))+'</p>').join('')+'</section>'+
  '<section class="panel"><h2>Saved deck estimates</h2><p class="hint">Standard printing replacement estimates (Leader + main deck). Not added to physical inventory value.</p>'+data.decks.map(d=>'<p><strong>'+esc(d.name)+'</strong> · '+status(valuation(feed,deckRows(d)))+'</p>').join('')+'</section>'+
  '<section class="panel"><h2>Card prices &amp; trends</h2><form id="vaultPriceFilter"><label>Search card name or exact ID <input class="input" name="query" value="'+esc(query)+'" maxlength="120"></label> <label><input name="owned" type="checkbox" '+(onlyOwned?'checked':'')+'> Owned only</label> <label>Sort <select class="select" name="sort">'+[['value','Total value'],['each','Unit price'],['rise','14-day rise'],['fall','14-day fall']].map(([k,t])=>'<option value="'+k+'" '+(sort===k?'selected':'')+'>'+t+'</option>').join('')+'</select></label> <button class="button btn-primary" type="submit">Apply</button></form><p class="hint">Showing '+Math.min(filtered.length,100)+' of '+filtered.length+' matches. Search for additional cards.</p>'+table(filtered.slice(0,100))+'</section>'+
  (selected?'<section class="panel" id="vaultPriceDetail"><h2>'+esc(card?.name||selected)+' · '+esc(selected)+'</h2><p>Current '+esc(money(p?.price))+' · 14-day median '+esc(money(m.value))+' ('+m.count+'/14 daily observations)</p>'+spark(p)+(p?'<a href="'+esc(p.url)+'" target="_blank" rel="noopener noreferrer">Verify printing on Cardmarket ↗</a>':'<p>No verified source match.</p>')+'</section>':'');
 }
-function mount(getData){context=getData;paint();refresh();}
+function mount(getData){context=getData;paint();if(attempt)refresh();}
 if(typeof document!=='undefined'){
  document.addEventListener('click',e=>{const b=e.target.closest('[data-price-refresh],[data-price-currency],[data-price-card]');if(!b||!b.closest('#vaultPriceAnalytics'))return;if(b.hasAttribute('data-price-refresh'))refresh(true);else if(b.hasAttribute('data-price-currency')){currency=currency==='EUR'?'CZK':'EUR';paint();}else{selected=b.dataset.priceCard;paint();document.getElementById('vaultPriceDetail')?.scrollIntoView({block:'start'});}});
  document.addEventListener('submit',e=>{if(e.target.id!=='vaultPriceFilter')return;e.preventDefault();const f=new FormData(e.target);query=String(f.get('query')||'');onlyOwned=f.has('owned');sort=String(f.get('sort')||'value');paint();});
- setInterval(()=>{if(document.getElementById('vaultPriceAnalytics')&&!document.hidden)refresh();},3600000);
+ setInterval(()=>{if(attempt&&document.getElementById('vaultPriceAnalytics')&&!document.hidden)refresh();},3600000);
 }
 return {prepare,match,median14,change14,valuation,deckRows,mount};
 });
