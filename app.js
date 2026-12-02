@@ -1828,7 +1828,10 @@ function scanVariantControls(id,options){
        ${signedIn?`<button class="button btn-primary" type="button" data-action="cloud-diagnose">Refresh shared collection</button>`:''}
        <form data-form="cloud-config"><div class="form-fields"><label>Supabase project URL<input class="field" type="url" name="url" placeholder="https://yourproject.supabase.co" value="${escapeHtml(sync.config?.url||'')}" required></label><label>Supabase publishable (anon) key<input class="field" name="key" placeholder="sb_publishable_..." value="${escapeHtml(sync.config?.key||'')}" required></label></div><p class="hint">Never paste a Supabase secret or service_role key into this app.</p><button type="submit" class="button btn-outline">${configured?'Update connection':'Connect Supabase'}</button></form>
        ${configured?accountPanel:'<p class="hint">Configure your Supabase connection first, then sign in with your approved email and password.</p>'}
-       <p class="hint">${signedIn?`Signed in: ${escapeHtml(sync.user.email||'Account')} · `:''}${sync.ready?'Online-only edits enabled.':'Read-only until connected.'}</p></section>`;
+       <p class="hint">${signedIn?`Signed in: ${escapeHtml(sync.user.email||'Account')} · `:''}${sync.ready?'Online-only edits enabled.':'Read-only until connected.'}</p></section>
+       <section class="panel ui-diagnostics-panel"><h3>UI support diagnostics</h3>
+       <p class="hint">Download a small JSON report to share when a search, scroll or layout issue happens. It records current filters, screen and scrolling measurements, and public card references. No passwords, keys, account details, card quantities or collection records.</p>
+       <button class="button btn-outline" type="button" data-action="export-ui-diagnostics">↓ Download UI diagnostics</button></section>`;
   }
   // Page records in batches: PostgREST defaults to 1,000 rows per response.
   async function readTable(name){
@@ -1917,6 +1920,51 @@ function scanVariantControls(id,options){
     a.href=href;a.download=`grand-line-vault-${new Date().toISOString().slice(0,10)}.json`;a.click();
     setTimeout(()=>URL.revokeObjectURL(href),3000);toast('Backup file downloaded.');
   }
+
+  // UI-only support bundle. Never include Supabase credentials, auth, inventory rows,
+  // user emails, locations, deck names or private notes.
+  function exportUiDiagnostics(){
+    const scrollInfo=selector=>{
+      const el=document.querySelector(selector);
+      if(!el)return null;
+      const style=getComputedStyle(el);
+      return {element:selector,scrollTop:Math.round(el.scrollTop),
+        clientHeight:el.clientHeight,scrollHeight:el.scrollHeight,overflowY:style.overflowY};
+    };
+    const catalogResults=state.catalog.length&&['catalog','decks'].includes(state.view)?
+      filteredCatalog().slice(0,60).map(c=>({id:c.id,name:c.name,types:c.types})): [];
+    const report={
+      format:'grand-line-vault-ui-diagnostics',schemaVersion:1,appVersion:'1.4.5',createdAt:dateNow(),
+      view:state.view,
+      device:{platform:navigator.userAgentData?.platform||navigator.platform||'unknown',
+        viewport:{width:window.innerWidth,height:window.innerHeight,
+          scale:window.visualViewport?.scale||1},
+        screen:{width:window.screen?.width||null,height:window.screen?.height||null},
+        pixelRatio:window.devicePixelRatio||1,touchPoints:navigator.maxTouchPoints||0,
+        standalone:window.matchMedia?.('(display-mode:standalone)').matches||false},
+      cloud:{connected:Boolean(sync.ready),online:navigator.onLine},
+      counts:{catalog:state.catalog.length,inventoryRecords:state.data.entries.length,
+        decks:state.data.decks.length,storageLocations:state.data.locations.length},
+      filters:{nameOrId:state.query,traits:state.filters.trait,traitMode:state.filters.traitMode,
+        effect:state.filters.effect,effectMode:state.filters.effectMode,
+        category:state.filters.category,rarity:state.filters.rarity,
+        attribute:state.filters.attribute,sort:state.filters.sort,ownedOnly:state.filters.ownedOnly,
+        colors:[...state.colors],costs:[...state.filters.costs],
+        inventorySearch:state.inventoryQuery,inventoryLocationFiltered:state.inventoryLocation!=='all'},
+      publicCatalogResults:catalogResults,
+      layout:{pageScrollY:Math.round(window.scrollY||0),pageHeight:document.documentElement.scrollHeight,
+        containers:['.sidebar','.deck-studio-layout .deck-card-pool',
+          '.deck-studio-layout .deck-workspace','.intel-source-list','.modal'].map(scrollInfo).filter(Boolean)}
+    };
+    downloadText('grand-line-vault-ui-diagnostics-'+dateNow().slice(0,10)+'.json',
+      JSON.stringify(report,null,2),'application/json');
+    toast('UI diagnostics downloaded. You can upload the JSON here; it contains no account or inventory data.');
+  }
+  function updateBackToTop(){
+    const btn=document.querySelector('#scrollTopButton');
+    if(btn)btn.hidden=state.view==='scan'||window.scrollY<650||modalLayer.childElementCount>0;
+  }
+
   function setMenuOpen(open){
     const sidebar=document.querySelector('.sidebar');
     const toggle=document.querySelector('#menuToggle');
@@ -2031,6 +2079,7 @@ function scanVariantControls(id,options){
     }
     if(action==='import-inventory-csv'){openInventoryCsv();return;}
     if(action==='export-inventory-csv'){exportInventoryCsv();return;}
+    if(action==='export-ui-diagnostics'){exportUiDiagnostics();return;}
     if(action==='import-deck'){importDeckDialog();return;}
     if(action==='export-deck-json'){exportDeckJson();return;}
     if(action==='deck-image-export'){openDeckImageDialog();return;}
@@ -2374,6 +2423,11 @@ function scanVariantControls(id,options){
     if(e.key==='Escape'&&!modalLayer.childElementCount)setMenuOpen(false);
   });
   document.querySelector('#backupBtn').addEventListener('click',downloadBackup);
+  document.querySelector('#scrollTopButton')?.addEventListener('click',()=>{
+    window.scrollTo({top:0,behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  });
+  window.addEventListener('scroll',updateBackToTop,{passive:true});
+  updateBackToTop();
   function resumeCameraIfNeeded(){
     if(scanner.resumingCamera||!scanner.resumeAfterVisibility||document.hidden||state.view!=='scan')return;
     scanner.resumingCamera=true;
