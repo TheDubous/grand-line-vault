@@ -99,8 +99,17 @@
     const descending=options.descending===true;
     const capacity=[25,50,100,200].includes(Number(options.capacity))?Number(options.capacity):50;
     const rows=prepareRecords(entries,catalog);
-    rows.sort(comparator(sort));
-    if(descending&&sort!=='cost-desc'&&sort!=='qty-desc')rows.reverse();
+    const compareSorted=comparator(sort);
+    rows.sort((a,b)=>{
+      // A grouping method creates contiguous physical sections, with the
+      // selected sort applied *inside* each section (not scattered groups).
+      if(group!=='none'){
+        const groupOrder=group==='cost'?(a.cost===null?1:b.cost===null?-1:a.cost-b.cost):cmp(valueOf(a,group),valueOf(b,group));
+        if(groupOrder)return groupOrder;
+      }
+      const order=compareSorted(a,b);
+      return descending&&sort!=='cost-desc'&&sort!=='qty-desc'?-order:order;
+    });
     const sections=[];
     let section=null;
     for(const row of rows){
