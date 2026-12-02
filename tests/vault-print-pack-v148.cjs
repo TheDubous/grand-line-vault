@@ -129,7 +129,7 @@ async function go(){
  assert.match(app,/data-action="vault-pdf-create"/);
  assert.match(app,/function createVaultPdf\(/);
  assert.match(app,/data-vault-art/);
- assert.match(app,/Art.*printing/);
+ assert.match(app,/Base art shown.*exact printing/);
  const vault=app.slice(app.indexOf('  function vaultBox(){'),app.indexOf('  function modal(body,wide=false)',app.indexOf('  function vaultBox(){')));
  assert.doesNotMatch(vault,/\bpersist\s*\(|\baddCopies\s*\(|\.rpc\s*\(/);
  assert.doesNotMatch(vault,/scanner\.(?:stream|worker|matchId)\s*=/);
