@@ -776,3 +776,78 @@ a{color:#915575}
 @media(min-width:691px){
   .sidebar{overflow-y:auto;overscroll-behavior:contain}
 }
+
+
+/* v1.4.7 — Vault physical sorting, deliberately separate from scanner/UI camera. */
+.vault-guide{display:flex;justify-content:space-between;align-items:center;gap:22px;margin-bottom:16px}
+.vault-guide h2{margin:4px 0 7px;font-size:23px}
+.vault-guide p{max-width:760px;margin:0}
+.vault-summary{flex:0 0 180px;background:#f7f1f8;border:1px solid #e6d9e9;border-radius:14px;padding:20px;text-align:center;display:flex;flex-direction:column;gap:4px}
+.vault-summary strong{font-size:30px;color:#66446b}
+.vault-summary span{font-size:12px;color:#68758a}
+.vault-controls{margin-bottom:20px;padding:20px}
+.vault-control-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.vault-control-grid label{display:flex;flex-direction:column;gap:8px;font-size:12px;font-weight:800;color:#66738a}
+.vault-control-grid .select{width:100%;min-width:0;min-height:44px}
+.vault-control-bottom{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:18px;border-top:1px solid #dfe4eb;padding-top:16px}
+.vault-control-bottom label{display:flex;align-items:center;gap:8px;font-size:12px;color:#5d6e84;min-width:165px}
+.vault-control-bottom input{width:18px;height:18px}
+.vault-control-bottom .actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.vault-print-area{max-width:100%;padding-bottom:30px}
+.vault-print-heading{padding:0 4px 16px}
+.vault-print-heading h2{font-size:23px;margin:0 0 4px}
+.vault-print-heading p{font-size:12px;color:#68768a;margin:4px 0}
+.vault-progress{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px;background:#f7f6fb;border:1px solid #e3e1ee;padding:12px 15px;border-radius:12px}
+.vault-progress strong{color:#4d3e64}
+.vault-progress span{font-size:12px;color:#6b7486}
+.vault-section{border:1px solid #dee3eb;border-radius:14px;overflow:hidden;background:#fff;margin-bottom:16px}
+.vault-section>header{display:flex;align-items:center;gap:13px;background:#eaf0f6;border-bottom:1px solid #dbe2ed;padding:13px 16px}
+.vault-section>header h3{margin:0 0 3px;font-size:15px;color:#34465c}
+.vault-section>header small{font-size:12px;color:#6d798c}
+.vault-section-key{display:inline-flex;align-items:center;justify-content:center;min-width:52px;height:44px;border-radius:10px;background:#fff;color:#5f4b69;font-weight:900;font-size:14px;border:1px solid #d2dbe5}
+.vault-rows{display:flex;flex-direction:column}
+.vault-row{display:flex;align-items:center;gap:15px;padding:12px 16px;min-height:75px;border-bottom:1px solid #eff0f4;cursor:pointer;transition:background .12s}
+.vault-row:last-child{border-bottom:0}
+.vault-row:hover{background:#faf9fc}
+.vault-row.is-sorted{background:#f0f8f2}
+.vault-row>input{width:20px;height:20px;flex-shrink:0;accent-color:#447a57}
+.vault-position{font-size:12px;font-weight:800;letter-spacing:.3px;background:#edf1f8;border-radius:7px;padding:6px;min-width:78px;text-align:center;color:#506178}
+.vault-card-info{min-width:0;flex:1;display:flex;flex-direction:column;gap:5px}
+.vault-card-info strong{font-size:13px;color:#303d50;overflow-wrap:anywhere}
+.vault-card-info small{font-size:11px;color:#68768d;overflow-wrap:anywhere}
+.vault-qty{font-size:15px;font-weight:850;white-space:nowrap;color:#3d4d61}
+.vault-more{text-align:center;padding:16px 12px}
+.vault-more p{font-size:12px;color:#6c768b}
+.vault-pricing{margin:14px 0 30px}
+.vault-pricing summary{cursor:pointer;font-size:13px;font-weight:800;color:#6b596c}
+.vault-pricing p{margin:12px 0 0}
+@media(max-width:900px){
+ .vault-guide{align-items:flex-start}
+ .vault-control-bottom{flex-direction:column;align-items:stretch}
+ .vault-control-bottom .actions{justify-content:flex-start}
+}
+@media(max-width:650px){
+ .vault-guide{flex-direction:column}
+ .vault-summary{flex:auto;align-self:stretch}
+ .vault-controls{padding:15px}
+ .vault-control-grid{grid-template-columns:1fr;gap:11px}
+ .vault-control-bottom .actions .button{flex:1;min-height:44px}
+ .vault-row{gap:9px;padding:11px 9px;min-height:80px}
+ .vault-position{min-width:64px;font-size:10px}
+ .vault-section>header{padding:10px}
+ .vault-card-info small{font-size:10px}
+}
+@media print{
+ @page{size:A4;margin:13mm}
+ html,body{background:white!important;color:black!important}
+ body *{visibility:hidden!important}
+ .vault-print-area,.vault-print-area *{visibility:visible!important}
+ .vault-print-area{position:absolute!important;left:0;top:0;width:100%!important;max-width:none!important;margin:0;padding:0}
+ .vault-print-heading,.vault-section,.vault-row,.vault-section>header{background:white!important;color:black!important;box-shadow:none!important;border-color:#aaa!important}
+ .vault-section{break-inside:avoid}
+ .vault-row{break-inside:avoid;padding:7px 8px;min-height:35px}
+ .vault-row>input{width:13px;height:13px}
+ .vault-progress,.vault-more{display:none!important}
+ .vault-card-info small,.vault-card-info strong{color:black!important}
+ .vault-position{background:white!important;color:black!important}
+}
