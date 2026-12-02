@@ -18,3 +18,43 @@ assert.throws(()=>p.prepare({...summary,updatedAt:'2026-12-01'},history,catalog)
 assert.throws(()=>p.prepare({...summary,cards:{'OP01-001':{eur:2,cm:link(1)},'OP01-001_p1':{eur:100,cm:link(1)}}},history,catalog));
 assert.throws(()=>p.prepare({...summary,cards:{'OP01-001':{eur:2,cm:'https://www.cardmarket.com.evil.example/en/OnePiece/Products/Singles/Test/Zoro-OP01-001-V1'}}},history,catalog));
 console.log('Pricing tests passed');
+
+const identity={lockedName:()=> 'Zoro'};
+const art=id=>'https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/one-piece/OP01/'+id+'_EN.webp';
+const english=Object.fromEntries(Object.entries(catalog).map(([id,c])=>[id,{...c,image:art(id)}]));
+assert.equal(p.prepare(summary,history,english,identity).prices.size,2);
+assert.equal(p.prepare(summary,history,{...english,'OP01-001_p1':{name:'Robin',image:art('OP01-001_p1')}},identity).prices.size,1);
+assert.equal(p.prepare(summary,history,{...english,'OP01-001_p1':{name:'Zoro',image:art('OP01-001')}},identity).prices.size,1);
+assert.equal(p.prepare({...summary,cards:{...summary.cards,'OP01-001_p1':{eur:100,cm:link(2).replace('/Test/','/Test-Japanese/')}}},history,english,identity).prices.size,1);
+const fs=require('node:fs'),vm=require('node:vm');
+const source=fs.readFileSync(require.resolve('../vault-pricing.js'),'utf8');
+const app=fs.readFileSync(require.resolve('../app.js'),'utf8');
+const html=fs.readFileSync(require.resolve('../index.html'),'utf8');
+assert.ok(html.indexOf('vault-pricing.js?v=')<html.indexOf('app.js?v='));
+assert.ok(html.includes('data-view="pricing"'));
+assert.ok(app.includes('window.VaultPricing?.mount(()=>state.data)'));
+const listeners={},el={innerHTML:''},calls=[];
+const state=Object.freeze({entries,locations:Object.freeze([{id:'b',name:'Box 1'}]),decks:Object.freeze([{name:'Test deck',leaderId:'OP01-001',cards:[]}])});
+const snapshot=JSON.stringify(state);
+const ctx={CardIdentity:identity,document:{getElementById:()=>el,addEventListener:(name,fn)=>listeners[name]=fn},setInterval:()=>0,setTimeout:()=>0,clearTimeout:()=>{},AbortController:class{get signal(){return {}} abort(){}},fetch:async(url,options)=>{
+ calls.push({url,options});
+ assert.equal(options.method,undefined);
+ assert.equal(options.referrerPolicy,'no-referrer');
+ const value=url.includes('summary.json')?summary:url.includes('history.json')?history:url.includes('cards_by_id.json')?english:{rates:{CZK:25},date:'2026-12-02'};
+ return {ok:true,json:async()=>value};
+}};
+vm.runInNewContext(source,ctx);
+ctx.VaultPricing.mount(()=>state);
+assert.equal(calls.length,0,'opening pricing must not contact external price feeds until opt-in');
+assert.ok(el.innerHTML.includes('Load prices'));
+const btn={closest:()=>true,hasAttribute:k=>k==='data-price-refresh'};
+listeners.click({target:{closest:()=>btn}});
+(async()=>{
+ for(let i=0;i<20;i++)await Promise.resolve();
+ assert.equal(calls.length,4);
+ assert.ok(el.innerHTML.includes('Collection valuation'));
+ assert.ok(el.innerHTML.includes('4 / 7 copies priced'));
+ assert.ok(el.innerHTML.includes('Test deck'));
+ assert.equal(JSON.stringify(state),snapshot);
+ console.log('PASS price UI opt-in, read-only network and collection');
+})().catch(err=>{console.error(err);process.exitCode=1;});
