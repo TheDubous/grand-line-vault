@@ -623,3 +623,16 @@ a{color:#915575}
   .scan-confirm-buttons{gap:8px}
   .scan-confirm-buttons .button{white-space:normal;min-width:0}
 }
+
+
+/* v1.4.3 — read-only deck JPG export */
+.deck-image-options{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+.deck-image-options .button[aria-pressed="true"]{border-color:var(--gold)}
+.deck-image-preview-wrap{background:#0b1522;border:1px solid #35495e;border-radius:14px;min-height:180px;padding:12px;max-height:58vh;overflow:auto;text-align:center}
+.deck-image-preview-wrap p{color:#c7d6e5;font-size:12px;margin:10px 0 14px;line-height:1.55}
+.deck-image-preview-wrap img{display:block;width:100%;height:auto;border-radius:6px;max-width:100%;background:#f6f7f9}
+.deck-image-preview-wrap img[hidden]{display:none}
+@media(max-width:550px){
+  .deck-image-preview-wrap{max-height:48vh;padding:7px}
+  .deck-image-options .button{flex:1}
+}
