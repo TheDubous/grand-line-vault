@@ -141,7 +141,7 @@ async function go(){
  const moduleSource=fs.readFileSync(path.join(__dirname,'..','vault-print-pack.js'),'utf8');
  const app=fs.readFileSync(path.join(__dirname,'..','app.js'),'utf8');
  const index=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
- assert.match(index,/vault-print-pack\.js\?v=1\.4\.8(?:\.\d+)?/);
+ assert.ok(index.includes('<script src="vault-print-pack.js?v='),'PDF exporter must be included on every release');
  assert.match(app,/data-action="vault-pdf"/);
  assert.match(app,/data-action="vault-pdf-create"/);
  assert.match(app,/function createVaultPdf\(/);
