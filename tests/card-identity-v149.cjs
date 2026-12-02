@@ -128,6 +128,7 @@ const upsert=vm.runInNewContext('(function(){'+
 (async()=>{
   await loadCatalog();
   assert.equal(persistCalls,0,'opening catalog never calls persist()');
+  assert.equal(ctx.state.loaded,true,'Catalog fixture must load before checking identity warnings: '+String(ctx.state.catalogError||''));
   assert.equal(ctx.state.catalogIdentityWarnings,3,
     'misnamed printings are detected and protected as independent source warnings');
   assert.equal(ctx.state.catalog.find(c=>c.id==='OP01-001').name,'Roronoa Zoro');
