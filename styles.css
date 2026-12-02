@@ -636,3 +636,50 @@ a{color:#915575}
   .deck-image-preview-wrap{max-height:48vh;padding:7px}
   .deck-image-options .button{flex:1}
 }
+
+
+/* v1.4.5 — predictable single-page scrolling, mobile input stability and simple way back up */
+.deck-studio-layout .deck-card-pool,
+.deck-studio-layout .deck-workspace{
+  max-height:none;
+  overflow-y:visible;
+  overscroll-behavior:auto;
+}
+.intel-source-list{
+  max-height:none;
+  overflow-y:visible;
+  overscroll-behavior:auto;
+}
+.sidebar-diagnostics{
+  margin-top:10px;
+  max-width:100%;
+  white-space:normal;
+}
+.ui-diagnostics-panel{margin-top:16px}
+#scrollTopButton{
+  position:fixed;
+  right:max(14px,env(safe-area-inset-right));
+  bottom:max(18px,calc(12px + env(safe-area-inset-bottom)));
+  z-index:18;
+  border:1px solid #d6bad4;
+  color:#513b55;
+  background:#fffafeea;
+  box-shadow:0 6px 25px #313c4c33;
+  font:700 13px ui-sans-serif,system-ui,sans-serif;
+  padding:12px 15px;
+  border-radius:999px;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+#scrollTopButton[hidden]{display:none}
+#scrollTopButton:focus-visible{outline:3px solid #c68e9e;outline-offset:3px}
+@media(max-width:780px){
+  input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px!important}
+  .deck-studio-switch{scroll-margin-top:18px}
+  .deck-studio-layout .deck-card-pool,.deck-studio-layout .deck-workspace{max-height:none;overflow:visible}
+  .sidebar,.modal{ -webkit-overflow-scrolling:touch }
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .sidebar,.button,#scrollTopButton{transition:none!important}
+}
