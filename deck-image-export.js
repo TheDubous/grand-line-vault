@@ -6,7 +6,11 @@
   else root.DeckImageExport=api;
 })(typeof window!=='undefined'?window:globalThis,function(){
   'use strict';
-  const baseId=value=>String(value||'').trim().toUpperCase().replace(/_(?:P|R)\d+$/i,'');
+  // Share the same read-only canonical printing lookup as Catalog and Inventory.
+  const identity=typeof window!=='undefined'?window.CardIdentity:
+    (typeof require==='function'?require('./card-identity.js'):null);
+  const baseId=value=>identity?.baseId(value)||
+    String(value||'').trim().toUpperCase().replace(/(?:_P\d+|_R\d+)+$/g,'');
   const positive=value=>Number.isFinite(Number(value))?Math.max(0,Math.floor(Number(value))):0;
   const safeName=value=>String(value||'Deck').replace(/[^a-z0-9-]+/gi,'-').replace(/^-+|-+$/g,'').slice(0,55).toLowerCase()||'deck';
   function filename(model){return 'grand-line-vault-'+safeName(model.name)+(model.mode==='missing'?'-missing-cards':'-deck')+'.jpg';}
