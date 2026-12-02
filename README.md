@@ -1,3 +1,13 @@
+# Grand Line Vault v1.4.6 — cleaner card catalog search
+
+- Keep **three independent Catalog searches**: card name / ID, Traits / Crews (complete printed tags), and printed Effect / Trigger text. All active fields combine (AND). The previous confusion between Alabasta as a trait vs Alabasta appearing in an ability is now explained beside the fields.
+- The search panel has visually distinct regions: primary search fields, trait/effect matching settings, quick effect buttons, Colors, Exact DON!! cost, and collapsible More filters (set, type, rarity, attribute, counter, power, owned-only, sorting). Existing filter presets and saved conditions are preserved. More filters expands automatically when a saved/active filter uses it.
+- An always-visible **Active filters** strip shows each applied value as a removable chip, plus Clear all. Result headers explicitly say Showing N of M matching unique card IDs; Show next displays remaining quantity.
+- Fix Catalog owned-copy display to count all printings of a base card ID, including alternate art, consistent with the owned-only filter.
+- UI diagnostics now include the active filtered public card result sample/count even when exported from Cloud Sync, without exporting any private collection rows or account details.
+- Allow desktop sidebar scrolling on short Windows laptop screens.
+- All changes are read-only UI/filter changes. Existing Supabase collections, boxes, reservations, accounts, decks, scanner workflow, and imports/exports stay unchanged. No database migration.
+
 # Grand Line Vault v1.4.5 — search and UI usability
 
 - Traits/Crews filters now match complete printed tags, not substrings: searching **Animal** (or **Animals**) no longer includes **Animal Kingdom Pirates** unless the card is independently tagged Animal. Multiple exact tags separated by commas still support ANY or ALL.
