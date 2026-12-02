@@ -79,5 +79,13 @@ global.Image=class{set src(_url){queueMicrotask(()=>this.onerror?.());}};
  assert.ok(leaderCode&&section&&mainCardCode,'Leader code, section and main-card code should be drawn');
  assert.ok(section.y-leaderCode.y>=75,'Section heading must not overlap Leader card code');
  assert.ok(mainCardCode.y>section.y+100,'Cards must start below the section heading');
+ // The pictured Koby issue was in FULL export mode: explicitly test MAIN DECK too.
+ const beforeFull=paintedLabels.length;
+ await JPG.renderJpeg(full);
+ const fullLabels=paintedLabels.slice(beforeFull);
+ assert.ok(!fullLabels.some(item=>/grand line vault/i.test(item.text)),'Full deck JPG must also be unbranded');
+ const fullLeaderCode=fullLabels.filter(item=>item.text==='OP05-002').at(-1);
+ const mainHeading=fullLabels.find(item=>item.text==='MAIN DECK');
+ assert.ok(fullLeaderCode&&mainHeading&&mainHeading.y-fullLeaderCode.y>=75,'MAIN DECK heading must not overlap Leader code');
  console.log('Deck JPG export v1.4.4 layout tests passed');
 })().catch(err=>{console.error(err);process.exitCode=1;});
