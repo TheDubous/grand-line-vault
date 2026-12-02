@@ -55,7 +55,7 @@ for(const id of ['catalogSearch','catalogTrait','catalogEffect','catalogTraitMod
 assert.ok(html.indexOf('id="catalogSearch"')<html.indexOf('id="catalogTrait"'));
 assert.ok(html.indexOf('id="catalogTrait"')<html.indexOf('id="catalogEffect"'));
 assert.match(html,/class="catalog-extra-filters"/);
-assert.match(html,/active catalog filters/);
+assert.match(html,/Active catalog filters/);
 assert.match(html,/Alabasta trait without mentioning it in its effect/);
 assert.ok(!html.includes('catalogNoVariants'),'Do not show redundant alternate-art grouping toggle');
 
