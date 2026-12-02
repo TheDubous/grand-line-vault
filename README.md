@@ -1,3 +1,14 @@
+# Grand Line Vault v1.4.8 — Card artwork and box PDF print pack
+
+- **Vault Box Organizer** sorting rows show small public card-art thumbnails (lazy-loaded). Alternate printing art is used when the exact variant is available in the catalog; otherwise the row clearly flags representative base art. Missing images display a placeholder without dropping card IDs.
+- **PDF dividers & labels** creates a real downloadable A4 PDF in the browser. Formats: complete pack (dividers + insert labels + illustrated sorting checklists), dividers only, labels only, or detailed sorting sheets.
+- Print options: all sections or one selected section; standard 78 × 98 mm or large 88 × 112 mm dividers; portrait/landscape A4; show/hide card artwork, quantity, code ranges and cutting outlines.
+- PDF includes dashed cut lines, section IDs (S01, S02...), first/last card codes and section copy counts, plus the suggested physical positions and existing card codes on checklist pages. Print on A4 at **100% / Actual Size**, not Fit to Page; check box dimensions before cutting.
+- PDF files are built client-side with pinned jsPDF 3.0.3 loaded only on demand. Public card art can be requested directly or through an image-only proxy if needed; private inventory names, box contents and account details are **not uploaded to any PDF service**. If an image cannot load, card numbers and labels remain available.
+- On iPhone, after PDF generation use **Open PDF on iPhone** to view and share it; desktop provides **Download PDF**. The pre-existing browser Print Sorting Guide and CSV remain available.
+- 1.4.9 is planned for non-destructive card-family and printing identity improvements. Cardmarket valuations remain deferred to a separate permissions-and-data-source phase.
+- This update has **no Supabase migrations, cloud data writes, scanner/OCR code or camera changes**. Sorting and checkmarks are still a read-only proposal until the user explicitly updates Inventory.
+
 # Grand Line Vault v1.4.7 — Vault Box Organizer
 
 - Added a new **Vault · Box Organizer** view and **Organize** action on each storage location. No migration or cloud write is required.

@@ -43,8 +43,11 @@
     if(/^[=+\-@\t\r]/.test(s))s="'"+s;
     return '"'+s.replace(/"/g,'""')+'"';
   };
-  function prepareRecords(entries,catalog){
-    const cards=new Map();
+  function prepareRecords(entries,catalog,variants=[]){
+    const cards=new Map(),printings=new Map();
+    for(const printing of variants||[]){
+      if(printing&&printing.id)printings.set(text(printing.id).toUpperCase(),printing);
+    }
     for(const card of catalog||[]){
       const id=baseId(card.id);
       if(!cards.has(id)||card.id===id)cards.set(id,card);
@@ -52,6 +55,11 @@
     return (entries||[]).filter(e=>e&&positive(e.qty)).map((e,index)=>{
       const base=baseId(e.cardId),card=cards.get(base)||{};
       const cost=numberOf(card.cost),id=text(e.cardId).toUpperCase();
+      const exact=printings.get(id)||(id===base?card:null);
+      const artwork=/^https:\/\//i.test(exact?.image||'')?exact.image:
+        /^https:\/\//i.test(card.image||'')?card.image:'';
+      // Show representative base artwork for an unindexed variant, clearly labeled.
+      const artStatus=exact?.image?'exact':artwork?'representative':'unavailable';
       return {
         id:text(e.id)||'local-'+index,cardId:id,baseId:base,
         name:(text(e.name)&&text(e.name)!==id)?text(e.name):text(card.name)||base,
@@ -60,7 +68,7 @@
         rarity:text(card.rarity||e.rarity)||'Unknown',
         category:text(card.category)||'Unknown',
         trait:Array.isArray(card.types)&&card.types.length?text(card.types[0]):'Unknown',
-        qty:positive(e.qty),slot:text(e.slot),originalIndex:index
+        qty:positive(e.qty),slot:text(e.slot),image:artwork,artStatus,originalIndex:index
       };
     });
   }
@@ -98,7 +106,7 @@
     const group=GROUP_IDS.has(options.group)?options.group:'none';
     const descending=options.descending===true;
     const capacity=[25,50,100,200].includes(Number(options.capacity))?Number(options.capacity):50;
-    const rows=prepareRecords(entries,catalog);
+    const rows=prepareRecords(entries,catalog,options.variants);
     const compareSorted=comparator(sort);
     rows.sort((a,b)=>{
       // A grouping method creates contiguous physical sections, with the

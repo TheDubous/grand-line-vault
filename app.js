@@ -1,4 +1,4 @@
-/* Grand Line Vault v1.4.7 — Vault physical sorting, preserved scanner, organized Deck filters; iPhone scanning, verified variants and navigation fixes.
+/* Grand Line Vault v1.4.8 — Vault printable PDF cut-outs and art; scanner untouched; iPhone scanning, verified variants and navigation fixes.
    Existing collections migrated by 01-CREATE-AND-MIGRATE.sql. */
 (() => {
   'use strict';
@@ -1693,7 +1693,7 @@ function scanVariantControls(id,options){
     const entries=state.data.entries.filter(e=>e.locationId===box.id);
     return window.VaultBoxOrganizer.buildPlan(entries,state.catalog,{
       sort:state.vaultSort,group:state.vaultGroup,
-      capacity:state.vaultCapacity,descending:state.vaultDescending
+      capacity:state.vaultCapacity,descending:state.vaultDescending,variants:state.catalogVariants
     });
   }
   function vaultPlanHtml(){
@@ -1711,8 +1711,10 @@ function scanVariantControls(id,options){
           `<label class="vault-row ${state.vaultChecked.has(item.id)?'is-sorted':''}">
              <input type="checkbox" data-vault-mark="${escapeHtml(item.id)}" ${state.vaultChecked.has(item.id)?'checked':''} aria-label="Physically sorted ${escapeHtml(item.cardId)}">
              <span class="vault-position">${escapeHtml(item.position)}</span>
+             <span class="vault-art"><img data-vault-art loading="lazy" decoding="async" src="${escapeHtml(item.image||(item.cardId===item.baseId?imageUrl(item.baseId):''))}" alt="Artwork preview for ${escapeHtml(item.name)}" ${item.image||(item.cardId===item.baseId?imageUrl(item.baseId):'')?'':'hidden'}><span class="vault-art-placeholder" ${item.image||(item.cardId===item.baseId?imageUrl(item.baseId):'')?'hidden':''}>No art</span></span>
              <span class="vault-card-info"><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(item.cardId)} · ${item.cost===null?'DON!! cost unknown':'DON!! '+item.cost} · ${escapeHtml(item.color)}</small>
-             <small>Existing position: ${escapeHtml(item.slot||'Not assigned')}</small></span>
+             <small>Existing position: ${escapeHtml(item.slot||'Not assigned')}</small>
+             ${item.artStatus==='representative'?'<small class="vault-art-note">Base art shown — exact printing not verified</small>':''}</span>
              <span class="vault-qty">×${fmt(item.qty)}</span>
            </label>`).join('')}</div></section>`;
     }).join('');
@@ -1750,14 +1752,99 @@ function scanVariantControls(id,options){
       '</div><div class="vault-control-bottom"><label><input id="vaultDescending" type="checkbox" '+(state.vaultDescending?'checked':'')+'> Reverse selected sort order</label>'+
       '<div class="actions"><button class="button btn-outline small" data-action="vault-export" type="button">↓ Download CSV sorting plan</button>'+
       '<button class="button btn-outline small" data-action="vault-copy" type="button">Copy codes & positions</button>'+
-      '<button class="button btn-primary small" data-action="vault-print" type="button">Print sorting guide</button></div></div></section>'+
+      '<button class="button btn-primary small" data-action="vault-pdf" type="button">↓ PDF dividers & labels</button>'+
+      '<button class="button btn-outline small" data-action="vault-print" type="button">Print sorting guide</button></div></div></section>'+
       '<div id="vaultPlan">'+vaultPlanHtml()+'</div>'+
       '<details class="panel vault-pricing"><summary>Cardmarket prices — planned next stage</summary>'+
       '<p class="hint">The box organizer is available now without changing your database. Cardmarket valuations and 14-day median history are not connected in this release. Each artwork printing requires a verified price mapping and permission to display the data. The app will not invent prices.</p></details>';
   }
 
+
+  // PDF generation uses only a read-only sorting-plan snapshot in memory.
+  let vaultPdfUrl='',vaultPdfBusy=false,vaultPdfToken=0;
+  function releaseVaultPdf(){
+    vaultPdfToken++; // prevent a previously started PDF from populating a new dialog
+    if(vaultPdfUrl){URL.revokeObjectURL(vaultPdfUrl);vaultPdfUrl='';}
+  }
+  function vaultPdfDialog(){
+    const plan=vaultPlan(),box=vaultBox();
+    if(!box||!plan.count){toast('Choose a box containing cards first.',true);return;}
+    if(!window.VaultPrintPack){toast('PDF export module unavailable. Reload the latest app.',true);return;}
+    releaseVaultPdf();
+    const sections='<option value="all">Entire box ('+fmt(plan.sections.length)+' sections)</option>'+
+      plan.sections.map(s=>'<option value="'+escapeHtml(s.id)+'">'+escapeHtml(s.id+' - '+s.label)+' ('+fmt(s.copies)+' copies)</option>').join('');
+    modal('<h2>Printable box divider pack</h2><p class="subhead">Generate a real A4 PDF with cut-out dividers, insert labels, and illustrated sorting sheets. Print at 100% (actual size), not Fit to Page.</p>'+
+      '<div class="vault-pdf-grid">'+
+      '<label>Include in PDF<select class="select" id="vaultPdfFormat">'+
+      '<option value="full">Complete pack: dividers + labels + sorting list</option>'+
+      '<option value="dividers">Cut-out divider cards only</option>'+
+      '<option value="labels">Small insert labels only</option>'+
+      '<option value="sheets">Detailed sorting sheets only</option></select></label>'+
+      '<label>Sections<select class="select" id="vaultPdfSection">'+sections+'</select></label>'+
+      '<label>Divider size<select class="select" id="vaultPdfStyle"><option value="small">Standard (78 × 98 mm)</option><option value="large">Large (88 × 112 mm)</option></select></label>'+
+      '<label>Paper orientation<select class="select" id="vaultPdfOrientation"><option value="portrait">A4 portrait</option><option value="landscape">A4 landscape</option></select></label>'+
+      '</div><div class="vault-pdf-toggles">'+
+      '<label><input id="vaultPdfImages" type="checkbox" checked> Card pictures (PDF size may grow for large boxes)</label>'+
+      '<label><input id="vaultPdfQuantities" type="checkbox" checked> Quantities on cards and lists</label>'+
+      '<label><input id="vaultPdfRanges" type="checkbox" checked> First / last card codes</label>'+
+      '<label><input id="vaultPdfCutlines" type="checkbox" checked> Dashed cutting outlines</label>'+
+      '</div><p class="hint">Divider sizes are in millimetres. Check your physical box before cutting; printers may scale pages unless you select 100%. Images use public card art only; unavailable art is omitted without losing card codes.</p>'+
+      '<div class="vault-pdf-result"><p id="vaultPdfProgress" role="status">Choose options, then generate the PDF.</p>'+
+      '<div class="actions"><a id="vaultPdfDownload" class="button btn-primary" hidden>Download PDF</a>'+
+      '<a id="vaultPdfOpen" class="button btn-outline" target="_blank" rel="noopener" hidden>Open PDF on iPhone</a></div></div>'+
+      '<div class="modal-actions"><button class="button btn-ghost" data-action="close-modal" type="button">Close</button>'+
+      '<button class="button btn-primary" id="vaultPdfCreate" data-action="vault-pdf-create" type="button">Generate A4 PDF</button></div>',true);
+  }
+  async function createVaultPdf(){
+    if(vaultPdfBusy)return;
+    const plan=vaultPlan(),box=vaultBox();
+    if(!window.VaultPrintPack||!plan.count||!box){toast('Box sorting plan unavailable.',true);return;}
+    const get=id=>document.getElementById(id);
+    const opts={
+      format:get('vaultPdfFormat')?.value,
+      section:get('vaultPdfSection')?.value,
+      style:get('vaultPdfStyle')?.value,
+      orientation:get('vaultPdfOrientation')?.value,
+      images:Boolean(get('vaultPdfImages')?.checked),
+      quantities:Boolean(get('vaultPdfQuantities')?.checked),
+      ranges:Boolean(get('vaultPdfRanges')?.checked),
+      cutlines:Boolean(get('vaultPdfCutlines')?.checked)
+    };
+    const status=get('vaultPdfProgress'),button=get('vaultPdfCreate');
+    vaultPdfBusy=true;if(button)button.disabled=true;
+    releaseVaultPdf();
+    const request=vaultPdfToken;
+    for(const id of ['vaultPdfDownload','vaultPdfOpen']){const link=get(id);if(link)link.hidden=true;}
+    if(status)status.textContent='Preparing PDF pages…';
+    try{
+      const result=await window.VaultPrintPack.createPdf(plan,box.name,opts,progress=>{
+        const target=document.getElementById('vaultPdfProgress');
+        if(!target||request!==vaultPdfToken)return;
+        if(progress.stage==='art')target.textContent='Preparing artwork '+progress.done+'/'+progress.total+'…';
+        if(progress.stage==='complete')target.textContent='Finishing PDF…';
+      });
+      if(request!==vaultPdfToken||!document.getElementById('vaultPdfDownload'))return; // dialog changed while generating
+      vaultPdfUrl=URL.createObjectURL(result.blob);
+      for(const id of ['vaultPdfDownload','vaultPdfOpen']){
+        const link=get(id);if(!link)continue;
+        link.href=vaultPdfUrl;link.hidden=false;
+        if(id==='vaultPdfDownload')link.download=result.filename;
+      }
+      if(status)status.textContent=result.pages+' A4 pages ready · '+result.sections+' sections · '+(result.blob.size/1024/1024).toFixed(2)+' MB'+
+        (result.artMissing?' · '+result.artMissing+' artworks unavailable (card codes remain visible)':'');
+      toast('PDF generated. Use Download PDF or Open PDF on iPhone.');
+    }catch(error){
+      if(request!==vaultPdfToken)return;
+      if(status)status.textContent='PDF creation failed: '+(error.message||String(error));
+      toast('PDF creation failed: '+(error.message||String(error)),true);
+    }finally{
+      vaultPdfBusy=false;
+      if(button)button.disabled=false;
+    }
+  }
+
   function modal(body,wide=false) { hideCardHover(); modalLayer.innerHTML=`<div class="modal-overlay" id="modalOverlay"><section class="modal ${wide?'modal-wide':''}" role="dialog" aria-modal="true" aria-label="Collection dialog"><button type="button" class="modal-close" data-action="close-modal" aria-label="Close dialog">×</button>${body}</section></div>`; const focus=modalLayer.querySelector('input:not([type=hidden]),textarea,select'); if (focus&&window.matchMedia?.('(pointer:fine)').matches)focus.focus({preventScroll:true}); }
-  const closeModal=()=>{releaseDeckImage();modalLayer.innerHTML='';};
+  const closeModal=()=>{releaseDeckImage();releaseVaultPdf();modalLayer.innerHTML='';};
 
   // Read-only card detail shared by catalog, inventory and deck builder.
   function openCardDetail(cardId){
@@ -2346,6 +2433,8 @@ function scanVariantControls(id,options){
       if(confirm(`Delete empty location “${loc.name}”?`)){state.data.locations=state.data.locations.filter(l=>l.id!==id);persist();render();toast('Location deleted.');}return;
     }
 
+    if(action==='vault-pdf'){vaultPdfDialog();return;}
+    if(action==='vault-pdf-create'){createVaultPdf();return;}
     if(action==='vault-more'){state.vaultPageSize+=60;paintVaultPlan();return;}
     if(action==='vault-export'){
       const box=vaultBox(),plan=vaultPlan();
@@ -2553,6 +2642,14 @@ function scanVariantControls(id,options){
       persist();closeModal();setView('inventory');toast(`Imported ${fmt(total)} cards from ${fmt(result.parsed.size)} IDs.`);return;
     }
   });
+
+  document.addEventListener('error',event=>{
+    const img=event.target;
+    if(!img?.matches?.('img[data-vault-art]'))return;
+    img.hidden=true;
+    const fallback=img.nextElementSibling;
+    if(fallback)fallback.hidden=false;
+  },true);
   document.addEventListener('input',e=>{
     if(e.target.id==='catalogSearch'){state.query=e.target.value;state.perPage=48;scheduleSearchPaint();}
     if(['catalogTrait','catalogEffect','catalogPowerMin','catalogPowerMax'].includes(e.target.id)){
