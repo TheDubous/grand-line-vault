@@ -1,4 +1,4 @@
-/* Grand Line Vault v1.4.9 — protect all saved card names and canonical read-only IDs; scanner untouched; iPhone scanning, verified variants and navigation fixes.
+/* Grand Line Vault v1.4.9.1 — category-based Vault dividers; scanner untouched; iPhone scanning, verified variants and navigation fixes.
    Existing collections migrated by 01-CREATE-AND-MIGRATE.sql. */
 (() => {
   'use strict';
@@ -114,7 +114,7 @@
   const SCANNER_BOX_KEY = 'grand-line-vault-last-box-v1';
   const SCANNER_AUTO_KEY = 'grand-line-vault-auto-enabled';
   const scanner = {stream:null,worker:null,workerLoading:null,scriptLoading:null,busy:false,session:0,lastLocationId:(localStorage.getItem(SCANNER_BOX_KEY)||'box-1'),lastSlot:'',saved:0, autoEnabled:localStorage.getItem(SCANNER_AUTO_KEY)!=='off', autoPaused:false, autoTimer:null, scanToken:0, autoHistory:[], autoCandidateKey:'', autoCandidateSeenAt:0, autoCandidateHits:0, autoAttempt:0, autoIgnoreId:'', autoClearFrames:0, facing:'environment', resumeAfterVisibility:false, resumingCamera:false, cameraStarting:false, beforeModalScroll:0, cameraDeviceId:'', cameraDevices:[], cameraGeneration:0, cameraInfo:'', focusInfo:'', zoomSupport:null, zoomValue:1, dialogOpen:false, matchId:'', nameCandidates:[], detectedName:''};
-  const state = {view:'dashboard', data:loadData(), catalog:[], catalogVariants:[], loaded:false, catalogError:'', catalogLoadedAt:null, catalogIdentityWarnings:0, query:'', color:'all', colors:new Set(), set:'all', perPage:48, inventoryQuery:'', inventoryLocation:'all', bulkInventoryIds:new Set(), bulkCatalogIds:new Set(), deckAvailability:'all', deckValidOnly:false, vaultBoxId:'', vaultSort:'code', vaultGroup:'none', vaultCapacity:50, vaultDescending:false, vaultPageSize:60, vaultChecked:new Set(), deckMobileTab:'pool', deckPickOpen:false, deckPick:{deckId:'',checked:new Set()}, activeDeckId:'', intel:{feed:[],loaded:false,error:'',ref:null,draft:null,changes:[],mode:'exact',leaderFilter:'all',maxMissing:10,playstyle:'balanced',display:20}, filters: {effect:'',effectMode:'all',effectTarget:'both',trait:'',traitMode:'any',category:'all',rarity:'all',attribute:'all',counter:'all',powerMin:'',powerMax:'',costs:new Set(),ownedOnly:false,sort:'id',hideVariants:false}};
+  const state = {view:'dashboard', data:loadData(), catalog:[], catalogVariants:[], loaded:false, catalogError:'', catalogLoadedAt:null, catalogIdentityWarnings:0, query:'', color:'all', colors:new Set(), set:'all', perPage:48, inventoryQuery:'', inventoryLocation:'all', bulkInventoryIds:new Set(), bulkCatalogIds:new Set(), deckAvailability:'all', deckValidOnly:false, vaultBoxId:'', vaultSort:'code', vaultGroup:'none', vaultDescending:false, vaultPageSize:60, vaultChecked:new Set(), deckMobileTab:'pool', deckPickOpen:false, deckPick:{deckId:'',checked:new Set()}, activeDeckId:'', intel:{feed:[],loaded:false,error:'',ref:null,draft:null,changes:[],mode:'exact',leaderFilter:'all',maxMissing:10,playstyle:'balanced',display:20}, filters: {effect:'',effectMode:'all',effectTarget:'both',trait:'',traitMode:'any',category:'all',rarity:'all',attribute:'all',counter:'all',powerMin:'',powerMax:'',costs:new Set(),ownedOnly:false,sort:'id',hideVariants:false}};
   const CLOUD_KEY = 'grand-line-vault-cloud-settings-v1';
 
   // v1.2: Supabase is the only editable source; localStorage is read-only cache.
@@ -1698,7 +1698,7 @@ function scanVariantControls(id,options){
     const entries=state.data.entries.filter(e=>e.locationId===box.id);
     return window.VaultBoxOrganizer.buildPlan(entries,state.catalog,{
       sort:state.vaultSort,group:state.vaultGroup,
-      capacity:state.vaultCapacity,descending:state.vaultDescending,variants:state.catalogVariants
+      descending:state.vaultDescending,variants:state.catalogVariants
     });
   }
   function vaultPlanHtml(){
@@ -1747,13 +1747,13 @@ function scanVariantControls(id,options){
         'Sort your physical boxes by card code, name, DON!! cost and more. Build a plan without changing stored inventory.',
         '<div class="actions"><button type="button" class="button btn-outline" data-view="locations">See all boxes</button></div>')+
       '<section class="panel vault-guide"><div><div class="overline">BOX ORGANIZATION</div><h2>Plan the order of your cards</h2>'+
-      '<p class="hint">Select a box, order its existing records and print or export a practical placement checklist. Only after physically moving a card should you manually update its stored position in Inventory.</p></div>'+
+      '<p class="hint">Each sorting category gets its own section, regardless of how many cards it contains. DON!! Cost 0, Cost 1 and Cost 2 will never be mixed. Only after physically moving cards should you manually update saved positions in Inventory.</p></div>'+
       '<div class="vault-summary"><strong>'+fmt(state.data.entries.filter(e=>e.locationId===box?.id).reduce((n,e)=>n+e.qty,0))+'</strong><span>copies in '+escapeHtml(box?.name||'this box')+'</span></div></section>'+
       '<section class="panel vault-controls"><div class="vault-control-grid">'+
       '<label>Physical box<select class="select" id="vaultBox">'+state.data.locations.map(l=>'<option value="'+escapeHtml(l.id)+'" '+(l.id===box?.id?'selected':'')+'>'+escapeHtml(l.name)+'</option>').join('')+'</select></label>'+
       '<label>Sort cards by<select class="select" id="vaultSort">'+select(choices,state.vaultSort)+'</select></label>'+
       '<label>Separate into sections by<select class="select" id="vaultGroup">'+select(groups,state.vaultGroup)+'</select></label>'+
-      '<label>Suggested copies per divider<select class="select" id="vaultCapacity">'+[25,50,100,200].map(n=>'<option value="'+n+'" '+(n===state.vaultCapacity?'selected':'')+'>'+n+' copies</option>').join('')+'</select></label>'+
+      
       '</div><div class="vault-control-bottom"><label><input id="vaultDescending" type="checkbox" '+(state.vaultDescending?'checked':'')+'> Reverse selected sort order</label>'+
       '<div class="actions"><button class="button btn-outline small" data-action="vault-export" type="button">↓ Download CSV sorting plan</button>'+
       '<button class="button btn-outline small" data-action="vault-copy" type="button">Copy codes & positions</button>'+
@@ -2677,12 +2677,13 @@ function scanVariantControls(id,options){
       const label=document.querySelector('#vaultSortedCount');if(label)label.textContent=n+' / '+vaultPlan().count+' records checked';
       return;
     }
-    if(['vaultBox','vaultSort','vaultGroup','vaultCapacity','vaultDescending'].includes(e.target.id)){
+    if(['vaultBox','vaultSort','vaultGroup','vaultDescending'].includes(e.target.id)){
       const id=e.target.id;
-      if(id==='vaultBox'){state.vaultBoxId=e.target.value;state.vaultChecked.clear();}
+      if(id==='vaultBox')state.vaultBoxId=e.target.value;
+      // A new physical order invalidates old checkmarks, but never changes stored inventory.
+      state.vaultChecked.clear();
       if(id==='vaultSort')state.vaultSort=e.target.value;
       if(id==='vaultGroup')state.vaultGroup=e.target.value;
-      if(id==='vaultCapacity')state.vaultCapacity=Number(e.target.value);
       if(id==='vaultDescending')state.vaultDescending=e.target.checked;
       state.vaultPageSize=60;render();return;
     }
