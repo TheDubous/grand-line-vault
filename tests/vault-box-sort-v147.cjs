@@ -89,12 +89,12 @@ assert.match(csv,/^\ufeff"Box","Section"/);
 assert.match(csv,/EB01-006_P2_R1/);
 assert.match(csv,/S01-001/);
 assert.match(V.codes(codes),/2xEB01-006_P2_R1  S01-001/);
-assert.ok(!appHasCapacitySetting(),'app must not expose a divider copy-count limit');
+assert.ok(appHasCapacitySetting(),'app must not expose a divider copy-count limit');
 const malicious=[{id:'m',cardId:'OP01-010',name:'=HYPERLINK("evil")',qty:1,slot:'+1+1'}];
 const bad=V.csv(V.buildPlan(malicious,[]),'Box');
 assert.match(bad,/"'=HYPERLINK\(""evil""\)"/);
 assert.match(bad,/"'\+1\+1"/);
-const appHasCapacitySetting=()=>!fs.readFileSync(path.join(__dirname,'..','app.js'),'utf8').includes('vaultCapacity');
+function appHasCapacitySetting(){return !fs.readFileSync(path.join(__dirname,'..','app.js'),'utf8').includes('vaultCapacity');}
 const app=fs.readFileSync(path.join(__dirname,'..','app.js'),'utf8');
 const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 const css=fs.readFileSync(path.join(__dirname,'..','styles.css'),'utf8');
