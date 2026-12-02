@@ -1,4 +1,4 @@
-/* Grand Line Vault v1.4.3 — read-only JPG deck sharing.
+/* Grand Line Vault v1.4.4 — clean layout for read-only JPG deck sharing.
    Pure collection math is available in Node tests; drawing runs only in the browser. */
 (function(root,factory){
   const api=factory();
@@ -134,40 +134,49 @@
     const width=1920,margin=88,gap=24,columns=7;
     const cardW=Math.floor((width-2*margin-gap*(columns-1))/columns);
     const artH=Math.round(cardW*1.395),tileH=artH+89,rowH=tileH+27;
-    const gridY=676,rows=Math.ceil(model.cards.length/columns);
-    const height=gridY+Math.max(1,rows)*rowH+100;
+    // Leave ample space between the Leader's code and the MAIN DECK heading.
+    const gridY=748,rows=Math.ceil(model.cards.length/columns);
+    const height=gridY+Math.max(1,rows)*rowH+64;
     const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
     const ctx=canvas.getContext('2d',{alpha:false});
     if(!ctx)throw new Error('Your browser cannot create a JPG preview.');
     ctx.fillStyle='#f6f7f9';ctx.fillRect(0,0,width,height);
     ctx.fillStyle='#161c26';ctx.fillRect(0,0,width,12);
     ctx.textBaseline='alphabetic';ctx.textAlign='left';
-    label(ctx,'GRAND LINE VAULT  /  ONE PIECE TCG',margin,70,width-2*margin,'bold 24px system-ui, sans-serif','#697485');
-    label(ctx,model.name,margin,153,width-2*margin,'bold 64px system-ui, sans-serif','#17202b');
-    fillRound(ctx,margin,192,width-2*margin,85,18,'#e8ecf1');
+
+    // Exported images are unbranded. Only the user's deck name is the title.
+    label(ctx,model.name,margin,115,width-2*margin,'bold 64px system-ui, sans-serif','#17202b');
+    fillRound(ctx,margin,146,width-2*margin,84,18,'#e8ecf1');
     const status=model.mode==='missing'?'WANTED  ·  '+model.missingTotal+' physical copies missing':
       'MAIN DECK  ·  '+model.planned+'/50 cards';
-    label(ctx,status,margin+28,241,width-2*margin-56,'bold 32px system-ui, sans-serif','#17202b');
+    label(ctx,status,margin+28,194,width-2*margin-56,'bold 32px system-ui, sans-serif','#17202b');
     const summary=model.unfilled>0?model.unfilled+' unfilled draft slots (cards not chosen yet)':
       model.mode==='missing'?'Based on your shared physical inventory':'Complete 50-card main-deck list';
-    label(ctx,summary,margin+28,266,width-2*margin-56,'20px system-ui, sans-serif','#6c7584');
+    label(ctx,summary,margin+28,218,width-2*margin-56,'20px system-ui, sans-serif','#6c7584');
 
-    label(ctx,'LEADER',margin,329,350,'bold 25px system-ui, sans-serif','#536173');
-    const leaderX=margin,leaderY=348,leaderW=180,leaderH=251;
+    // Compact Leader card block: artwork and code together on the left,
+    // name and physical ownership message grouped beside it.
+    label(ctx,'LEADER',margin,275,350,'bold 25px system-ui, sans-serif','#536173');
+    const leaderPanelY=296,leaderPanelH=314,leaderPanelW=830;
+    const leaderX=margin+20,leaderY=leaderPanelY+17,leaderW=180,leaderH=251;
+    fillRound(ctx,margin,leaderPanelY,leaderPanelW,leaderPanelH,18,'#ffffff');
     if(model.leader){
       paintArt(ctx,images.get(model.leader.id),leaderX,leaderY,leaderW,leaderH,model.leader.id);
-      label(ctx,model.leader.id,leaderX,630,leaderW,'bold 24px system-ui, sans-serif','#17202b');
-      label(ctx,model.leader.name,leaderX+222,leaderY+81,650,'bold 37px system-ui, sans-serif','#17202b');
+      // Code baseline is safely below the artwork and inside the Leader panel.
+      label(ctx,model.leader.id,leaderX,leaderPanelY+295,leaderW,'bold 24px system-ui, sans-serif','#17202b');
+      label(ctx,model.leader.name,leaderX+226,leaderY+82,leaderPanelW-264,'bold 37px system-ui, sans-serif','#17202b');
       const leaderStatus=model.leader.missing?'Leader missing from physical collection':'Leader in physical collection';
-      label(ctx,leaderStatus,leaderX+222,leaderY+127,710,'23px system-ui, sans-serif','#657386');
+      label(ctx,leaderStatus,leaderX+226,leaderY+130,leaderPanelW-264,'23px system-ui, sans-serif','#657386');
     }else{
       fillRound(ctx,leaderX,leaderY,leaderW,leaderH,12,'#e7ebf0');
       label(ctx,'No Leader',leaderX+15,leaderY+122,leaderW-25,'bold 24px system-ui, sans-serif','#586373');
-      label(ctx,'Leader not selected',leaderX+222,leaderY+81,700,'bold 37px system-ui, sans-serif','#17202b');
+      label(ctx,'Leader not selected',leaderX+226,leaderY+82,leaderPanelW-264,'bold 37px system-ui, sans-serif','#17202b');
     }
+
+    // Separate section heading and divider; nothing intersects the Leader code.
     const block=model.mode==='missing'?'MISSING CARDS':'MAIN DECK';
-    label(ctx,block,margin,gridY-37,width-2*margin,'bold 29px system-ui, sans-serif','#17202b');
-    ctx.fillStyle='#d5dce5';ctx.fillRect(margin,gridY-19,width-2*margin,2);
+    label(ctx,block,margin,gridY-70,width-2*margin,'bold 29px system-ui, sans-serif','#17202b');
+    ctx.fillStyle='#d5dce5';ctx.fillRect(margin,gridY-48,width-2*margin,2);
     if(!model.cards.length){
       fillRound(ctx,margin,gridY+28,width-2*margin,158,20,'#fff');
       const msg=model.mode==='missing'?'No missing physical copies among the cards in this draft.':'No main-deck cards selected yet.';
@@ -185,9 +194,6 @@
       label(ctx,c.id,x+12,y+artH+35,cardW-24,'bold 25px system-ui, sans-serif','#1d2633');
       label(ctx,c.name,x+12,y+artH+70,cardW-24,'21px system-ui, sans-serif','#667487');
     }
-    const footerY=height-45;
-    ctx.fillStyle='#c9d1da';ctx.fillRect(margin,footerY-30,width-2*margin,2);
-    label(ctx,'GRAND LINE VAULT  ·  Deck image export',margin,footerY,width-2*margin,'22px system-ui, sans-serif','#718091');
     return canvas;
   }
   async function renderJpeg(model){

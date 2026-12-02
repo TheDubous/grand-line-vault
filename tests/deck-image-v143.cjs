@@ -53,9 +53,10 @@ assert.equal(partial.leader,null);
 assert.deepEqual(partial.cards,[]);
 assert.equal(JPG.buildModel({name:'Empty',cards:[]},[],[]).planned,0);
 // Exercise Canvas/JPG creation without network or real browser; missing artwork must not break export.
+const paintedLabels=[];
 const fakeContext={
   beginPath(){},moveTo(){},lineTo(){},quadraticCurveTo(){},closePath(){},fill(){},fillRect(){},
-  drawImage(){},fillText(){},measureText(s){return {width:String(s).length*12};}
+  drawImage(){},fillText(text,x,y){paintedLabels.push({text,x,y});},measureText(s){return {width:String(s).length*12};}
 };
 global.document={createElement(type){
   assert.equal(type,'canvas');
@@ -69,5 +70,22 @@ global.Image=class{set src(_url){queueMicrotask(()=>this.onerror?.());}};
  assert.equal(result.missingArt,3);
  assert.equal(result.width,1920);
  assert.ok(result.height>700);
- console.log('Deck JPG export v1.4.3 tests passed');
+ // Explicit regression: exported raster must contain neither top nor footer branding.
+ assert.ok(!paintedLabels.some(item=>/grand line vault/i.test(item.text)),'No product branding should be painted into JPG');
+ assert.ok(paintedLabels.some(item=>item.text==='Belo Betty Draft'),'Deck name should remain');
+ const leaderCode=paintedLabels.filter(item=>item.text==='OP05-002').at(-1);
+ const section=paintedLabels.find(item=>item.text==='MISSING CARDS');
+ const mainCardCode=paintedLabels.filter(item=>item.text==='ST21-002').at(-1);
+ assert.ok(leaderCode&&section&&mainCardCode,'Leader code, section and main-card code should be drawn');
+ assert.ok(section.y-leaderCode.y>=75,'Section heading must not overlap Leader card code');
+ assert.ok(mainCardCode.y>section.y+100,'Cards must start below the section heading');
+ // The pictured Koby issue was in FULL export mode: explicitly test MAIN DECK too.
+ const beforeFull=paintedLabels.length;
+ await JPG.renderJpeg(full);
+ const fullLabels=paintedLabels.slice(beforeFull);
+ assert.ok(!fullLabels.some(item=>/grand line vault/i.test(item.text)),'Full deck JPG must also be unbranded');
+ const fullLeaderCode=fullLabels.filter(item=>item.text==='OP05-002').at(-1);
+ const mainHeading=fullLabels.find(item=>item.text==='MAIN DECK');
+ assert.ok(fullLeaderCode&&mainHeading&&mainHeading.y-fullLeaderCode.y>=75,'MAIN DECK heading must not overlap Leader code');
+ console.log('Deck JPG export v1.4.4 layout tests passed');
 })().catch(err=>{console.error(err);process.exitCode=1;});
