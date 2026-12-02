@@ -1,8 +1,8 @@
 {
   "name": "Grand Line Vault — One Piece TCG Storage",
   "short_name": "Grand Line Vault",
-  "description": "Grand Line Vault 1.4.8 — illustrated Vault Box Organizer and A4 PDF cut-out dividers, labels and sorting sheets.",
-  "start_url": "./?v=1.4.8",
+  "description": "Grand Line Vault 1.4.8.1 — text-only cut-out box dividers with actual sorting headings; optional card pictures on detailed sorting lists.",
+  "start_url": "./?v=1.4.8.1",
   "scope": "./",
   "display": "standalone",
   "background_color": "#fcf9f5",
