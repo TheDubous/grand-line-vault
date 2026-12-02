@@ -1,1 +1,1 @@
-Grand Line Vault 1.4.4 — unbranded JPG export, compact Leader block, corrected main-deck spacing.
+Grand Line Vault 1.4.5 — exact Traits/Crews search, smoother Windows/iPhone navigation, UI diagnostics export.

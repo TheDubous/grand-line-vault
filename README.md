@@ -1,3 +1,12 @@
+# Grand Line Vault v1.4.5 — search and UI usability
+
+- Traits/Crews filters now match complete printed tags, not substrings: searching **Animal** (or **Animals**) no longer includes **Animal Kingdom Pirates** unless the card is independently tagged Animal. Multiple exact tags separated by commas still support ANY or ALL.
+- Searching inventory updates only the result list, without re-rendering the search field or scrolling the page on every keystroke. Catalog/Deck Pool results are coalesced to animation frames while typing.
+- Deck Studio and Deck Intelligence use normal document scrolling rather than nested scroll traps; a convenient Back to Top button appears after scrolling (hidden in scanner).
+- iOS inputs use at least 16px font size to avoid Safari form zoom. Ordinary modal dialogs avoid forcing the keyboard open when opened on a touch device. Mobile deck tabs no longer re-render the whole deck view.
+- **Download UI diagnostics** is available at the bottom of the menu and in Cloud sync. This JSON captures the active search/filter settings, public card references (up to 60), device viewport, scroll-container sizes, app version and connectivity booleans. It does NOT include credentials, user emails, collection card details, private notes, physical card quantities or deck names. Upload the JSON file to the conversation when reproducing an issue.
+- No Supabase migration, schema change, collection reset or scanner recognition change. Please verify real iPhone Safari / PWA scrolling and search behavior.
+
 # Grand Line Vault v1.4.4 — JPG visual polish
 
 - Removes Grand Line Vault branding from the JPG pixels (both former header and footer); the on-screen app branding is unchanged.

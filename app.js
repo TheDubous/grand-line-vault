@@ -1,4 +1,4 @@
-/* Grand Line Vault v1.4.3 — Deck JPG sharing; iPhone scanning, verified variants and navigation fixes.
+/* Grand Line Vault v1.4.5 — precise search and responsive scroll; iPhone scanning, verified variants and navigation fixes.
    Existing collections migrated by 01-CREATE-AND-MIGRATE.sql. */
 (() => {
   'use strict';
@@ -984,7 +984,7 @@ function scanVariantControls(id,options){
       <div class="preset-controls"><label>Saved filter presets<select class="select" id="savedFilterPreset"><option value="">Choose saved preset…</option>${(state.data.presets||[]).map(p=>`<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>`).join('')}</select></label><button class="button btn-ghost tiny" data-action="delete-filter" type="button">Delete selected</button></div>
       <div class="filter-grid">
         <label>Card type<select class="select" id="catalogCategory">${selectOptions(['Leader','Character','Event','Stage'],f.category,'All card types')}</select></label>
-        <label>Traits / Crews<input class="field" id="catalogTrait" list="traitHints" placeholder="Straw Hat Crew, Supernovas" value="${escapeHtml(f.trait)}" autocomplete="off"/><datalist id="traitHints">${traits.map(t=>`<option value="${escapeHtml(t)}"></option>`).join('')}</datalist></label>
+        <label>Traits / Crews (exact tags)<input class="field" id="catalogTrait" list="traitHints" placeholder="Animal, Straw Hat Crew" value="${escapeHtml(f.trait)}" autocomplete="off"/><datalist id="traitHints">${traits.map(t=>`<option value="${escapeHtml(t)}"></option>`).join('')}</datalist></label>
         <label>Card rarity<select class="select" id="catalogRarity">${selectOptions(rarities,f.rarity,'All rarities')}</select></label>
         <label>Attribute<select class="select" id="catalogAttribute">${selectOptions(attributes,f.attribute,'All attributes')}</select></label>
         <label>Counter<select class="select" id="catalogCounter">${[['all','Any counter'],['none','No counter'],['0','0'],['1000','+1000'],['2000','+2000']].map(([v,label])=>`<option value="${v}" ${selectedOption(v,f.counter)}>${label}</option>`).join('')}</select></label>
@@ -992,7 +992,7 @@ function scanVariantControls(id,options){
         <label>Min. power<input class="field" type="number" id="catalogPowerMin" min="0" step="1000" placeholder="Any" value="${escapeHtml(f.powerMin)}"></label>
         <label>Max. power<input class="field" type="number" id="catalogPowerMax" min="0" step="1000" placeholder="Any" value="${escapeHtml(f.powerMax)}"></label>
       </div>
-      <div class="filter-sublabel">Multiple crew traits separated by commas <select class="select" id="catalogTraitMode"><option value="any" ${selectedOption('any',f.traitMode)}>Match any trait</option><option value="all" ${selectedOption('all',f.traitMode)}>Match all traits</option></select></div>
+      <div class="filter-sublabel">Exact printed trait names, separated by commas. "Animal" does not mean "Animal Kingdom Pirates". <select class="select" id="catalogTraitMode"><option value="any" ${selectedOption('any',f.traitMode)}>Match any trait</option><option value="all" ${selectedOption('all',f.traitMode)}>Match all traits</option></select></div>
       <div class="cost-filter"><div class="filter-mini-title"><strong>Exact DON!! cost</strong><small>Select one or several, or none for every cost</small><button type="button" data-action="clear-costs" class="text-button">All costs</button></div><div class="cost-options">${(costs.length?costs:Array.from({length:11},(_,i)=>i)).map(n=>`<label class="cost-chip"><input type="checkbox" data-filter-cost="${n}" ${f.costs.has(n)?'checked':''}><span>${n}</span></label>`).join('')}</div></div>
       <div class="effect-filter"><label>Search printed effect / Trigger text<input class="field" type="search" id="catalogEffect" placeholder="e.g. Give 1 rested DON!! or On K.O." value="${escapeHtml(f.effect)}"/></label>
       <div class="filter-sublabel">Text search: <select class="select" id="catalogEffectMode"><option value="all" ${selectedOption('all',f.effectMode)}>All words (any order)</option><option value="any" ${selectedOption('any',f.effectMode)}>Any word</option><option value="phrase" ${selectedOption('phrase',f.effectMode)}>Exact phrase</option></select><select class="select" id="catalogEffectTarget"><option value="both" ${selectedOption('both',f.effectTarget)}>Effect + Trigger</option><option value="effect" ${selectedOption('effect',f.effectTarget)}>Effects only</option><option value="trigger" ${selectedOption('trigger',f.effectTarget)}>Triggers only</option></select></div>
@@ -1019,6 +1019,13 @@ function scanVariantControls(id,options){
   function filteredCatalog() {
     const f=state.filters;
     const q=state.query.trim().toLowerCase().replaceAll(' ','');
+    // Build ownership totals once per search, rather than scanning thousands of
+    // physical entries once per catalog result or once per sort comparison.
+    const ownedCounts=(f.ownedOnly||f.sort==='owned')?new Map():null;
+    if(ownedCounts)for(const e of state.data.entries){
+      const id=baseCardId(e.cardId);
+      ownedCounts.set(id,(ownedCounts.get(id)||0)+e.qty);
+    }
     let cards=state.catalog.filter(c=>{
       if(q && !`${c.id} ${c.name}`.toLowerCase().replaceAll(' ','').includes(q))return false;
       if(state.colors.size&&!c.colors.toLowerCase().split(/\s*\/\s*/).some(color=>state.colors.has(color[0].toUpperCase()+color.slice(1))))return false;
@@ -1026,20 +1033,20 @@ function scanVariantControls(id,options){
       if(f.category!=='all'&&c.category.toLowerCase()!==f.category.toLowerCase())return false;
       if(f.rarity!=='all'&&c.rarity!==f.rarity)return false;
       if(f.attribute!=='all'&&!c.attributes.includes(f.attribute))return false;
-      if(f.trait){const terms=f.trait.toLowerCase().split(',').map(x=>x.trim()).filter(Boolean);const matches=x=>c.types.some(t=>t.toLowerCase().includes(x));if(f.traitMode==='all'?!terms.every(matches):!terms.some(matches))return false;}
+      if(f.trait && !(window.CardSearch ? window.CardSearch.matchesTraits(c.types,f.trait,f.traitMode) : c.types.some(t=>t.trim().toLowerCase()===f.trait.trim().toLowerCase())))return false;
       if(f.costs.size && !f.costs.has(c.cost))return false;
       if(f.counter==='none'&&c.counter!==null)return false;
       if(f.counter!=='all'&&f.counter!=='none'&&c.counter!==Number(f.counter))return false;
       if(f.powerMin!==''&&(!Number.isFinite(c.power)||c.power<Number(f.powerMin)))return false;
       if(f.powerMax!==''&&(!Number.isFinite(c.power)||c.power>Number(f.powerMax)))return false;
-      if(f.ownedOnly&&!ownedBaseQty(c.id))return false;
+      if(f.ownedOnly&&!(ownedCounts.get(baseCardId(c.id))||0))return false;
       return matchesEffect(c,f.effect,f.effectMode,f.effectTarget);
     });
     if(f.hideVariants){const byBase=new Map(); for(const c of cards){const id=baseCardId(c.id);if(!byBase.has(id)||c.id===id)byBase.set(id,c);} cards=[...byBase.values()];}
     if(f.sort==='name')cards.sort((a,b)=>a.name.localeCompare(b.name)||a.id.localeCompare(b.id));
     else if(f.sort==='cost')cards.sort((a,b)=>(a.cost??999)-(b.cost??999)||a.id.localeCompare(b.id));
     else if(f.sort==='power')cards.sort((a,b)=>(b.power??-1)-(a.power??-1)||a.id.localeCompare(b.id));
-    else if(f.sort==='owned')cards.sort((a,b)=>ownedBaseQty(b.id)-ownedBaseQty(a.id)||a.id.localeCompare(b.id));
+    else if(f.sort==='owned')cards.sort((a,b)=>(ownedCounts.get(baseCardId(b.id))||0)-(ownedCounts.get(baseCardId(a.id))||0)||a.id.localeCompare(b.id));
     else cards.sort((a,b)=>a.id.localeCompare(b.id,undefined,{numeric:true}));
     return cards;
   }
@@ -1564,13 +1571,30 @@ function scanVariantControls(id,options){
     const all=entries.length>0&&entries.every(e=>state.bulkInventoryIds.has(e.id));
     return `<div class="table-wrap"><table class="data-table"><thead><tr>${compact?'':`<th><input type="checkbox" data-select-inventory-all aria-label="Select all filtered inventory records" ${all?'checked':''}></th>`}<th>Card</th><th>Location / position</th><th>Copies</th>${compact?'':'<th>Actions</th>'}</tr></thead><tbody>${entries.map(e=>`<tr>${compact?'':`<td><input type="checkbox" data-select-inventory="${escapeHtml(e.id)}" aria-label="Select ${escapeHtml(e.cardId)} in ${escapeHtml(locationById(e.locationId)?.name||'Unsorted')}" ${state.bulkInventoryIds.has(e.id)?'checked':''}></td>`}<td><div class="card-cell">${miniImg(e.cardId)}<div><strong>${escapeHtml(e.name)}</strong><small>${escapeHtml(e.cardId)} · ${escapeHtml(e.rarity||'Card')}${reservedTotal(e.cardId)?` · Reserved ${reservedTotal(e.cardId)} across decks`:''}</small></div></div></td><td>${pill(e.locationId)}${e.slot?`<div class="hint">${escapeHtml(e.slot)}</div>`:''}</td><td>${compact?`<strong>${fmt(e.qty)}</strong>`:`<div class="quantity-ctrl"><button aria-label="Remove one copy" data-action="minus" data-id="${escapeHtml(e.id)}" type="button">−</button><strong>${fmt(e.qty)}</strong><button aria-label="Add one copy" data-action="plus" data-id="${escapeHtml(e.id)}" type="button">＋</button></div>`}</td>${compact?'':`<td><button class="button btn-outline tiny" data-action="edit-entry" data-id="${escapeHtml(e.id)}" type="button">Edit</button></td>`}</tr>`).join('')}</tbody></table></div>`;
   }
-  function inventoryView() {
+  function inventoryResultsHtml(){
     const entries=inventoryFilteredRecords();
-    return pageHeading('WHAT YOU OWN','My inventory','Every physical copy stays in its numbered box; deck reservations are shown as virtual claims.',`<div class="actions"><button class="button btn-primary" type="button" data-view="scan">◎ Scan card</button><button class="button btn-outline" type="button" data-action="open-custom">＋ Add card</button></div>`)+
-    `<div class="toolbar"><label class="search-box"><span>⌕</span><input id="inventorySearch" type="search" placeholder="Find a card, position or note" value="${escapeHtml(state.inventoryQuery)}" aria-label="Search inventory" /></label><select id="inventoryLocation" class="select" aria-label="Filter by location"><option value="all">All locations</option>${locationOptions(state.inventoryLocation)}</select><button class="button btn-outline" data-action="open-bulk" type="button">↑ Import list</button><button class="button btn-outline" data-action="import-inventory-csv" type="button">↑ Import CSV</button><button class="button btn-outline" data-action="export-inventory-csv" type="button">↓ Export CSV</button></div>
-    <div class="catalog-info"><span>${fmt(entries.length)} records · ${fmt(entries.reduce((n,e)=>n+e.qty,0))} copies</span><span>Tap Edit to move a card or update its binder position.</span></div>
-    ${bulkSelectionTools('inventory')}
-    ${entries.length?inventoryTable(entries):empty('▤',state.data.entries.length?'No results':'Your inventory is empty',state.data.entries.length?'Try a different search or storage location.':'Search the catalog or import an OPTCGSim decklist.',`<button class="button btn-primary" data-view="catalog">Browse cards</button>`)}`;
+    return '<div class="catalog-info"><span>'+fmt(entries.length)+' records · '+
+      fmt(entries.reduce((n,e)=>n+e.qty,0))+' copies</span>'+
+      '<span>Tap Edit to move a card or update its binder position.</span></div>'+
+      bulkSelectionTools('inventory')+
+      (entries.length?inventoryTable(entries):empty('▤',state.data.entries.length?'No results':'Your inventory is empty',
+      state.data.entries.length?'Try a different search or storage location.':'Search the catalog or import an OPTCGSim decklist.',
+      '<button class="button btn-primary" data-view="catalog">Browse cards</button>'));
+  }
+  function paintInventory(){
+    if(state.view!=='inventory')return;
+    const target=document.querySelector('#inventoryResults');
+    if(target)target.innerHTML=inventoryResultsHtml();
+  }
+  function inventoryView() {
+    return pageHeading('WHAT YOU OWN','My inventory','Every physical copy stays in its numbered box; deck reservations are shown as virtual claims.',
+      '<div class="actions"><button class="button btn-primary" type="button" data-view="scan">◎ Scan card</button><button class="button btn-outline" type="button" data-action="open-custom">＋ Add card</button></div>')+
+      '<div class="toolbar"><label class="search-box"><span>⌕</span><input id="inventorySearch" type="search" placeholder="Find a card, position or note" value="'+escapeHtml(state.inventoryQuery)+'" aria-label="Search inventory" /></label>'+
+      '<select id="inventoryLocation" class="select" aria-label="Filter by location"><option value="all">All locations</option>'+locationOptions(state.inventoryLocation)+'</select>'+
+      '<button class="button btn-outline" data-action="open-bulk" type="button">↑ Import list</button>'+
+      '<button class="button btn-outline" data-action="import-inventory-csv" type="button">↑ Import CSV</button>'+
+      '<button class="button btn-outline" data-action="export-inventory-csv" type="button">↓ Export CSV</button></div>'+
+      '<div id="inventoryResults">'+inventoryResultsHtml()+'</div>';
   }
   function locationsView() {
     const types={Binder:'▦',Box:'▣',Deck:'♠',Shelf:'▤',Other:'✦'};
@@ -1578,7 +1602,7 @@ function scanVariantControls(id,options){
     `<div class="location-cards">${state.data.locations.map(l=>`<article class="location-card"><div class="storage-icon">${types[l.kind]||types.Other}</div><h3>${escapeHtml(l.name)}</h3><div class="location-caption">${escapeHtml(l.note||'No description yet.')}</div><div class="location-count">${fmt(entryCounts(l.id))} <span class="muted" style="font:12px system-ui">copies</span></div><div class="actions"><button class="button btn-outline tiny" data-action="filter-location" data-id="${escapeHtml(l.id)}">View cards</button><button class="button btn-ghost tiny" data-action="edit-location" data-id="${escapeHtml(l.id)}">Edit</button>${l.id!==DEFAULT_LOCATION_ID?`<button class="button btn-danger tiny" data-action="remove-location" data-id="${escapeHtml(l.id)}">Delete</button>`:''}</div></article>`).join('')}</div><p class="help-note">Tip: Box numbers are automatically assigned when you press Next numbered box. Previous binder/slot information is preserved during upgrades.</p>`;
   }
 
-  function modal(body,wide=false) { hideCardHover(); modalLayer.innerHTML=`<div class="modal-overlay" id="modalOverlay"><section class="modal ${wide?'modal-wide':''}" role="dialog" aria-modal="true" aria-label="Collection dialog"><button type="button" class="modal-close" data-action="close-modal" aria-label="Close dialog">×</button>${body}</section></div>`; const focus=modalLayer.querySelector('input:not([type=hidden]),textarea,select'); if (focus) focus.focus(); }
+  function modal(body,wide=false) { hideCardHover(); modalLayer.innerHTML=`<div class="modal-overlay" id="modalOverlay"><section class="modal ${wide?'modal-wide':''}" role="dialog" aria-modal="true" aria-label="Collection dialog"><button type="button" class="modal-close" data-action="close-modal" aria-label="Close dialog">×</button>${body}</section></div>`; const focus=modalLayer.querySelector('input:not([type=hidden]),textarea,select'); if (focus&&window.matchMedia?.('(pointer:fine)').matches)focus.focus({preventScroll:true}); }
   const closeModal=()=>{releaseDeckImage();modalLayer.innerHTML='';};
 
   // Read-only card detail shared by catalog, inventory and deck builder.
@@ -1811,7 +1835,10 @@ function scanVariantControls(id,options){
        ${signedIn?`<button class="button btn-primary" type="button" data-action="cloud-diagnose">Refresh shared collection</button>`:''}
        <form data-form="cloud-config"><div class="form-fields"><label>Supabase project URL<input class="field" type="url" name="url" placeholder="https://yourproject.supabase.co" value="${escapeHtml(sync.config?.url||'')}" required></label><label>Supabase publishable (anon) key<input class="field" name="key" placeholder="sb_publishable_..." value="${escapeHtml(sync.config?.key||'')}" required></label></div><p class="hint">Never paste a Supabase secret or service_role key into this app.</p><button type="submit" class="button btn-outline">${configured?'Update connection':'Connect Supabase'}</button></form>
        ${configured?accountPanel:'<p class="hint">Configure your Supabase connection first, then sign in with your approved email and password.</p>'}
-       <p class="hint">${signedIn?`Signed in: ${escapeHtml(sync.user.email||'Account')} · `:''}${sync.ready?'Online-only edits enabled.':'Read-only until connected.'}</p></section>`;
+       <p class="hint">${signedIn?`Signed in: ${escapeHtml(sync.user.email||'Account')} · `:''}${sync.ready?'Online-only edits enabled.':'Read-only until connected.'}</p></section>
+       <section class="panel ui-diagnostics-panel"><h3>UI support diagnostics</h3>
+       <p class="hint">Download a small JSON report to share when a search, scroll or layout issue happens. It records current filters, screen and scrolling measurements, and public card references. No passwords, keys, account details, card quantities or collection records.</p>
+       <button class="button btn-outline" type="button" data-action="export-ui-diagnostics">↓ Download UI diagnostics</button></section>`;
   }
   // Page records in batches: PostgREST defaults to 1,000 rows per response.
   async function readTable(name){
@@ -1900,6 +1927,51 @@ function scanVariantControls(id,options){
     a.href=href;a.download=`grand-line-vault-${new Date().toISOString().slice(0,10)}.json`;a.click();
     setTimeout(()=>URL.revokeObjectURL(href),3000);toast('Backup file downloaded.');
   }
+
+  // UI-only support bundle. Never include Supabase credentials, auth, inventory rows,
+  // user emails, locations, deck names or private notes.
+  function exportUiDiagnostics(){
+    const scrollInfo=selector=>{
+      const el=document.querySelector(selector);
+      if(!el)return null;
+      const style=getComputedStyle(el);
+      return {element:selector,scrollTop:Math.round(el.scrollTop),
+        clientHeight:el.clientHeight,scrollHeight:el.scrollHeight,overflowY:style.overflowY};
+    };
+    const catalogResults=state.catalog.length&&['catalog','decks'].includes(state.view)?
+      filteredCatalog().slice(0,60).map(c=>({id:c.id,name:c.name,types:c.types})): [];
+    const report={
+      format:'grand-line-vault-ui-diagnostics',schemaVersion:1,appVersion:'1.4.5',createdAt:dateNow(),
+      view:state.view,
+      device:{platform:navigator.userAgentData?.platform||navigator.platform||'unknown',
+        viewport:{width:window.innerWidth,height:window.innerHeight,
+          scale:window.visualViewport?.scale||1},
+        screen:{width:window.screen?.width||null,height:window.screen?.height||null},
+        pixelRatio:window.devicePixelRatio||1,touchPoints:navigator.maxTouchPoints||0,
+        standalone:window.matchMedia?.('(display-mode:standalone)').matches||false},
+      cloud:{connected:Boolean(sync.ready),online:navigator.onLine},
+      counts:{catalog:state.catalog.length,inventoryRecords:state.data.entries.length,
+        decks:state.data.decks.length,storageLocations:state.data.locations.length},
+      filters:{nameOrId:state.query,traits:state.filters.trait,traitMode:state.filters.traitMode,
+        effect:state.filters.effect,effectMode:state.filters.effectMode,
+        category:state.filters.category,rarity:state.filters.rarity,
+        attribute:state.filters.attribute,sort:state.filters.sort,ownedOnly:state.filters.ownedOnly,
+        colors:[...state.colors],costs:[...state.filters.costs],
+        inventorySearch:state.inventoryQuery,inventoryLocationFiltered:state.inventoryLocation!=='all'},
+      publicCatalogResults:catalogResults,
+      layout:{pageScrollY:Math.round(window.scrollY||0),pageHeight:document.documentElement.scrollHeight,
+        containers:['.sidebar','.deck-studio-layout .deck-card-pool',
+          '.deck-studio-layout .deck-workspace','.intel-source-list','.modal'].map(scrollInfo).filter(Boolean)}
+    };
+    downloadText('grand-line-vault-ui-diagnostics-'+dateNow().slice(0,10)+'.json',
+      JSON.stringify(report,null,2),'application/json');
+    toast('UI diagnostics downloaded. You can upload the JSON here; it contains no account or inventory data.');
+  }
+  function updateBackToTop(){
+    const btn=document.querySelector('#scrollTopButton');
+    if(btn)btn.hidden=state.view==='scan'||window.scrollY<650||modalLayer.childElementCount>0;
+  }
+
   function setMenuOpen(open){
     const sidebar=document.querySelector('.sidebar');
     const toggle=document.querySelector('#menuToggle');
@@ -1916,10 +1988,28 @@ function scanVariantControls(id,options){
     if(next===state.view){setMenuOpen(false);return;}
     if(state.view==='scan' && next!=='scan'){scanner.resumeAfterVisibility=false;scanner.dialogOpen=false;scanner.matchId='';closeModal();stopCamera();scanner.session++;scanner.busy=false;}
     state.view=next;setMenuOpen(false);
-    render();if(next==='intelligence'&&!state.intel.loaded)loadDeckIntelligence();window.scrollTo({top:0,behavior:'instant'});
+    render();if(next==='intelligence'&&!state.intel.loaded)loadDeckIntelligence();window.scrollTo({top:0,behavior:'auto'});updateBackToTop();
   }
 
   function paintFilterResults(){if(state.view==='catalog')paintCatalog();if(state.view==='decks')paintDeckPool();}
+  let searchPaintFrame=0,inventorySearchTimer=0;
+  function scheduleSearchPaint(){
+    if(state.view==='inventory'){
+      // Inventory can contain 5,000+ physical records; avoid rebuilding a large
+      // HTML table after every keystroke, especially while the iPhone keyboard is open.
+      if(inventorySearchTimer)clearTimeout(inventorySearchTimer);
+      inventorySearchTimer=setTimeout(()=>{
+        inventorySearchTimer=0;
+        if(state.view==='inventory')paintInventory();
+      },110);
+      return;
+    }
+    if(searchPaintFrame)cancelAnimationFrame(searchPaintFrame);
+    searchPaintFrame=requestAnimationFrame(()=>{
+      searchPaintFrame=0;
+      paintFilterResults();
+    });
+  }
   document.addEventListener('click',e=>{
     const nav=e.target.closest('[data-view]');if(nav){setView(nav.dataset.view);return;}
     const btn=e.target.closest('[data-action]');if(!btn)return;
@@ -1928,13 +2018,13 @@ function scanVariantControls(id,options){
     if(writes.includes(action)&&!requireCloudEdit())return;
     if(action==='bulk-select-visible-inventory'){
       const rows=inventoryFilteredRecords().slice(0,MAX_BULK_RECORDS);
-      rows.forEach(e=>state.bulkInventoryIds.add(e.id));render();return;
+      rows.forEach(e=>state.bulkInventoryIds.add(e.id));paintInventory();return;
     }
     if(action==='bulk-select-visible-catalog'){
       filteredCatalog().slice(0,state.perPage).slice(0,MAX_BULK_RECORDS).forEach(c=>state.bulkCatalogIds.add(baseCardId(c.id)));
       paintCatalog();return;
     }
-    if(action==='bulk-clear-inventory'){state.bulkInventoryIds.clear();render();return;}
+    if(action==='bulk-clear-inventory'){state.bulkInventoryIds.clear();paintInventory();return;}
     if(action==='bulk-clear-catalog'){state.bulkCatalogIds.clear();paintCatalog();return;}
     if(action.startsWith('bulk-catalog-')||action.startsWith('bulk-inventory-')){
       const source=action.startsWith('bulk-catalog-')?'catalog':'inventory',kind=action.split('-').at(-1);
@@ -2005,6 +2095,7 @@ function scanVariantControls(id,options){
     }
     if(action==='import-inventory-csv'){openInventoryCsv();return;}
     if(action==='export-inventory-csv'){exportInventoryCsv();return;}
+    if(action==='export-ui-diagnostics'){exportUiDiagnostics();return;}
     if(action==='import-deck'){importDeckDialog();return;}
     if(action==='export-deck-json'){exportDeckJson();return;}
     if(action==='deck-image-export'){openDeckImageDialog();return;}
@@ -2026,7 +2117,14 @@ function scanVariantControls(id,options){
     if(action==='clear-colors'){state.colors.clear();render();return;}
     if(action==='effect-preset'){state.filters.effect=String(btn.dataset.value||'');state.filters.effectMode='all';render();return;}
     if(action==='deck-tab-pool'||action==='deck-tab-deck'){
-      state.deckMobileTab=action==='deck-tab-pool'?'pool':'deck';render();return;
+      state.deckMobileTab=action==='deck-tab-pool'?'pool':'deck';
+      const studio=document.querySelector('.deck-studio-layout');
+      if(studio){
+        studio.dataset.mobileTab=state.deckMobileTab;
+        const active=studio.querySelector('.deck-studio-switch');
+        active?.scrollIntoView?.({behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+      }else render();
+      return;
     }
     if(action==='deck-prepare'){
       const d=selectedDeck();if(!d)return;
@@ -2263,21 +2361,21 @@ function scanVariantControls(id,options){
     }
   });
   document.addEventListener('input',e=>{
-    if(e.target.id==='catalogSearch'){state.query=e.target.value;state.perPage=48;paintFilterResults();}
+    if(e.target.id==='catalogSearch'){state.query=e.target.value;state.perPage=48;scheduleSearchPaint();}
     if(['catalogTrait','catalogEffect','catalogPowerMin','catalogPowerMax'].includes(e.target.id)){
       const map={catalogTrait:'trait',catalogEffect:'effect',catalogPowerMin:'powerMin',catalogPowerMax:'powerMax'};
-      state.filters[map[e.target.id]]=e.target.value;state.perPage=48;paintFilterResults();
+      state.filters[map[e.target.id]]=e.target.value;state.perPage=48;scheduleSearchPaint();
     }
     if(e.target.id==='inventorySearch'){
-      const value=e.target.value;const start=e.target.selectionStart;
-      state.inventoryQuery=value;render();const inp=document.querySelector('#inventorySearch');inp.focus();try{inp.setSelectionRange(start,start);}catch{}
+      state.inventoryQuery=e.target.value;
+      scheduleSearchPaint(); // Do not replace the input or page while typing on iPhone.
     }
   });
   document.addEventListener('change',e=>{
     if(e.target.dataset.selectInventory!==undefined){
       const id=e.target.dataset.selectInventory;
       if(e.target.checked)state.bulkInventoryIds.add(id);else state.bulkInventoryIds.delete(id);
-      render();return;
+      paintInventory();return;
     }
     if(e.target.dataset.selectCatalog!==undefined){
       const id=e.target.dataset.selectCatalog;
@@ -2286,7 +2384,7 @@ function scanVariantControls(id,options){
     }
     if(e.target.dataset.selectInventoryAll!==undefined){
       inventoryFilteredRecords().slice(0,MAX_BULK_RECORDS).forEach(r=>e.target.checked?state.bulkInventoryIds.add(r.id):state.bulkInventoryIds.delete(r.id));
-      render();return;
+      paintInventory();return;
     }
     if(e.target.id==='intelLeaderFilter'){state.intel.leaderFilter=e.target.value;state.intel.display=20;render();return;}
     if(e.target.id==='intelMissingFilter'){state.intel.maxMissing=Number(e.target.value);state.intel.display=20;render();return;}
@@ -2310,7 +2408,7 @@ function scanVariantControls(id,options){
     if(e.target.id==='reserveDeck'&&!requireCloudEdit()){e.target.checked=!e.target.checked;return;}
     if(e.target.id==='reserveDeck'){const d=selectedDeck();if(d){d.reserved=e.target.checked;d.updatedAt=dateNow();persist();render();}}
     if(e.target.id==='savedFilterPreset'){const p=state.data.presets.find(x=>x.id===e.target.value);if(p)applySavedPreset(p);}
-    if(e.target.id==='inventoryLocation'){state.inventoryLocation=e.target.value;render();}
+    if(e.target.id==='inventoryLocation'){state.inventoryLocation=e.target.value;paintInventory();}
     if(e.target.id==='scanCameraChoice'){selectCameraDevice(e.target.value).catch(err=>setScanStatus('Camera switch failed: '+(err.message||err)));return;}
     if(e.target.id==='scanCameraZoom'){changeCameraZoom(e.target.value).catch(err=>setScanStatus('Zoom failed: '+(err.message||err)));return;}
     if(e.target.id==='scanPhoto' && e.target.files?.[0]){const file=e.target.files[0];e.target.value='';recognizePhoto(file);}
@@ -2341,6 +2439,11 @@ function scanVariantControls(id,options){
     if(e.key==='Escape'&&!modalLayer.childElementCount)setMenuOpen(false);
   });
   document.querySelector('#backupBtn').addEventListener('click',downloadBackup);
+  document.querySelector('#scrollTopButton')?.addEventListener('click',()=>{
+    window.scrollTo({top:0,behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  });
+  window.addEventListener('scroll',updateBackToTop,{passive:true});
+  updateBackToTop();
   function resumeCameraIfNeeded(){
     if(scanner.resumingCamera||!scanner.resumeAfterVisibility||document.hidden||state.view!=='scan')return;
     scanner.resumingCamera=true;
