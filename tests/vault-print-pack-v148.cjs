@@ -77,7 +77,7 @@ class FakeJsPDF{
  line(...a){return this.op('line',a);}
  addImage(...a){return this.op('image',a);}
  getTextWidth(s){return String(s).length*(this.size||11)*0.20;}
- output(kind){assert.equal(kind,'blob');return new Blob(['%PDF-1.6\nFAKE-TEST'],{type:'application/pdf'});}
+ output(kind){assert.equal(kind,'blob');return new Blob(['%PDF-1.6\nFAKE-TEST'+'.'.repeat(250)],{type:'application/pdf'});}
 }
 global.window={jspdf:{jsPDF:FakeJsPDF}};
 global.document={createElement(type){
