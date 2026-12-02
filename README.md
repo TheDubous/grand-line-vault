@@ -1,3 +1,12 @@
+# Grand Line Vault v1.4.9.1 — Physical box dividers by exact category
+
+- **Fix the observed DON!! Cost 0–1 mixing:** with Sort by DON!! cost (ascending or descending) and automatic grouping, each distinct cost gets its own section: DON!! COST 0, DON!! COST 1, DON!! COST 2, etc. Unknown cost has its own section at the end.
+- **Never split by a count of physical copies.** A category containing 200+ physical copies remains one section. The old 25/50/100/200 copies-per-divider control has been removed. Copy counts are informative only.
+- **Automatic grouping follows the sort method:** DON!! by exact numeric cost, Code/Printing/Set by expansion, Name by initial letter, Color by exact color label, rarity/type/trait by exact category, copies by quantity. Explicit group selection remains available.
+- Preview, checklist positions, CSV and **text-only** PDF dividers/labels use the same section boundaries and names. Changing sorting clears only temporary local checkmarks so old physical placement progress is not applied to a newly suggested order.
+- This is an entirely **read-only frontend fix**: no Supabase schema or data changes, no collection/box/card name/quantity updates, no scanner/camera/OCR edits. Existing physical card positions remain untouched until explicitly edited by the user.
+- New tests cover several hundred copies at each cost (including 200+ copies in one cost section), ascending/descending order, mixed color grouping, unknown costs, and no card records being modified.
+
 # Grand Line Vault v1.4.9 — Card Identity & Collection Name Protection
 
 - **Saved names are authoritative:** catalog downloads never rewrite physical inventory `name`, `rarity` or `colors` metadata. Even records whose name equals their code stay exactly unchanged. Scanning/importing additional copies into an existing inventory record preserves its saved name.
