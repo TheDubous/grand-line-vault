@@ -1,4 +1,4 @@
-/* Grand Line Vault v1.4.2 — iPhone scanning, verified variants and navigation fixes.
+/* Grand Line Vault v1.4.3 — Deck JPG sharing; iPhone scanning, verified variants and navigation fixes.
    Existing collections migrated by 01-CREATE-AND-MIGRATE.sql. */
 (() => {
   'use strict';
@@ -1160,7 +1160,7 @@ function scanVariantControls(id,options){
     const invalidColors=d?.leaderId?d.cards.filter(c=>{const card=baseCatalogCard(c.cardId);return card&&!validForLeader(card,d.leaderId);}).length:0;
     const sets=[...new Set(state.catalog.map(c=>setFrom(c.id)))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
     const colors=['Red','Green','Blue','Purple','Black','Yellow'];
-    const deckPanel=d?`<section class="panel deck-workspace"><div class="deck-toolbar"><label class="deck-select-label">Current deck<select class="select" id="activeDeck">${state.data.decks.map(x=>`<option value="${escapeHtml(x.id)}" ${selectedOption(x.id,d.id)}>${escapeHtml(x.name)}</option>`).join('')}</select></label><div class="actions"><button class="button btn-outline small" data-action="rename-deck">Rename</button><button class="button btn-outline small" data-action="import-deck">↑ Import plan</button><button class="button btn-outline small" data-action="clone-deck">Duplicate</button><button class="button btn-outline small" data-action="export-deck">↓ OPTCGSim</button><button class="button btn-outline small" data-action="export-deck-json">↓ Plan JSON</button><button class="button btn-outline small" data-action="deck-prepare">▣ Prepare deck</button><button class="button btn-danger small" data-action="delete-deck">Delete</button></div></div>
+    const deckPanel=d?`<section class="panel deck-workspace"><div class="deck-toolbar"><label class="deck-select-label">Current deck<select class="select" id="activeDeck">${state.data.decks.map(x=>`<option value="${escapeHtml(x.id)}" ${selectedOption(x.id,d.id)}>${escapeHtml(x.name)}</option>`).join('')}</select></label><div class="actions"><button class="button btn-outline small" data-action="rename-deck">Rename</button><button class="button btn-outline small" data-action="import-deck">↑ Import plan</button><button class="button btn-outline small" data-action="clone-deck">Duplicate</button><button class="button btn-outline small" data-action="export-deck">↓ OPTCGSim</button><button class="button btn-outline small" data-action="deck-image-export">↓ Deck JPG</button><button class="button btn-outline small" data-action="export-deck-json">↓ Plan JSON</button><button class="button btn-outline small" data-action="deck-prepare">▣ Prepare deck</button><button class="button btn-danger small" data-action="delete-deck">Delete</button></div></div>
       <div class="deck-overview"><div class="deck-leader">${leader?`<img class="preview-trigger" data-card-preview="${escapeHtml(leader.id)}" data-action="card-detail" data-id="${escapeHtml(leader.id)}" role="button" tabindex="0" src="${escapeHtml(leader.image||imageUrl(leader.id))}" alt=""/>`:''}<div><small>LEADER</small><strong>${escapeHtml(leader?.name||'Choose a Leader below')}</strong><span>${escapeHtml(d.leaderId||'Not selected')}</span></div></div><div class="deck-stat"><strong>${sum}/50</strong><small>main deck cards</small></div><div class="deck-stat"><strong>${missing}</strong><small>missing copies</small></div></div>
       ${sum===50&&leader&&!invalidColors?`<div class="deck-valid">✓ Deck has 50 cards and a Leader (check current restrictions before tournaments)</div>`:`<div class="deck-draft">Draft deck · ${leader?'':'Leader needed · '}${sum<50?`${50-sum} cards to fill`:sum>50?`${sum-50} cards over 50`:'50 cards'}${invalidColors?` · ${invalidColors} color-incompatible card types`:''} · Check official bans/restrictions separately</div>`}
       <label class="reservation-switch"><input type="checkbox" id="reserveDeck" ${d.reserved?'checked':''}><strong>Reserve physical copies for this deck</strong><small>Virtual plans do not reserve cards unless enabled. See conflicts below.</small></label>
@@ -1211,6 +1211,82 @@ function scanVariantControls(id,options){
     else if(existing){existing.qty--;if(existing.qty<=0)d.cards=d.cards.filter(c=>c!==existing);}
     d.updatedAt=dateNow();persist();render();
   }
+
+  // Images are rendered locally. Read-only: never persists or reserves anything.
+  let deckImageRequest=0,deckImageUrl='',deckImageFilename='',deckImageMode='full';
+  function releaseDeckImage(){
+    deckImageRequest++;
+    if(deckImageUrl){URL.revokeObjectURL(deckImageUrl);deckImageUrl='';}
+    deckImageFilename='';
+  }
+  function openDeckImageDialog(){
+    const deck=selectedDeck();if(!deck)return;
+    if(!window.DeckImageExport){toast('JPG exporter is unavailable. Reload the latest app version.',true);return;}
+    releaseDeckImage();deckImageMode='full';
+    modal('<h2>Share deck as JPG</h2><p class="subhead">A clean card image with quantities and card codes. Incomplete decks are welcome.</p>'+
+      '<div class="deck-image-options" role="group" aria-label="Choose JPG content">'+
+      '<button class="button btn-primary small" type="button" data-action="deck-image-full" aria-pressed="true">Entire deck</button>'+
+      '<button class="button btn-outline small" type="button" data-action="deck-image-missing" aria-pressed="false">Missing physical copies</button></div>'+
+      '<div class="deck-image-preview-wrap"><p id="deckImageStatus" role="status">Creating JPG preview…</p>'+
+      '<img id="deckImagePreview" alt="JPG preview of the deck cards" hidden/></div>'+
+      '<p class="hint">Missing copies are compared with the shared physical inventory, including alternate artwork. Unfilled draft slots have no known card IDs and are shown separately. No collection data is changed.</p>'+
+      '<div class="modal-actions"><button class="button btn-ghost" type="button" data-action="close-modal">Close</button>'+
+      '<button class="button btn-outline" type="button" data-action="deck-image-open" id="deckImageOpen" disabled>Open JPG</button>'+
+      '<button class="button btn-primary" type="button" data-action="deck-image-download" id="deckImageDownload" disabled>Download JPG</button></div>',true);
+    refreshDeckImagePreview();
+  }
+  async function refreshDeckImagePreview(){
+    const request=++deckImageRequest;
+    if(deckImageUrl){URL.revokeObjectURL(deckImageUrl);deckImageUrl='';}
+    const preview=document.querySelector('#deckImagePreview'),status=document.querySelector('#deckImageStatus');
+    const download=document.querySelector('#deckImageDownload'),open=document.querySelector('#deckImageOpen');
+    if(!preview||!status)return;
+    preview.hidden=true;if(download)download.disabled=true;if(open)open.disabled=true;
+    status.textContent='Creating JPG preview…';
+    try{
+      const deck=selectedDeck();
+      if(!deck)throw new Error('No deck selected.');
+      // Match the exact order already used by the Deck Builder list, not the catalog sort.
+      const displayOrder=[...deck.cards].sort((a,b)=>
+        (baseCatalogCard(a.cardId)?.cost??100)-(baseCatalogCard(b.cardId)?.cost??100)||
+        a.cardId.localeCompare(b.cardId));
+      const model=window.DeckImageExport.buildModel(
+        {...deck,cards:displayOrder},state.data.entries,state.catalog,deckImageMode);
+      const result=await window.DeckImageExport.renderJpeg(model);
+      if(request!==deckImageRequest||!document.querySelector('#deckImagePreview'))return;
+      deckImageUrl=URL.createObjectURL(result.blob);
+      deckImageFilename=window.DeckImageExport.filename(model);
+      preview.src=deckImageUrl;preview.hidden=false;
+      status.textContent=deckImageMode==='missing'?
+        model.missingTotal+' physical copies missing · '+model.unfilled+' unfilled draft slots':
+        model.planned+'/50 main-deck cards · '+model.unfilled+' unfilled slots';
+      if(result.missingArt)status.textContent+=' · '+result.missingArt+' card images unavailable (IDs still included)';
+      if(download)download.disabled=false;if(open)open.disabled=false;
+    }catch(err){
+      if(request!==deckImageRequest)return;
+      status.textContent='Could not create JPG: '+(err.message||String(err));
+      toast('JPG export failed. '+(err.message||String(err)),true);
+    }
+  }
+  function setDeckImageMode(mode){
+    if(mode===deckImageMode)return;
+    deckImageMode=mode;
+    for(const [action,selected] of [['deck-image-full',mode==='full'],['deck-image-missing',mode==='missing']]){
+      const button=document.querySelector('[data-action="'+action+'"]');
+      if(!button)continue;
+      button.setAttribute('aria-pressed',String(selected));
+      button.classList.toggle('btn-primary',selected);
+      button.classList.toggle('btn-outline',!selected);
+    }
+    refreshDeckImagePreview();
+  }
+  function downloadDeckImage(){
+    if(!deckImageUrl){toast('JPG preview has not finished.',true);return;}
+    const link=document.createElement('a');link.href=deckImageUrl;link.download=deckImageFilename;
+    document.body.appendChild(link);link.click();link.remove();
+    toast('JPG ready. On iPhone, use Open JPG if Save/Download is not offered.');
+  }
+
   function exportDeck() {
     const d=selectedDeck();if(!d||!d.leaderId){toast('Choose a Leader before exporting.',true);return;}
     const lines=[`1x${d.leaderId}`,...[...d.cards].sort((a,b)=>a.cardId.localeCompare(b.cardId,undefined,{numeric:true})).map(c=>`${c.qty}x${c.cardId}`)];
@@ -1503,7 +1579,7 @@ function scanVariantControls(id,options){
   }
 
   function modal(body,wide=false) { hideCardHover(); modalLayer.innerHTML=`<div class="modal-overlay" id="modalOverlay"><section class="modal ${wide?'modal-wide':''}" role="dialog" aria-modal="true" aria-label="Collection dialog"><button type="button" class="modal-close" data-action="close-modal" aria-label="Close dialog">×</button>${body}</section></div>`; const focus=modalLayer.querySelector('input:not([type=hidden]),textarea,select'); if (focus) focus.focus(); }
-  const closeModal=()=>{modalLayer.innerHTML='';};
+  const closeModal=()=>{releaseDeckImage();modalLayer.innerHTML='';};
 
   // Read-only card detail shared by catalog, inventory and deck builder.
   function openCardDetail(cardId){
@@ -1931,6 +2007,11 @@ function scanVariantControls(id,options){
     if(action==='export-inventory-csv'){exportInventoryCsv();return;}
     if(action==='import-deck'){importDeckDialog();return;}
     if(action==='export-deck-json'){exportDeckJson();return;}
+    if(action==='deck-image-export'){openDeckImageDialog();return;}
+    if(action==='deck-image-full'){setDeckImageMode('full');return;}
+    if(action==='deck-image-missing'){setDeckImageMode('missing');return;}
+    if(action==='deck-image-download'){downloadDeckImage();return;}
+    if(action==='deck-image-open'){if(deckImageUrl)window.open(deckImageUrl,'_blank','noopener');return;}
     if(action==='clone-deck'){const d=selectedDeck();if(!d)return;const copy=JSON.parse(JSON.stringify(d));copy.id=uid();copy.name=(copy.name+' copy').slice(0,100);copy.reserved=false;copy.createdAt=dateNow();copy.updatedAt=dateNow();state.data.decks.push(copy);state.activeDeckId=copy.id;persist();render();toast('Created a virtual copy of the deck.');return;}
     if(action==='save-filter'){const name=prompt('Name this saved filter preset:');if(!name?.trim())return;state.data.presets.push({id:uid(),name:name.trim().slice(0,80),...snapshotFilters()});persist();render();toast('Saved filter preset.');return;}
     if(action==='delete-filter'){const sel=document.querySelector('#savedFilterPreset');const p=state.data.presets.find(x=>x.id===sel?.value);if(!p){toast('Select a saved preset first.',true);return;}if(confirm(`Delete filter preset “${p.name}”?`)){state.data.presets=state.data.presets.filter(x=>x.id!==p.id);persist();render();}return;}
