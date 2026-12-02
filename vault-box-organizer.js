@@ -114,8 +114,8 @@
     let section=null;
     for(const row of rows){
       const label=group==='none'?'':valueOf(row,group);
-      if(!section||section.label!==label||(section.copies+row.qty>capacity&&section.rows.length>0)){
-        section={number:sections.length+1,id:'S'+String(sections.length+1).padStart(2,'0'),label:label||'Mixed cards',copies:0,rows:[]};
+      if(!section||section.groupKey!==label||(section.copies+row.qty>capacity&&section.rows.length>0)){
+        section={number:sections.length+1,id:'S'+String(sections.length+1).padStart(2,'0'),groupKey:label,label:label||'Mixed cards',copies:0,rows:[]};
         sections.push(section);
       }
       const position=section.id+'-'+String(section.rows.length+1).padStart(3,'0');
