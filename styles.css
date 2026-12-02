@@ -770,3 +770,9 @@ a{color:#915575}
   .catalog-search-modes label .select{min-width:0;width:58%}
   .catalog-active-chip{padding:8px 10px}
 }
+
+
+/* v1.4.6 — keep desktop menu usable at smaller laptop viewport heights */
+@media(min-width:691px){
+  .sidebar{overflow-y:auto;overscroll-behavior:contain}
+}
