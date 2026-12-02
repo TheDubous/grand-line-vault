@@ -980,6 +980,7 @@ function scanVariantControls(id,options){
     const attributes=[...new Set(state.catalog.flatMap(c=>c.attributes))].sort();
     const rarities=[...new Set(state.catalog.map(c=>c.rarity).filter(Boolean))].sort();
     const traits=allTraits();
+    const moreActive=state.set!=='all'||f.category!=='all'||f.rarity!=='all'||f.attribute!=='all'||f.counter!=='all'||f.powerMin!==''||f.powerMax!==''||f.ownedOnly||f.sort!=='id';
     const sets=[...new Set(state.catalog.map(c=>setFrom(c.id)))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
     return `<section class="advanced-filters catalog-search-panel" aria-label="Search and filter the card catalog">
       <div class="catalog-filter-header">
@@ -1015,7 +1016,7 @@ function scanVariantControls(id,options){
         <div class="cost-filter"><div class="filter-mini-title"><strong>Exact DON!! cost</strong><small>Pick multiple costs, or leave all unselected.</small><button type="button" data-action="clear-costs" class="text-button">All costs</button></div>
           <div class="cost-options">${(costs.length?costs:Array.from({length:11},(_,i)=>i)).map(n=>`<label class="cost-chip"><input type="checkbox" data-filter-cost="${n}" ${f.costs.has(n)?'checked':''}><span>${n}</span></label>`).join('')}</div></div>
       </div>
-      <details class="catalog-extra-filters">
+      <details class="catalog-extra-filters" ${moreActive?'open':''}>
         <summary><span>More filters</span><small>Set, card type, rarity, power, counter, ownership and sorting</small></summary>
         <div class="filter-grid">
           <label>Card set<select class="select" id="catalogSet">${selectOptions(sets,state.set,'All sets')}</select></label>
@@ -1045,7 +1046,7 @@ function scanVariantControls(id,options){
     '<div id="catalogSelectionTools"></div><div class="catalog-grid" id="catalogGrid"></div>'+
     '<div id="catalogMore" class="text-center" style="padding:24px"></div>'+
     `<details class="catalog-health"><summary>English catalog details</summary>
-      <p class="hint">${state.loaded?`\${fmt(state.catalog.length)} distinct English card IDs loaded · \${fmt(state.catalog.filter(c=>!!c.image).length)} image links supplied · Checked \${escapeHtml(state.catalogLoadedAt||'now')}`:`Catalog unavailable / loading. \${escapeHtml(state.catalogError||'')}`}. Completeness depends on the community English card catalog.</p>
+      <p class="hint">${state.loaded?fmt(state.catalog.length)+' distinct English card IDs loaded · '+fmt(state.catalog.filter(c=>!!c.image).length)+' image links supplied · Checked '+escapeHtml(state.catalogLoadedAt||'now'):'Catalog unavailable / loading. '+escapeHtml(state.catalogError||'')}. Completeness depends on the community English card catalog.</p>
       <p class="hint">Source: community-maintained English card catalog. Artwork belongs to its owners.</p></details>`;
   }
 
@@ -1090,13 +1091,48 @@ function scanVariantControls(id,options){
     else cards.sort((a,b)=>a.id.localeCompare(b.id,undefined,{numeric:true}));
     return cards;
   }
+
+  function catalogActiveFiltersHtml(){
+    const f=state.filters,chips=[];
+    const add=(key,value,label)=>chips.push({key,value,label});
+    if(state.query.trim())add('query','','Name / ID: '+state.query.trim());
+    if(f.trait.trim())add('trait','','Trait: '+f.trait.trim()+(f.traitMode==='all'?' (all)':''));
+    if(f.effect.trim())add('effect','','Effect: '+f.effect.trim());
+    if(state.set!=='all')add('set','', 'Set: '+state.set);
+    for(const color of state.colors)add('color',color,color);
+    for(const cost of [...f.costs].sort((a,b)=>a-b))add('cost',String(cost),'Cost '+cost);
+    for(const [key,label] of [['category','Type'],['rarity','Rarity'],['attribute','Attribute'],['counter','Counter']]){
+      if(f[key]!=='all')add(key,'',label+': '+f[key]);
+    }
+    if(f.powerMin!=='')add('powerMin','','Power ≥ '+f.powerMin);
+    if(f.powerMax!=='')add('powerMax','','Power ≤ '+f.powerMax);
+    if(f.ownedOnly)add('ownedOnly','','Owned only');
+    if(f.sort!=='id')add('sort','','Sort: '+f.sort);
+    if(!chips.length)return '<div class="catalog-filter-empty">No filters applied — all base card IDs are eligible.</div>';
+    return '<div class="catalog-active-heading"><strong>Active filters ('+chips.length+')</strong>'+
+      '<button class="text-button" type="button" data-action="clear-filters">Clear all</button></div>'+
+      '<div class="catalog-active-chips">'+chips.map(chip=>
+        '<button class="catalog-active-chip" type="button" data-action="remove-catalog-filter" data-filter="'+
+        escapeHtml(chip.key)+'" data-value="'+escapeHtml(chip.value)+'" title="Remove this filter">'+
+        escapeHtml(chip.label)+' <span aria-hidden="true">×</span></button>').join('')+'</div>';
+  }
+
   function paintCatalog() {
     if(state.view!=='catalog')return;
-    const results=filteredCatalog();const shown=results.slice(0,state.perPage);
-    document.querySelector('#catalogCount').textContent=`${fmt(results.length)} printings found ${!state.loaded?'· limited offline preview':''}`;
+    const results=filteredCatalog(),shown=results.slice(0,state.perPage);
+    const count=document.querySelector('#catalogCount');
+    if(count)count.textContent='Showing '+fmt(shown.length)+' of '+fmt(results.length)+' matching card IDs';
+    const chips=document.querySelector('#catalogFilterSummary');
+    if(chips)chips.innerHTML=catalogActiveFiltersHtml();
     document.querySelector('#catalogSelectionTools').innerHTML=bulkSelectionTools('catalog');
-    document.querySelector('#catalogGrid').innerHTML=shown.length?shown.map(c=>`<article class="card-tile"><label class="catalog-select-label"><input type="checkbox" data-select-catalog="${escapeHtml(baseCardId(c.id))}" ${state.bulkCatalogIds.has(baseCardId(c.id))?'checked':''}> Select</label><div class="card-art"><img class="preview-trigger" data-card-preview="${escapeHtml(baseCardId(c.id))}" data-action="card-detail" data-id="${escapeHtml(baseCardId(c.id))}" role="button" tabindex="0" loading="lazy" src="${escapeHtml(c.image || imageUrl(c.id))}" alt="Artwork for ${escapeHtml(c.name)}"/><span class="art-id">${escapeHtml(c.id)}</span></div><div class="card-body"><strong title="${escapeHtml(c.name)}">${escapeHtml(c.name)}</strong><div class="meta">${escapeHtml(cardMeta(c))}<div>Cost ${c.cost??'—'} · Power ${c.power??'—'} · Counter ${c.counter===null?'—':c.counter}</div>${c.types.length?`<div title="${escapeHtml(c.types.join(', '))}">${escapeHtml(c.types.join(' · '))}</div>`:''}</div><button type="button" class="button btn-primary small" data-action="add-card" data-id="${escapeHtml(c.id)}">＋ Add to collection</button><div class="owned">${qtyFor(c.id)?`${fmt(qtyFor(c.id))} owned`:'Not yet in your collection'}</div></div></article>`).join('') : empty('⌕','No matching cards','Try removing a filter or searching another effect.',`<button class="button btn-outline" data-action="clear-filters">Clear filters</button>`);
-    document.querySelector('#catalogMore').innerHTML=shown.length<results.length?`<button class="button btn-outline" type="button" data-action="more-cards">Show more (${fmt(results.length-shown.length)} remaining)</button>`:'';
+    document.querySelector('#catalogGrid').innerHTML=shown.length?shown.map(c=>{
+      const owned=ownedBaseQty(c.id);
+      return `<article class="card-tile"><label class="catalog-select-label"><input type="checkbox" data-select-catalog="${escapeHtml(baseCardId(c.id))}" ${state.bulkCatalogIds.has(baseCardId(c.id))?'checked':''}> Select</label><div class="card-art"><img class="preview-trigger" data-card-preview="${escapeHtml(baseCardId(c.id))}" data-action="card-detail" data-id="${escapeHtml(baseCardId(c.id))}" role="button" tabindex="0" loading="lazy" src="${escapeHtml(c.image || imageUrl(c.id))}" alt="Artwork for ${escapeHtml(c.name)}"/><span class="art-id">${escapeHtml(c.id)}</span></div><div class="card-body"><strong title="${escapeHtml(c.name)}">${escapeHtml(c.name)}</strong><div class="meta">${escapeHtml(cardMeta(c))}<div>Cost ${c.cost??'—'} · Power ${c.power??'—'} · Counter ${c.counter===null?'—':c.counter}</div>${c.types.length?`<div title="${escapeHtml(c.types.join(', '))}">${escapeHtml(c.types.join(' · '))}</div>`:''}</div><button type="button" class="button btn-primary small" data-action="add-card" data-id="${escapeHtml(c.id)}">＋ Add to collection</button><div class="owned">${owned?`${fmt(owned)} owned (all printings)`:'Not yet in your collection'}</div></div></article>`;
+    }).join('') : empty('⌕','No matching cards','Try removing an active filter. Traits search checks the printed crew tag, while Effect search checks ability text.',`<button class="button btn-outline" data-action="clear-filters">Clear filters</button>`);
+    const remaining=results.length-shown.length;
+    document.querySelector('#catalogMore').innerHTML=remaining>0?
+      `<div class="catalog-more-status">Showing ${fmt(shown.length)} of ${fmt(results.length)} matching cards</div><button class="button btn-outline" type="button" data-action="more-cards">Show next ${fmt(Math.min(48,remaining))} · ${fmt(remaining)} remaining</button>`:
+      (results.length>0?'<span class="catalog-more-complete">All '+fmt(results.length)+' matching cards shown</span>':'');
   }
 
   function physicalLocations(id) {
@@ -2149,6 +2185,19 @@ function scanVariantControls(id,options){
     if(action==='export-backup-cloud'){downloadBackup();return;}
     if(action==='cloud-refresh'||action==='cloud-diagnose'){establishCloud({fromButton:true});return;}
     if(action==='cloud-signout'){sync.client?.auth.signOut({scope:'local'}).catch(err=>toast('Sign-out failed: '+err.message,true));return;}
+    if(action==='remove-catalog-filter'){
+      const key=btn.dataset.filter,value=btn.dataset.value;
+      if(key==='query')state.query='';
+      else if(key==='set')state.set='all';
+      else if(key==='color')state.colors.delete(value);
+      else if(key==='cost')state.filters.costs.delete(Number(value));
+      else if(key==='ownedOnly')state.filters.ownedOnly=false;
+      else if(key==='sort')state.filters.sort='id';
+      else if(['trait','effect','powerMin','powerMax'].includes(key))state.filters[key]='';
+      else if(['category','rarity','attribute','counter'].includes(key))state.filters[key]='all';
+      else return;
+      state.perPage=48;render();return;
+    }
     if(action==='clear-filters'){
       state.query='';state.set='all';state.color='all';state.colors.clear();state.perPage=48;
       state.filters={effect:'',effectMode:'all',effectTarget:'both',trait:'',traitMode:'any',category:'all',rarity:'all',attribute:'all',counter:'all',powerMin:'',powerMax:'',costs:new Set(),ownedOnly:false,sort:'id',hideVariants:false};render();return;
