@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 let source=fs.readFileSync(path.join(__dirname,'..','app.js'),'utf8');
 source=source.replace('  render();loadCatalog();updateCloudBadge();',
- '  globalThis.T={scanner,state,normalizeCatalog,variantOptions,renderScanEditor,syncScanCard,scanView,setMenuOpen,intelShortageLabel,stopCamera,restoreScanViewport};');
+ '  globalThis.T={scanner,state,normalizeCatalog,variantOptions,renderScanEditor,syncScanCard,scanView,setMenuOpen,intelShortageLabel,stopCamera,restoreScanViewport,updateScanButtons};');
 assert(source.includes('globalThis.T='));
 const elements=new Map(),listeners={},store={};
 function createNode(key){
@@ -55,11 +55,16 @@ assert(markup.includes('Rare / alternate artwork'));
 assert(markup.includes('name="variantId"'));
 assert(markup.includes('name="qty" type="text" inputmode="numeric"'));
 assert.equal(T.scanner.beforeModalScroll,173,'remember camera scroll position before modal opens');
+assert(markup.includes('data-card="OP05-015"'),'picker is initialized for this card in the actual HTML');
+get('#scanVariantSelect').dataset.card='OP05-015';
+let optionRebuilds=0;Object.defineProperty(get('#scanVariantSelect'),'innerHTML',{set(v){optionRebuilds++;this.value='';},get(){return '';}});
 get('#scanCardId').value='OP05-015';
 get('#scanRareArtwork').checked=true;
 get('#scanVariantSelect').value='OP05-015_p2';
 T.syncScanCard();
 assert.equal(get('#scanVariantWrap').hidden,false);
+assert.equal(optionRebuilds,0,'selection must not rebuild options or reset the selected value');
+assert.equal(get('#scanVariantSelect').required,true);
 assert.equal(get('#scanMatchImage').src,'https://example.com/alt2.png');
 assert(get('#scanMatchMeta').textContent.includes('OP05-015_p2'));
 get('#scanRareArtwork').checked=false;T.syncScanCard();
@@ -67,6 +72,27 @@ assert.equal(get('#scanVariantWrap').hidden,true);
 assert.equal(get('#scanMatchImage').src,'https://example.com/base.png');
 get('#scanCardId').value='OP05-016';T.syncScanCard();
 assert.equal(get('#scanRareArtwork').disabled,true);
+T.state.catalog=T.normalizeCatalog([
+ {id:'OP06-086',name:'Gecko Moria',set:'OP06',rarity:'Super Rare',image:'https://example.com/moria.png'},
+ {id:'OP06-086_p1',name:'Gecko Moria',set:'OP06',rarity:'Alternate Art',image:'https://example.com/moria-p1.png'},
+ {id:'OP06-086_p2',name:'Gecko Moria',set:'PRB01',rarity:'Alternate Art',image:'https://example.com/moria-p2.png'},
+ {id:'OP06-086_r1',name:'Gecko Moria',set:'PRB01',rarity:'Super Rare',image:'https://example.com/moria.png'},
+ {id:'OP06-086_p2_r1',name:'Gecko Moria',set:'PRB02',rarity:'Alternate Art',image:'https://example.com/moria-p2.png'}
+]);
+assert.equal(T.variantOptions('OP06-086').length,5);
+T.renderScanEditor('OP06-086');
+assert(get('#modalLayer').innerHTML.includes('OP06-086_R1 · PRB01'));
+get('#scanCardId').value='OP06-086';get('#scanVariantSelect').dataset.card='OP06-086';
+get('#scanRareArtwork').checked=true;get('#scanVariantSelect').value='OP06-086_p2';T.syncScanCard();
+assert.equal(get('#scanMatchImage').src,'https://example.com/moria-p2.png');
+assert(get('#scanMatchMeta').textContent.includes('PRB01'));
+get('#scanVariantSelect').value='OP06-086_R1';T.syncScanCard();
+assert(get('#scanMatchMeta').textContent.includes('OP06-086_R1'));
+T.scanner.dialogOpen=false;T.scanner.busy=true;T.scanner.stream={};
+T.updateScanButtons();assert(get('#scanCapture').disabled);assert(get('#scanCapture').textContent.includes('Scanning'));assert.equal(get('#scanCapture')['aria-busy'],'true');
+T.scanner.busy=false;T.scanner.dialogOpen=true;T.updateScanButtons();assert(get('#scanCapture').textContent.includes('Confirm'));
+T.scanner.dialogOpen=false;T.updateScanButtons();assert(!get('#scanCapture').disabled);
+T.scanner.stream=null;
 T.setMenuOpen(true);
 assert(get('.sidebar').classList.contains('open'));
 assert.equal(get('#menuToggle')['aria-expanded'],'true');
