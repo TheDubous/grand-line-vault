@@ -7,7 +7,7 @@ const norm=v=>String(v||'').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g
 const valid=v=>typeof v==='number'&&Number.isFinite(v)&&v>0;
 const date=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v));
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function productUrl(raw,code){try{const u=new URL(raw);return u.protocol==='https:'&&u.hostname==='www.cardmarket.com'&&u.pathname.startsWith('/en/OnePiece/Products/Singles/')&&u.pathname.toUpperCase().includes(base(code))?u.origin+u.pathname:null;}catch{return null;}}
+function productUrl(raw,code){if(typeof raw!=='string')return null;const m=raw.match(/^https:\/\/www\.cardmarket\.com\/en\/OnePiece\/Products\/Singles\/([A-Za-z0-9_%.-]+)\/([A-Za-z0-9_%.-]+)$/);return m&&m[2].toUpperCase().split(base(code)).length===2?raw:null;}
 function prepare(summary,history,catalog){
  if(!summary||!date(summary.updatedAt)||!summary.cards||!history||!Array.isArray(history.dates)||!history.cards||!catalog||typeof catalog!=='object')throw Error('Invalid public price data');
  const dates=history.dates;
@@ -97,7 +97,7 @@ function spark(p){
 }
 function table(rows){return '<div style="overflow:auto"><table style="width:100%;text-align:left"><thead><tr><th>Exact printing</th><th>Copies</th><th>Each</th><th>14d median</th><th>14d change</th><th>Total</th></tr></thead><tbody>'+rows.map(r=>{
  const m=median14(r.p,feed.updatedAt),ch=change14(r.p,feed.updatedAt);
- return '<tr><td><button class="text-button" type="button" data-price-card="'+esc(r.id)+'">'+esc(r.id)+'</button><br>'+esc(r.name)+'</td><td>'+r.qty+'</td><td>'+esc(money(r.p?.price))+'</td><td>'+esc(money(m.value))+(m.count?' <small>'+m.count+'/14</small>':'')+'</td><td>'+(ch==null?'—':esc((ch>0?'+':'')+ch.toFixed(1)+'%'))+'</td><td>'+esc(money(r.p?r.amount:null))+'</td></tr>';
+ return '<tr><td>'+(r.p?'<button class="text-button" type="button" data-price-card="'+esc(r.id)+'">'+esc(r.id)+'</button>':esc(r.id))+'<br>'+esc(r.name)+'</td><td>'+r.qty+'</td><td>'+esc(money(r.p?.price))+'</td><td>'+esc(money(m.value))+(m.count?' <small>'+m.count+'/14</small>':'')+'</td><td>'+(ch==null?'—':esc((ch>0?'+':'')+ch.toFixed(1)+'%'))+'</td><td>'+esc(money(r.p?r.amount:null))+'</td></tr>';
  }).join('')+'</tbody></table></div>';}
 function paint(){
  const el=typeof document!=='undefined'&&document.getElementById('vaultPriceAnalytics');if(!el||!context)return;
