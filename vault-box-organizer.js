@@ -104,7 +104,7 @@
       // A grouping method creates contiguous physical sections, with the
       // selected sort applied *inside* each section (not scattered groups).
       if(group!=='none'){
-        const groupOrder=group==='cost'?(a.cost===null?1:b.cost===null?-1:a.cost-b.cost):cmp(valueOf(a,group),valueOf(b,group));
+        const groupOrder=group==='cost'?(a.cost===null&&b.cost===null?0:a.cost===null?1:b.cost===null?-1:a.cost-b.cost):cmp(valueOf(a,group),valueOf(b,group));
         if(groupOrder)return groupOrder;
       }
       const order=compareSorted(a,b);
