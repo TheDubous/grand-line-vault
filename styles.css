@@ -886,3 +886,6 @@ a{color:#915575}
 /* Scanner status feedback: disabled during OCR, but visually distinct from idle. */
 .scanner-controls #scanCapture.is-scanning:disabled{opacity:1;background:#f9ddad;color:#62400b;border:1px solid #d5a65b;cursor:progress;min-width:0}
 .scan-last-saved{padding:10px 12px;border:1px solid #80bca2;border-radius:8px;background:#e8f6ed;color:#145b36;font-weight:650;font-size:13px;overflow-wrap:anywhere;margin:8px 0 12px}.scan-last-saved[hidden]{display:none}
+
+/* Exact-printing detail and readable light modal metadata. */
+.card-detail-metadata dt{color:#53657f}.card-detail-metadata dd{color:#27354a}.card-printing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}.card-printing-choice{min-width:0;display:grid;gap:4px;justify-items:center;text-align:center;padding:8px;border:1px solid #d8cbd0;border-radius:9px;background:#fff;color:#27354a;overflow-wrap:anywhere}.card-printing-choice[aria-pressed=true]{border:2px solid #9a5276;background:#f8eaf0}.card-printing-choice img{width:100%;max-width:100px;height:135px;object-fit:contain}.card-printing-choice strong{font-size:11px}.card-printing-choice small{font-size:10px;color:#53657f}

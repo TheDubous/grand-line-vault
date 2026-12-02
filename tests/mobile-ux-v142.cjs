@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 let source=fs.readFileSync(path.join(__dirname,'..','app.js'),'utf8');
 source=source.replace('  render();loadCatalog();updateCloudBadge();',
- '  globalThis.T={scanner,state,normalizeCatalog,variantOptions,renderScanEditor,syncScanCard,scanView,setMenuOpen,intelShortageLabel,stopCamera,restoreScanViewport,updateScanButtons};');
+ '  globalThis.T={scanner,state,normalizeCatalog,variantOptions,renderScanEditor,syncScanCard,scanView,setMenuOpen,intelShortageLabel,stopCamera,restoreScanViewport,updateScanButtons,openCardDetail,exactPrinting,miniImg};');
 assert(source.includes('globalThis.T='));
 const elements=new Map(),listeners={},store={};
 function createNode(key){
@@ -93,6 +93,30 @@ T.updateScanButtons();assert(get('#scanCapture').disabled);assert(get('#scanCapt
 T.scanner.busy=false;T.scanner.dialogOpen=true;T.updateScanButtons();assert(get('#scanCapture').textContent.includes('Confirm'));
 T.scanner.dialogOpen=false;T.updateScanButtons();assert(!get('#scanCapture').disabled);
 T.scanner.stream=null;
+// The physical printing must survive the thumbnail and detail route.
+T.state.catalog=T.normalizeCatalog([
+ {id:'OP14-104',name:'Gecko Moria',set:'OP14',rarity:'Super Rare',category:'Character',colors:['Yellow'],cost:8,power:10000,image:'https://example.com/standard.png'},
+ {id:'OP14-104_p1',name:'Gecko Moria',set:'OP14',rarity:'Alternate Art',category:'Character',colors:['Yellow'],cost:8,power:10000,image:'https://example.com/parallel.png'}
+]);
+T.state.data.entries=[{id:'moria',cardId:'OP14-104_p1',name:'Gecko Moria',qty:1,locationId:'unsorted',slot:''}];
+const beforeDetail=JSON.stringify(T.state.data);
+assert.equal(T.exactPrinting('OP14-104_P1').image,'https://example.com/parallel.png');
+assert(T.miniImg('OP14-104_p1').includes('data-id="OP14-104_p1"'));
+assert(T.miniImg('OP14-104_p1').includes('https://example.com/parallel.png'));
+assert(!T.miniImg('OP14-104_p9').includes('standard.png'));
+T.openCardDetail('OP14-104_p1');
+const detail=get('#modalLayer').innerHTML;
+assert(detail.includes('CARD DETAILS · OP14-104_p1'));
+assert(detail.includes('src="https://example.com/parallel.png"'));
+assert(detail.includes('1 copies of this printing'));
+assert(detail.includes('data-action="detail-add-copy" data-id="OP14-104_p1"'));
+assert(detail.includes('data-id="OP14-104_p1" aria-pressed="true"'));
+assert(detail.includes('data-id="OP14-104" aria-pressed="false"'));
+T.openCardDetail('OP14-104');
+assert(get('#modalLayer').innerHTML.includes('0 copies of this printing'));
+assert(get('#modalLayer').innerHTML.includes('1×</strong> family owned'));
+assert.equal(JSON.stringify(T.state.data),beforeDetail,'viewing printings must not alter stored card records');
+assert(source.includes('appVersion:APP_VERSION'));
 T.setMenuOpen(true);
 assert(get('.sidebar').classList.contains('open'));
 assert.equal(get('#menuToggle')['aria-expanded'],'true');
