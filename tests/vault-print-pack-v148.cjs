@@ -1,4 +1,4 @@
-/* v1.4.8 PDF export: A4 geometry, visible cut labels, real Blob, safety and art fallbacks. */
+/* v1.4.8.1: text-only cut dividers, meaningful titles, illustrated sorting list. */
 'use strict';
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
@@ -93,12 +93,19 @@ async function go(){
  assert.equal(made[0].pages.length,3);
  const textCalls=made[0].pages.flat().filter(x=>x.name==='text').map(x=>String(x.args[0]));
  assert.ok(textCalls.includes('S01'));
+ assert.ok(textCalls.includes('SET OP01'),'Section uses actual sorting category, not Section 1');
+ assert.ok(!textCalls.includes('Section 1'),'No generic sorting title');
  assert.ok(textCalls.some(x=>x.includes('sorting checklist')));
  assert.ok(textCalls.some(x=>x.includes('OP01-002')));
  assert.ok(textCalls.some(x=>x.includes('Digital inventory unchanged')));
  assert.ok(made[0].pages.flat().some(x=>x.name==='dash'),'Cut lines drawn');
  assert.ok(made[0].pages.flat().some(x=>x.name==='rect'),'Physical cut cards drawn');
  assert.ok(!made[0].pages.flat().some(x=>x.name==='image'),'Images off must not embed artwork');
+ for(const page of made[0].pages.slice(0,2)){
+   const dividerPageText=page.filter(x=>x.name==='text').map(x=>String(x.args[0]));
+   assert.ok(!dividerPageText.some(x=>/physical copies|records|representative art/i.test(x)),
+     'Physical dividers and labels have no quantity or image metadata');
+ }
 
  const labels=await PDF.createPdf(plan,'Box 1',{format:'labels',images:true,cutlines:false,section:'S01'});
  assert.equal(labels.pages,1);
@@ -111,11 +118,21 @@ async function go(){
      queueMicrotask(()=>{imagesDownloaded++;this.onload?.();});
    }
  };
- const withArt=await PDF.createPdf(plan,'Box 1',{format:'dividers',images:true});
+ const dividers=await PDF.createPdf(plan,'Box 1',{format:'dividers',images:true});
+ assert.equal(dividers.artMissing,0);
+ assert.equal(imagesDownloaded,0,'Never load images for dividers-only PDFs');
+ assert.ok(!made.at(-1).pages.flat().some(x=>x.name==='image'),'Divider PDF contains no artwork');
+ const dividerWords=made.at(-1).pages.flat().filter(x=>x.name==='text').map(x=>String(x.args[0]));
+ assert.ok(dividerWords.includes('SET OP01'),'Actual category is printed prominently');
+
+ const withArt=await PDF.createPdf(plan,'Box 1',{format:'full',images:true});
  assert.equal(withArt.artMissing,0);
- assert.ok(imagesDownloaded>0,'Expected to fetch card art');
- const imgCalls=made.at(-1).pages.flat().filter(x=>x.name==='image');
- assert.ok(imgCalls.length>0,'PDF must embed illustrated card art');
+ assert.ok(imagesDownloaded>0,'Sorting sheets still load card art when selected');
+ const fullPages=made.at(-1).pages;
+ assert.ok(!fullPages[0].some(x=>x.name==='image'),'Full pack divider pages contain no images');
+ assert.ok(!fullPages[1].some(x=>x.name==='image'),'Full pack label pages contain no images');
+ const imgCalls=fullPages.slice(2).flat().filter(x=>x.name==='image');
+ assert.ok(imgCalls.length>0,'Detailed sorting sheets still embed card artwork');
  for(const item of imgCalls){
    const [, ,x,,w] = item.args;
    assert.ok(x>0 && x+w<210,'Image must remain within A4 page');
@@ -124,7 +141,7 @@ async function go(){
  const moduleSource=fs.readFileSync(path.join(__dirname,'..','vault-print-pack.js'),'utf8');
  const app=fs.readFileSync(path.join(__dirname,'..','app.js'),'utf8');
  const index=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
- assert.match(index,/vault-print-pack\.js\?v=1\.4\.8/);
+ assert.match(index,/vault-print-pack\.js\?v=1\.4\.8(?:\.\d+)?/);
  assert.match(app,/data-action="vault-pdf"/);
  assert.match(app,/data-action="vault-pdf-create"/);
  assert.match(app,/function createVaultPdf\(/);
@@ -134,6 +151,6 @@ async function go(){
  assert.doesNotMatch(vault,/\bpersist\s*\(|\baddCopies\s*\(|\.rpc\s*\(/);
  assert.doesNotMatch(vault,/scanner\.(?:stream|worker|matchId)\s*=/);
  assert.doesNotMatch(moduleSource,/\bfetch\s*\(\s*['"]https?:\/\/(?:supabase|api)/);
- console.log('PASS v1.4.8 illustrated PDF, A4 cut lines, sections, toggles, independent card printings, read-only safety');
+ console.log('PASS v1.4.8.1 text-only physical dividers, sorting headings, and illustrated sorting sheets');
 }
 go().catch(err=>{console.error(err);process.exitCode=1;});

@@ -1,4 +1,4 @@
-/* Grand Line Vault v1.4.8 — Vault printable PDF cut-outs and art; scanner untouched; iPhone scanning, verified variants and navigation fixes.
+/* Grand Line Vault v1.4.8.1 — text-only box dividers; scanner untouched; iPhone scanning, verified variants and navigation fixes.
    Existing collections migrated by 01-CREATE-AND-MIGRATE.sql. */
 (() => {
   'use strict';
@@ -1773,7 +1773,7 @@ function scanVariantControls(id,options){
     releaseVaultPdf();
     const sections='<option value="all">Entire box ('+fmt(plan.sections.length)+' sections)</option>'+
       plan.sections.map(s=>'<option value="'+escapeHtml(s.id)+'">'+escapeHtml(s.id+' - '+s.label)+' ('+fmt(s.copies)+' copies)</option>').join('');
-    modal('<h2>Printable box divider pack</h2><p class="subhead">Generate a real A4 PDF with cut-out dividers, insert labels, and illustrated sorting sheets. Print at 100% (actual size), not Fit to Page.</p>'+
+    modal('<h2>Printable box divider pack</h2><p class="subhead">Generate clean text-only A4 dividers and labels, plus optional illustrated sorting sheets. Print at 100% (actual size), not Fit to Page.</p>'+
       '<div class="vault-pdf-grid">'+
       '<label>Include in PDF<select class="select" id="vaultPdfFormat">'+
       '<option value="full">Complete pack: dividers + labels + sorting list</option>'+
@@ -1784,11 +1784,11 @@ function scanVariantControls(id,options){
       '<label>Divider size<select class="select" id="vaultPdfStyle"><option value="small">Standard (78 × 98 mm)</option><option value="large">Large (88 × 112 mm)</option></select></label>'+
       '<label>Paper orientation<select class="select" id="vaultPdfOrientation"><option value="portrait">A4 portrait</option><option value="landscape">A4 landscape</option></select></label>'+
       '</div><div class="vault-pdf-toggles">'+
-      '<label><input id="vaultPdfImages" type="checkbox" checked> Card pictures (PDF size may grow for large boxes)</label>'+
-      '<label><input id="vaultPdfQuantities" type="checkbox" checked> Quantities on cards and lists</label>'+
-      '<label><input id="vaultPdfRanges" type="checkbox" checked> First / last card codes</label>'+
+      '<label><input id="vaultPdfImages" type="checkbox" checked> Card pictures on sorting sheets only</label>'+
+      '<label><input id="vaultPdfQuantities" type="checkbox" checked> Quantities on sorting sheets only</label>'+
+
       '<label><input id="vaultPdfCutlines" type="checkbox" checked> Dashed cutting outlines</label>'+
-      '</div><p class="hint">Divider sizes are in millimetres. Check your physical box before cutting; printers may scale pages unless you select 100%. Images use public card art only; unavailable art is omitted without losing card codes.</p>'+
+      '</div><p class="hint">Divider sizes are in millimetres. Check your physical box before cutting; printers may scale pages unless you select 100%. Printed dividers and insert labels contain only a section code and sorting category. Artwork appears on detailed sorting sheets only.</p>'+
       '<div class="vault-pdf-result"><p id="vaultPdfProgress" role="status">Choose options, then generate the PDF.</p>'+
       '<div class="actions"><a id="vaultPdfDownload" class="button btn-primary" hidden>Download PDF</a>'+
       '<a id="vaultPdfOpen" class="button btn-outline" target="_blank" rel="noopener" hidden>Open PDF on iPhone</a></div></div>'+
@@ -1807,7 +1807,6 @@ function scanVariantControls(id,options){
       orientation:get('vaultPdfOrientation')?.value,
       images:Boolean(get('vaultPdfImages')?.checked),
       quantities:Boolean(get('vaultPdfQuantities')?.checked),
-      ranges:Boolean(get('vaultPdfRanges')?.checked),
       cutlines:Boolean(get('vaultPdfCutlines')?.checked)
     };
     const status=get('vaultPdfProgress'),button=get('vaultPdfCreate');

@@ -1,4 +1,4 @@
-/* v1.4.8 — A4 box divider / cut-label / illustrated sorting-sheet PDFs.
+/* v1.4.8.1 — text-only box dividers/labels; illustrated sorting sheets.
    Browser-only, read-only. Uses pinned jsPDF; no Supabase, scanner or collection writes. */
 (function(root,factory){
   const api=factory();
@@ -101,7 +101,8 @@
   }
   async function loadArt(sections,opts,progress){
     const images=new Map();
-    if(!opts.images||opts.format==='labels')return images;
+    // Physical divider cards and insert labels are always text-only.
+    if(!opts.images||!['sheets','full'].includes(opts.format))return images;
     const rows=sections.flatMap(s=>s.rows).filter(r=>r.image);
     const unique=[...new Map(rows.map(r=>[r.cardId,r.image])).entries()];
     let next=0,finished=0;
@@ -134,34 +135,45 @@
     doc.setLineDashPattern?.([1.8,1.5],0);doc.rect(x,y,w,h,'S');
     doc.setLineDashPattern?.([],0);
   }
-  function drawDivider(doc,section,x,y,g,opts,art){
-    const w=g.w,h=g.h;doc.setFillColor(252,251,253);doc.rect(x+0.6,y+0.6,w-1.2,h-1.2,'F');
+  // Print the sorting CATEGORY instead of an arbitrary "Section 1" label.
+  // Never draw any artwork, price, quantity or other clutter on physical dividers.
+  function centeredDividerTitle(doc,value,x,y,width){
+    const words=label(value).split(/\s+/).filter(Boolean);
+    const maxWidth=width-13;
+    doc.setFont('helvetica','bold');
+    for(const size of [19,17,15,13,11]){
+      doc.setFontSize(size);
+      if(doc.getTextWidth(words.join(' '))<=maxWidth){
+        doc.text(words.join(' '),x+width/2,y+43,{align:'center'});
+        return;
+      }
+    }
+    doc.setFontSize(13);
+    const lines=[];
+    let current='';
+    for(const word of words){
+      const combined=current?current+' '+word:word;
+      if(current&&doc.getTextWidth(combined)>maxWidth){
+        lines.push(current);current=word;
+      }else current=combined;
+    }
+    if(current)lines.push(current);
+    // Keep even long crew names legible within the divider.
+    doc.setFontSize(lines.length>3?10:13);
+    const lineHeight=lines.length>3?6:8;
+    lines.forEach((line,i)=>{
+      doc.text(fit(doc,line,maxWidth,lines.length>3?10:13),x+width/2,
+        y+39+(i-(lines.length-1)/2)*lineHeight,{align:'center'});
+    });
+  }
+  function drawDivider(doc,section,x,y,g,opts){
+    const w=g.w,h=g.h;
+    doc.setFillColor(252,251,253);doc.rect(x+0.6,y+0.6,w-1.2,h-1.2,'F');
     doc.setFillColor(46,57,79);doc.rect(x+1.5,y+1.5,w-3,17,'F');
-    doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');
-    doc.setFontSize(16);doc.text(fit(doc,section.id,w-14,16),x+6,y+12.7);
-    doc.setTextColor(38,45,57);doc.setFontSize(opts.style==='large'?16:14);
-    doc.text(fit(doc,section.label,w-11,opts.style==='large'?16:14),x+5.5,y+26);
-    const first=section.rows[0],last=section.rows.at(-1);
-    doc.setTextColor(94,103,116);doc.setFont('helvetica','normal');doc.setFontSize(9);
-    if(opts.ranges)doc.text(fit(doc,first.baseId+(first.baseId===last.baseId?'':'  -  '+last.baseId),w-11,9),x+5.5,y+33);
-    if(opts.quantities)doc.text(section.copies+' physical copies  /  '+section.rows.length+' records',x+5.5,y+41);
-    const maxY=y+h-7;
-    const thumbnails=opts.images?section.rows.filter(r=>art.get(r.cardId)).slice(0,opts.style==='large'?3:2):[];
-    if(thumbnails.length){
-      // Never cross a cut line on narrow dividers.
-      const ht=Math.min(opts.style==='large'?44:35,maxY-y-48,
-        (w-12-(thumbnails.length-1)*3)/thumbnails.length/0.71),tw=ht*0.71;
-      thumbnails.forEach((r,i)=>{
-        const tx=x+6+i*(tw+3);
-        doc.addImage(art.get(r.cardId),'JPEG',tx,y+47,tw,ht,undefined,'FAST');
-      });
-    }else{
-      doc.setTextColor(122,130,140);doc.setFontSize(9);
-      doc.text('Cut on outline - insert in box',x+5.5,y+h-10);
-    }
-    if(opts.images&&section.rows.some(r=>r.artStatus==='representative')){
-      doc.setFontSize(7);doc.setTextColor(117,107,117);doc.text('Some artwork is representative only',x+5.5,Math.min(maxY,y+94));
-    }
+    doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(16);
+    doc.text(section.id,x+6,y+12.7);
+    doc.setTextColor(38,45,57);
+    centeredDividerTitle(doc,section.label,x,y,w);
     trim(doc,x,y,w,h,opts.cutlines);
   }
   function drawLabel(doc,section,x,y,g,opts){
@@ -170,13 +182,8 @@
     doc.setFillColor(43,54,76);doc.rect(x+1.5,y+1.5,15,h-3,'F');
     doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(11);
     doc.text(section.id,x+3.1,y+14.2);
-    doc.setTextColor(37,44,55);
-    doc.setFontSize(11);doc.text(fit(doc,section.label,w-22,11),x+20,y+10);
-    doc.setTextColor(93,100,111);doc.setFont('helvetica','normal');doc.setFontSize(8);
-    const first=section.rows[0],last=section.rows.at(-1);
-    const sub=(opts.ranges?first.baseId+(first.baseId===last.baseId?'':' - '+last.baseId):'')+
-      (opts.quantities?(opts.ranges?'  /  ':'')+section.copies+' copies':'');
-    doc.text(fit(doc,sub,w-22,8),x+20,y+17);
+    doc.setTextColor(37,44,55);doc.setFont('helvetica','bold');
+    doc.text(fit(doc,section.label,w-22,11),x+20,y+14.8);
     trim(doc,x,y,w,h,opts.cutlines);
   }
   function drawSheetRows(doc,sections,box,opts,dim,startPage){
@@ -244,7 +251,7 @@
         sections.slice(offset,offset+g.perPage).forEach((section,i)=>{
           const x=g.startX+(i%g.columns)*(g.w+g.gap);
           const y=g.top+Math.floor(i/g.columns)*(g.h+g.gap);
-          if(kind==='dividers')drawDivider(doc,section,x,y,g,opts,images);
+          if(kind==='dividers')drawDivider(doc,section,x,y,g,opts);
           else drawLabel(doc,section,x,y,g,opts);
         });
       }
@@ -256,7 +263,7 @@
     }
     const blob=doc.output('blob');
     if(!blob||blob.size<100)throw Error('Generated PDF was empty.');
-    const artMissing=opts.images?[...new Set(sections.flatMap(s=>s.rows).map(r=>r.cardId))].filter(id=>!images.get(id)).length:0;
+    const artMissing=opts.images&&types.includes('sheets')?[...new Set(sections.flatMap(s=>s.rows).map(r=>r.cardId))].filter(id=>!images.get(id)).length:0;
     if(progress)progress({stage:'complete',done:total,total});
     return {blob,pages:total,artMissing,filename:filename(boxName,opts.format),sections:sections.length};
   }
