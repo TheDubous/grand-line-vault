@@ -1,3 +1,15 @@
+# Grand Line Vault v1.4.3 — Deck JPG Export
+
+Deck Builder now has **↓ Deck JPG**. The modal previews and downloads a clean, high-resolution JPG with the Leader, card images, quantity badges (x4 etc.) and **card IDs below each card**. The order matches the visible Deck Builder list (DON!! cost, then card ID). The image includes the deck name and discreet Grand Line Vault branding.
+
+Two read-only share formats are available:
+- **Entire deck**: exports any draft, including fewer than 50 main-deck cards or a Leader that has not been selected. Shows N/50 main-deck cards and the number of unfilled slots. It never pads a 30-card draft with invented cards.
+- **Missing physical copies**: exports only card IDs/quantities short of the desired *virtual* list, plus the Leader (marked as owned or missing). The shortage is calculated from physical inventory in every box, treating alternate printings of the same card number as equivalent. An unfilled slot in a 30-card draft is **not** counted as a known missing ID; it is displayed separately.
+
+Both modes can preview, download or open the JPG (use **Open JPG** on iOS if the browser does not download the file directly). Missing-mode counts consider all owned copies regardless of reservations; they are not a physical availability/picking promise. Artwork is loaded in the browser from the English catalog and, if its host doesn't allow Canvas CORS, through a public **art-only image proxy**. The deck or collection list is not uploaded; if images cannot load, card ID placeholders are still exported with a visible warning.
+
+Safety: no changes to Supabase, SQL, authentication, inventory, decks, reservations, scanner logic or existing stored data. Read-only browser Canvas export; no cloud writes. New regression tests: tests/deck-image-v143.cjs. Verify the JPG preview and iPhone Safari / Home Screen download behaviors on real devices.
+
 ## v1.4.2 — iOS scanning, rare artwork and navigation
 
 - Rear-camera scanner only; the obsolete front Flip button and handler have been removed.
