@@ -101,6 +101,37 @@
       return result||cmp(a.baseId,b.baseId)||cmp(a.cardId,b.cardId)||a.originalIndex-b.originalIndex;
     };
   }
+
+  // Short, meaningful physical divider heading. Never use generic
+  // "Section 1" as the only description of what cards a divider contains.
+  function sectionHeading(section,sort,group){
+    const first=section.rows[0],last=section.rows[section.rows.length-1];
+    if(!first||!last)return section.id;
+    const range=(a,b)=>a===b?String(a):String(a)+' - '+String(b);
+    const groupLabel=String(section.groupKey||'Unknown');
+    if(group!=='none'){
+      if(group==='cost')return 'DON!! COST '+groupLabel;
+      if(group==='set')return 'SET '+groupLabel;
+      if(group==='trait')return 'TRAIT '+groupLabel;
+      return groupLabel.toUpperCase(); // e.g. RED, RARE, CHARACTER
+    }
+    switch(sort){
+      case 'code':return 'CODE '+range(first.baseId,last.baseId);
+      case 'printing':return 'PRINT '+range(first.cardId,last.cardId);
+      case 'name':return 'NAME '+range(first.name.slice(0,1).toUpperCase(),last.name.slice(0,1).toUpperCase());
+      case 'cost-asc':case 'cost-desc':
+        return 'DON!! COST '+range(first.cost??'Unknown',last.cost??'Unknown');
+      case 'set':return 'SET '+range(first.set,last.set);
+      case 'color':return 'COLOR '+range(first.color,last.color).toUpperCase();
+      case 'rarity':return 'RARITY '+range(first.rarity,last.rarity).toUpperCase();
+      case 'category':return 'TYPE '+range(first.category,last.category).toUpperCase();
+      case 'trait':return 'TRAIT '+range(first.trait,last.trait);
+      case 'qty-desc':return 'COPIES '+range(first.qty,last.qty);
+      case 'slot':return 'POSITION '+range(first.slot||'Unassigned',last.slot||'Unassigned');
+      default:return 'CODE '+range(first.baseId,last.baseId);
+    }
+  }
+
   function buildPlan(entries,catalog,options={}){
     const sort=SORT_IDS.has(options.sort)?options.sort:'code';
     const group=GROUP_IDS.has(options.group)?options.group:'none';
@@ -131,6 +162,12 @@
       const position=section.id+'-'+String(section.rows.length+1).padStart(3,'0');
       section.rows.push({...row,section:section.id,position,sectionLabel:section.label});
       section.copies+=row.qty;
+    }
+    // Apply sorting metadata to the section as well as its physical rows so
+    // PDF dividers, CSV labels and the on-screen organizer all agree.
+    for(const s of sections){
+      s.label=sectionHeading(s,sort,group);
+      s.rows.forEach(row=>row.sectionLabel=s.label);
     }
     return {
       sort,group,descending,capacity,
