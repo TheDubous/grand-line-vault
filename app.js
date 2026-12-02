@@ -1,4 +1,4 @@
-/* Grand Line Vault v1.4.6 — separated Catalog search and organized filters; iPhone scanning, verified variants and navigation fixes.
+/* Grand Line Vault v1.4.7 — Vault physical sorting, preserved scanner, organized Deck filters; iPhone scanning, verified variants and navigation fixes.
    Existing collections migrated by 01-CREATE-AND-MIGRATE.sql. */
 (() => {
   'use strict';
@@ -12,7 +12,7 @@
   const modalLayer = document.querySelector('#modalLayer');
   const catalogStatus = document.querySelector('#catalogStatus');
   const toasts = document.querySelector('#toast');
-  const views = new Set(['dashboard', 'catalog', 'inventory', 'locations', 'scan', 'decks', 'intelligence', 'cloud']);
+  const views = new Set(['dashboard', 'catalog', 'inventory', 'locations', 'vault', 'scan', 'decks', 'intelligence', 'cloud']);
   const DEFAULT_LOCATION_ID = 'unsorted';
   const MAX_QTY = 999999;
   const dateNow = () => new Date().toISOString();
@@ -109,7 +109,7 @@
   const SCANNER_BOX_KEY = 'grand-line-vault-last-box-v1';
   const SCANNER_AUTO_KEY = 'grand-line-vault-auto-enabled';
   const scanner = {stream:null,worker:null,workerLoading:null,scriptLoading:null,busy:false,session:0,lastLocationId:(localStorage.getItem(SCANNER_BOX_KEY)||'box-1'),lastSlot:'',saved:0, autoEnabled:localStorage.getItem(SCANNER_AUTO_KEY)!=='off', autoPaused:false, autoTimer:null, scanToken:0, autoHistory:[], autoCandidateKey:'', autoCandidateSeenAt:0, autoCandidateHits:0, autoAttempt:0, autoIgnoreId:'', autoClearFrames:0, facing:'environment', resumeAfterVisibility:false, resumingCamera:false, cameraStarting:false, beforeModalScroll:0, cameraDeviceId:'', cameraDevices:[], cameraGeneration:0, cameraInfo:'', focusInfo:'', zoomSupport:null, zoomValue:1, dialogOpen:false, matchId:'', nameCandidates:[], detectedName:''};
-  const state = {view:'dashboard', data:loadData(), catalog:[], catalogVariants:[], loaded:false, catalogError:'', catalogLoadedAt:null, query:'', color:'all', colors:new Set(), set:'all', perPage:48, inventoryQuery:'', inventoryLocation:'all', bulkInventoryIds:new Set(), bulkCatalogIds:new Set(), deckAvailability:'all', deckValidOnly:false, deckMobileTab:'pool', deckPickOpen:false, deckPick:{deckId:'',checked:new Set()}, activeDeckId:'', intel:{feed:[],loaded:false,error:'',ref:null,draft:null,changes:[],mode:'exact',leaderFilter:'all',maxMissing:10,playstyle:'balanced',display:20}, filters: {effect:'',effectMode:'all',effectTarget:'both',trait:'',traitMode:'any',category:'all',rarity:'all',attribute:'all',counter:'all',powerMin:'',powerMax:'',costs:new Set(),ownedOnly:false,sort:'id',hideVariants:false}};
+  const state = {view:'dashboard', data:loadData(), catalog:[], catalogVariants:[], loaded:false, catalogError:'', catalogLoadedAt:null, query:'', color:'all', colors:new Set(), set:'all', perPage:48, inventoryQuery:'', inventoryLocation:'all', bulkInventoryIds:new Set(), bulkCatalogIds:new Set(), deckAvailability:'all', deckValidOnly:false, vaultBoxId:'', vaultSort:'code', vaultGroup:'none', vaultCapacity:50, vaultDescending:false, vaultPageSize:60, vaultChecked:new Set(), deckMobileTab:'pool', deckPickOpen:false, deckPick:{deckId:'',checked:new Set()}, activeDeckId:'', intel:{feed:[],loaded:false,error:'',ref:null,draft:null,changes:[],mode:'exact',leaderFilter:'all',maxMissing:10,playstyle:'balanced',display:20}, filters: {effect:'',effectMode:'all',effectTarget:'both',trait:'',traitMode:'any',category:'all',rarity:'all',attribute:'all',counter:'all',powerMin:'',powerMax:'',costs:new Set(),ownedOnly:false,sort:'id',hideVariants:false}};
   const CLOUD_KEY = 'grand-line-vault-cloud-settings-v1';
 
   // v1.2: Supabase is the only editable source; localStorage is read-only cache.
@@ -214,6 +214,7 @@
     else if (state.view==='catalog') app.innerHTML = catalogView();
     else if (state.view==='inventory') app.innerHTML=inventoryView();
     else if (state.view==='locations') app.innerHTML=locationsView();
+    else if (state.view==='vault') app.innerHTML=vaultView();
     else if (state.view==='decks') app.innerHTML=decksView();
     else if (state.view==='intelligence') app.innerHTML=intelligenceView();
     else if (state.view==='cloud') app.innerHTML=cloudView();
@@ -984,7 +985,7 @@ function scanVariantControls(id,options){
     const sets=[...new Set(state.catalog.map(c=>setFrom(c.id)))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
     return `<section class="advanced-filters catalog-search-panel" aria-label="Search and filter the card catalog">
       <div class="catalog-filter-header">
-        <div><span class="catalog-filter-eyebrow">CARD CATALOG</span><h2>Search &amp; filters</h2>
+        <div><span class="catalog-filter-eyebrow">${state.view==='decks'?'DECK CARD POOL':'CARD CATALOG'}</span><h2>Search &amp; filters</h2>
           <p>Each search field checks only its own information. Active filters work together.</p></div>
         <div class="actions"><button class="button btn-outline small" data-action="save-filter" type="button">☆ Save preset</button>
           <button class="button btn-ghost small" data-action="clear-filters" type="button">Reset all filters</button></div>
@@ -1254,8 +1255,7 @@ function scanVariantControls(id,options){
       (d&&state.deckPickOpen?prepareDeckPanel(d):'')+
       (d?'<div class="deck-studio-layout" data-mobile-tab="'+state.deckMobileTab+'"><div class="deck-studio-switch"><button class="button btn-outline small" data-action="deck-tab-pool">Browse cards</button><button class="button btn-outline small" data-action="deck-tab-deck">My deck</button></div>':'')+
       deckPanel+(d?`<section class="panel deck-card-pool"><div class="section-heading"><h2>Find cards for this deck</h2><span class="hint">Leader: click Set leader · Other cards: click + Add</span></div>
-      <div class="toolbar"><label class="search-box"><span>⌕</span><input id="catalogSearch" type="search" placeholder="Search by card name / ID" value="${escapeHtml(state.query)}"></label><select id="catalogSet" class="select">${selectOptions(sets,state.set,'All sets')}</select></div>${colorFilterHtml()}${deckAvailabilityHtml()}
-      ${advancedFilters()}<div class="catalog-info"><span id="deckPoolCount"></span><span>Cards sharing a number count toward the same four-copy limit.</span></div><div class="deck-pool-grid" id="deckPool"></div><div id="deckPoolMore" class="text-center" style="padding:20px"></div></section>`:'')+(d?'</div>':'');
+      ${deckAvailabilityHtml()}${advancedFilters()}<div class="catalog-info"><span id="deckPoolCount"></span><span>Cards sharing a number count toward the same four-copy limit.</span></div><div class="deck-pool-grid" id="deckPool"></div><div id="deckPoolMore" class="text-center" style="padding:20px"></div></section>`:'')+(d?'</div>':'');
   }
   function paintDeckPool() {
     if(state.view!=='decks')return;
@@ -1675,7 +1675,85 @@ function scanVariantControls(id,options){
   function locationsView() {
     const types={Binder:'▦',Box:'▣',Deck:'♠',Shelf:'▤',Other:'✦'};
     return pageHeading('KEEP IT ORGANIZED','Storage locations','Use numbered boxes to organize your cards. Cards always stay in their physical box, even when reserved in a deck.',`<div class="actions"><button class="button btn-primary" data-action="add-numbered-box" type="button">＋ Next numbered box</button><button class="button btn-outline" data-action="add-location" type="button">Other location</button></div>`)+
-    `<div class="location-cards">${state.data.locations.map(l=>`<article class="location-card"><div class="storage-icon">${types[l.kind]||types.Other}</div><h3>${escapeHtml(l.name)}</h3><div class="location-caption">${escapeHtml(l.note||'No description yet.')}</div><div class="location-count">${fmt(entryCounts(l.id))} <span class="muted" style="font:12px system-ui">copies</span></div><div class="actions"><button class="button btn-outline tiny" data-action="filter-location" data-id="${escapeHtml(l.id)}">View cards</button><button class="button btn-ghost tiny" data-action="edit-location" data-id="${escapeHtml(l.id)}">Edit</button>${l.id!==DEFAULT_LOCATION_ID?`<button class="button btn-danger tiny" data-action="remove-location" data-id="${escapeHtml(l.id)}">Delete</button>`:''}</div></article>`).join('')}</div><p class="help-note">Tip: Box numbers are automatically assigned when you press Next numbered box. Previous binder/slot information is preserved during upgrades.</p>`;
+    `<div class="location-cards">${state.data.locations.map(l=>`<article class="location-card"><div class="storage-icon">${types[l.kind]||types.Other}</div><h3>${escapeHtml(l.name)}</h3><div class="location-caption">${escapeHtml(l.note||'No description yet.')}</div><div class="location-count">${fmt(entryCounts(l.id))} <span class="muted" style="font:12px system-ui">copies</span></div><div class="actions"><button class="button btn-outline tiny" data-action="filter-location" data-id="${escapeHtml(l.id)}">View cards</button><button class="button btn-outline tiny" data-action="organize-location" data-id="${escapeHtml(l.id)}">Organize</button><button class="button btn-ghost tiny" data-action="edit-location" data-id="${escapeHtml(l.id)}">Edit</button>${l.id!==DEFAULT_LOCATION_ID?`<button class="button btn-danger tiny" data-action="remove-location" data-id="${escapeHtml(l.id)}">Delete</button>`:''}</div></article>`).join('')}</div><p class="help-note">Tip: Box numbers are automatically assigned when you press Next numbered box. Previous binder/slot information is preserved during upgrades.</p>`;
+  }
+
+
+  // Vault Box Organizer only reads inventory snapshots. Checkmarks, sort order and
+  // suggested positions live in memory and never call persist() or Supabase.
+  function vaultBox(){
+    const boxes=state.data.locations;
+    const selected=boxes.find(l=>l.id===state.vaultBoxId)||
+      boxes.find(l=>l.id!==DEFAULT_LOCATION_ID)||boxes[0]||null;
+    return selected;
+  }
+  function vaultPlan(){
+    const box=vaultBox();
+    if(!box||!window.VaultBoxOrganizer)return {sections:[],rows:[],count:0,copies:0,unknownCost:0};
+    const entries=state.data.entries.filter(e=>e.locationId===box.id);
+    return window.VaultBoxOrganizer.buildPlan(entries,state.catalog,{
+      sort:state.vaultSort,group:state.vaultGroup,
+      capacity:state.vaultCapacity,descending:state.vaultDescending
+    });
+  }
+  function vaultPlanHtml(){
+    const plan=vaultPlan(),box=vaultBox();
+    const done=plan.rows.filter(x=>state.vaultChecked.has(x.id)).length;
+    const maxRows=state.vaultPageSize;
+    let shown=0;
+    const sections=plan.sections.map(section=>{
+      if(shown>=maxRows)return '';
+      const slice=section.rows.slice(0,maxRows-shown);
+      shown+=slice.length;
+      return `<section class="vault-section"><header><span class="vault-section-key">${section.id}</span>
+        <div><h3>${escapeHtml(section.label)}</h3><small>${fmt(section.copies)} physical copies · ${section.rows.length} inventory records</small></div></header>
+        <div class="vault-rows">${slice.map(item=>
+          `<label class="vault-row ${state.vaultChecked.has(item.id)?'is-sorted':''}">
+             <input type="checkbox" data-vault-mark="${escapeHtml(item.id)}" ${state.vaultChecked.has(item.id)?'checked':''} aria-label="Physically sorted ${escapeHtml(item.cardId)}">
+             <span class="vault-position">${escapeHtml(item.position)}</span>
+             <span class="vault-card-info"><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(item.cardId)} · ${item.cost===null?'DON!! cost unknown':'DON!! '+item.cost} · ${escapeHtml(item.color)}</small>
+             <small>Existing position: ${escapeHtml(item.slot||'Not assigned')}</small></span>
+             <span class="vault-qty">×${fmt(item.qty)}</span>
+           </label>`).join('')}</div></section>`;
+    }).join('');
+    return `<div class="vault-print-area" id="vaultPrintArea">
+      <div class="vault-print-heading"><h2>${escapeHtml(box?.name||'Selected box')} — Sorting guide</h2>
+      <p>${fmt(plan.copies)} physical copies in ${fmt(plan.count)} records · ${fmt(plan.sections.length)} suggested sections</p>
+      <p>These are suggested positions only. No saved card positions have been changed.</p></div>
+      <div class="vault-progress" role="status"><strong id="vaultSortedCount">${fmt(done)} / ${fmt(plan.count)} records checked</strong>
+        <span>Check a row after physically placing its cards. Checks are temporary on this device.</span></div>
+      ${sections || '<div class="empty"><h3>This box has no inventory records</h3><p>Choose another box, or scan cards into this location first.</p></div>'}
+      ${plan.count>maxRows?`<div class="vault-more"><p>Showing ${fmt(Math.min(maxRows,plan.count))} of ${fmt(plan.count)} records. The CSV includes all records.</p><button class="button btn-outline" type="button" data-action="vault-more">Show next 60 records</button></div>`:''}
+    </div>`;
+  }
+  function paintVaultPlan(){
+    if(state.view!=='vault')return;
+    const target=document.querySelector('#vaultPlan');
+    if(target)target.innerHTML=vaultPlanHtml();
+  }
+  function vaultView(){
+    const box=vaultBox();
+    const choices=window.VaultBoxOrganizer?.SORTS||[];
+    const groups=window.VaultBoxOrganizer?.GROUPS||[];
+    const select=(options,current)=>options.map(([value,name])=>'<option value="'+escapeHtml(value)+'" '+(value===current?'selected':'')+'>'+escapeHtml(name)+'</option>').join('');
+    return pageHeading('PHYSICAL ORGANIZATION','Vault — Box Organizer',
+        'Sort your physical boxes by card code, name, DON!! cost and more. Build a plan without changing stored inventory.',
+        '<div class="actions"><button type="button" class="button btn-outline" data-view="locations">See all boxes</button></div>')+
+      '<section class="panel vault-guide"><div><div class="overline">BOX ORGANIZATION</div><h2>Plan the order of your cards</h2>'+
+      '<p class="hint">Select a box, order its existing records and print or export a practical placement checklist. Only after physically moving a card should you manually update its stored position in Inventory.</p></div>'+
+      '<div class="vault-summary"><strong>'+fmt(state.data.entries.filter(e=>e.locationId===box?.id).reduce((n,e)=>n+e.qty,0))+'</strong><span>copies in '+escapeHtml(box?.name||'this box')+'</span></div></section>'+
+      '<section class="panel vault-controls"><div class="vault-control-grid">'+
+      '<label>Physical box<select class="select" id="vaultBox">'+state.data.locations.map(l=>'<option value="'+escapeHtml(l.id)+'" '+(l.id===box?.id?'selected':'')+'>'+escapeHtml(l.name)+'</option>').join('')+'</select></label>'+
+      '<label>Sort cards by<select class="select" id="vaultSort">'+select(choices,state.vaultSort)+'</select></label>'+
+      '<label>Separate into sections by<select class="select" id="vaultGroup">'+select(groups,state.vaultGroup)+'</select></label>'+
+      '<label>Suggested copies per divider<select class="select" id="vaultCapacity">'+[25,50,100,200].map(n=>'<option value="'+n+'" '+(n===state.vaultCapacity?'selected':'')+'>'+n+' copies</option>').join('')+'</select></label>'+
+      '</div><div class="vault-control-bottom"><label><input id="vaultDescending" type="checkbox" '+(state.vaultDescending?'checked':'')+'> Reverse selected sort order</label>'+
+      '<div class="actions"><button class="button btn-outline small" data-action="vault-export" type="button">↓ Download CSV sorting plan</button>'+
+      '<button class="button btn-outline small" data-action="vault-copy" type="button">Copy codes & positions</button>'+
+      '<button class="button btn-primary small" data-action="vault-print" type="button">Print sorting guide</button></div></div></section>'+
+      '<div id="vaultPlan">'+vaultPlanHtml()+'</div>'+
+      '<details class="panel vault-pricing"><summary>Cardmarket prices — planned next stage</summary>'+
+      '<p class="hint">The box organizer is available now without changing your database. Cardmarket valuations and 14-day median history are not connected in this release. Each artwork printing requires a verified price mapping and permission to display the data. The app will not invent prices.</p></details>';
   }
 
   function modal(body,wide=false) { hideCardHover(); modalLayer.innerHTML=`<div class="modal-overlay" id="modalOverlay"><section class="modal ${wide?'modal-wide':''}" role="dialog" aria-modal="true" aria-label="Collection dialog"><button type="button" class="modal-close" data-action="close-modal" aria-label="Close dialog">×</button>${body}</section></div>`; const focus=modalLayer.querySelector('input:not([type=hidden]),textarea,select'); if (focus&&window.matchMedia?.('(pointer:fine)').matches)focus.focus({preventScroll:true}); }
@@ -2267,7 +2345,32 @@ function scanVariantControls(id,options){
       if(state.data.entries.some(en=>en.locationId===id)){toast('Move or delete the cards stored here before deleting this location.',true);return;}
       if(confirm(`Delete empty location “${loc.name}”?`)){state.data.locations=state.data.locations.filter(l=>l.id!==id);persist();render();toast('Location deleted.');}return;
     }
+
+    if(action==='vault-more'){state.vaultPageSize+=60;paintVaultPlan();return;}
+    if(action==='vault-export'){
+      const box=vaultBox(),plan=vaultPlan();
+      if(!box||!window.VaultBoxOrganizer||!plan.count){toast('Choose a box with cards to export.',true);return;}
+      const name='vault-box-'+String(box.name||'box').replace(/[^a-z0-9-]+/gi,'-').toLowerCase()+'-'+dateNow().slice(0,10)+'.csv';
+      downloadText(name,window.VaultBoxOrganizer.csv(plan,box.name),'text/csv;charset=utf-8');
+      toast('Sorting plan exported. Nothing was moved in the database.');return;
+    }
+    if(action==='vault-copy'){
+      const plan=vaultPlan();
+      if(!plan.count){toast('This box has no cards.',true);return;}
+      if(!navigator.clipboard?.writeText){toast('Clipboard unavailable; use Download CSV instead.',true);return;}
+      navigator.clipboard.writeText(window.VaultBoxOrganizer.codes(plan))
+        .then(()=>toast('Sorted card codes and proposed positions copied.'))
+        .catch(()=>toast('Clipboard unavailable; use Download CSV instead.',true));
+      return;
+    }
+    if(action==='vault-print'){
+      if(!vaultPlan().count){toast('Choose a box with cards first.',true);return;}
+      // Printing uses the complete plan even when preview is paginated.
+      state.vaultPageSize=vaultPlan().count;paintVaultPlan();
+      window.print();return;
+    }
     if(action==='filter-location'){state.inventoryLocation=id;setView('inventory');return;}
+    if(action==='organize-location'){state.vaultBoxId=id;state.vaultChecked.clear();state.vaultPageSize=60;setView('vault');return;}
     if(action==='edit-entry'){const item=state.data.entries.find(en=>en.id===id);if(item)openEdit(item);return;}
     if(action==='delete-entry'){
       const item=state.data.entries.find(en=>en.id===id);if(!item)return;
@@ -2462,6 +2565,24 @@ function scanVariantControls(id,options){
     }
   });
   document.addEventListener('change',e=>{
+
+    if(e.target.dataset.vaultMark!==undefined){
+      const id=e.target.dataset.vaultMark;
+      if(e.target.checked)state.vaultChecked.add(id);else state.vaultChecked.delete(id);
+      e.target.closest('.vault-row')?.classList.toggle('is-sorted',e.target.checked);
+      const n=vaultPlan().rows.filter(row=>state.vaultChecked.has(row.id)).length;
+      const label=document.querySelector('#vaultSortedCount');if(label)label.textContent=n+' / '+vaultPlan().count+' records checked';
+      return;
+    }
+    if(['vaultBox','vaultSort','vaultGroup','vaultCapacity','vaultDescending'].includes(e.target.id)){
+      const id=e.target.id;
+      if(id==='vaultBox'){state.vaultBoxId=e.target.value;state.vaultChecked.clear();}
+      if(id==='vaultSort')state.vaultSort=e.target.value;
+      if(id==='vaultGroup')state.vaultGroup=e.target.value;
+      if(id==='vaultCapacity')state.vaultCapacity=Number(e.target.value);
+      if(id==='vaultDescending')state.vaultDescending=e.target.checked;
+      state.vaultPageSize=60;render();return;
+    }
     if(e.target.dataset.selectInventory!==undefined){
       const id=e.target.dataset.selectInventory;
       if(e.target.checked)state.bulkInventoryIds.add(id);else state.bulkInventoryIds.delete(id);
