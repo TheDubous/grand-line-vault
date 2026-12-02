@@ -1,4 +1,4 @@
-/* Grand Line Vault v1.4.7 - local, read-only physical box sorting plans.
+/* Grand Line Vault v1.4.9.1 - category-based, read-only physical sorting plans.
    NO persistent storage, Supabase calls, scanner access or inventory mutations. */
 (function(root,factory){
   const api=factory();
@@ -22,7 +22,9 @@
     ['printing','Exact printing / artwork ID']
   ];
   const GROUPS=[
-    ['none','No grouping — sorted sequence'],
+    ['none','Automatic — use the selected sorting method'],
+    ['initial','First letter of card name (A–Z)'],
+    ['qty','Number of copies'],
     ['set','Set / expansion'],
     ['color','Color'],
     ['cost','DON!! cost'],
@@ -116,6 +118,8 @@
     if(group!=='none'){
       if(group==='cost')return 'DON!! COST '+groupLabel;
       if(group==='set')return 'SET '+groupLabel;
+      if(group==='initial')return 'NAME '+groupLabel.toUpperCase();
+      if(group==='qty')return 'COPIES '+groupLabel;
       if(group==='trait')return 'TRAIT '+groupLabel;
       return groupLabel.toUpperCase(); // e.g. RED, RARE, CHARACTER
     }
@@ -131,50 +135,78 @@
       case 'category':return 'TYPE '+range(first.category,last.category).toUpperCase();
       case 'trait':return 'TRAIT '+range(first.trait,last.trait);
       case 'qty-desc':return 'COPIES '+range(first.qty,last.qty);
-      case 'slot':return 'POSITION '+range(first.slot||'Unassigned',last.slot||'Unassigned');
+      case 'slot':return 'CURRENT POSITION ORDER';
       default:return 'CODE '+range(first.baseId,last.baseId);
     }
   }
 
+
+  // Without an explicit grouping choice, group by the actual sorting category.
+  // Never split a DON!! cost (or color/set/name group) merely because it has
+  // 50, 100, 200 or more physical copies.
+  function automaticGroup(sort){
+    if(sort==='cost-asc'||sort==='cost-desc')return 'cost';
+    if(sort==='name')return 'initial';
+    if(sort==='code'||sort==='printing'||sort==='set')return 'set';
+    if(sort==='qty-desc')return 'qty';
+    if(['color','rarity','category','trait'].includes(sort))return sort;
+    return 'none';
+  }
+  function groupValue(row,group){
+    if(group==='initial')return row.name.trim().slice(0,1).toUpperCase()||'#';
+    if(group==='qty')return String(row.qty);
+    return group==='none'?'':valueOf(row,group);
+  }
   function buildPlan(entries,catalog,options={}){
     const sort=SORT_IDS.has(options.sort)?options.sort:'code';
     const group=GROUP_IDS.has(options.group)?options.group:'none';
+    const effectiveGroup=group==='none'?automaticGroup(sort):group;
     const descending=options.descending===true;
-    const capacity=[25,50,100,200].includes(Number(options.capacity))?Number(options.capacity):50;
     const rows=prepareRecords(entries,catalog,options.variants);
     const compareSorted=comparator(sort);
     rows.sort((a,b)=>{
-      // A grouping method creates contiguous physical sections, with the
-      // selected sort applied *inside* each section (not scattered groups).
-      if(group!=='none'){
-        const groupOrder=group==='cost'?(a.cost===null&&b.cost===null?0:a.cost===null?1:b.cost===null?-1:(sort==='cost-desc'?b.cost-a.cost:a.cost-b.cost)):cmp(valueOf(a,group),valueOf(b,group));
+      if(effectiveGroup!=='none'){
+        let groupOrder=0;
+        if(effectiveGroup==='cost'){
+          groupOrder=a.cost===null&&b.cost===null?0:a.cost===null?1:b.cost===null?-1:
+            (sort==='cost-desc'?b.cost-a.cost:a.cost-b.cost);
+          // Keep the unknown-cost section at the end in both directions.
+          if(descending&&a.cost!==null&&b.cost!==null)groupOrder=-groupOrder;
+        }else if(effectiveGroup==='qty'){
+          groupOrder=a.qty-b.qty;
+          if(sort==='qty-desc')groupOrder=-groupOrder;
+          if(descending)groupOrder=-groupOrder;
+        }else{
+          groupOrder=cmp(groupValue(a,effectiveGroup),groupValue(b,effectiveGroup));
+          if(descending)groupOrder=-groupOrder;
+        }
         if(groupOrder)return groupOrder;
       }
       const order=compareSorted(a,b);
-      // Reverse always works; unknown costs stay at the end in both directions.
+      // Preserve unknown-cost-last even when reversing within a group.
       if(descending&&sort.startsWith('cost-')&&(a.cost===null)!==(b.cost===null))return order;
       return descending?-order:order;
     });
     const sections=[];
     let section=null;
     for(const row of rows){
-      const label=group==='none'?'':valueOf(row,group);
-      if(!section||section.groupKey!==label||(section.copies+row.qty>capacity&&section.rows.length>0)){
-        section={number:sections.length+1,id:'S'+String(sections.length+1).padStart(2,'0'),groupKey:label,label:label||'Section '+(sections.length+1),copies:0,rows:[]};
+      const label=groupValue(row,effectiveGroup);
+      // Sections are based on category, NEVER on copy count.
+      if(!section||section.groupKey!==label){
+        section={number:sections.length+1,id:'S'+String(sections.length+1).padStart(2,'0'),
+          groupKey:label,label:'',copies:0,rows:[]};
         sections.push(section);
       }
       const position=section.id+'-'+String(section.rows.length+1).padStart(3,'0');
-      section.rows.push({...row,section:section.id,position,sectionLabel:section.label});
+      section.rows.push({...row,section:section.id,position,sectionLabel:''});
       section.copies+=row.qty;
     }
-    // Apply sorting metadata to the section as well as its physical rows so
-    // PDF dividers, CSV labels and the on-screen organizer all agree.
     for(const s of sections){
-      s.label=sectionHeading(s,sort,group);
+      s.label=sectionHeading(s,sort,effectiveGroup);
       s.rows.forEach(row=>row.sectionLabel=s.label);
     }
     return {
-      sort,group,descending,capacity,
+      sort,group,effectiveGroup,descending,
       count:rows.length,copies:rows.reduce((n,r)=>n+r.qty,0),
       sections,rows:sections.flatMap(s=>s.rows),
       unknownCost:rows.filter(r=>r.cost===null).length

@@ -20,12 +20,12 @@ const original=[
 ];
 const before=JSON.stringify(original);
 assert.equal(V.SORTS.length,12);
-assert.equal(V.GROUPS.length,7);
+assert.equal(V.GROUPS.length,9);
 assert.equal(V.baseId('EB01-006_p2_r1'),'EB01-006');
 assert.equal(V.baseId('EB01-006_r1'),'EB01-006');
 const codes=V.buildPlan(original,catalog,{sort:'code'});
 assert.deepEqual(codes.rows.map(r=>r.baseId),['EB01-006','OP01-002','OP01-010','OP02-003','ST21-001']);
-assert.deepEqual(codes.rows.map(r=>r.position),['S01-001','S01-002','S01-003','S01-004','S01-005']);
+assert.deepEqual(codes.rows.map(r=>r.position),['S01-001','S02-001','S02-002','S03-001','S04-001']);
 assert.equal(codes.copies,12);
 assert.equal(codes.count,5);
 const name=V.buildPlan(original,catalog,{sort:'name'});
@@ -39,7 +39,7 @@ const reverseCost=V.buildPlan(original,catalog,{sort:'cost-desc',descending:true
 assert.deepEqual(reverseCost.rows.map(r=>r.cost),[1,2,3,8,null],'Reverse should apply to high-to-low DON!! sort');
 const groupedCost=V.buildPlan(original,catalog,{sort:'cost-desc',group:'cost'});
 assert.deepEqual(groupedCost.sections.map(s=>s.label),['DON!! COST 8','DON!! COST 3','DON!! COST 2','DON!! COST 1','DON!! COST Unknown'],'Cost grouping must follow descending cost mode');
-assert.equal(codes.sections[0].label,'CODE EB01-006 - ST21-001','Code dividers show the actual code range, not generic section numbers');
+assert.equal(codes.sections[0].label,'SET EB01','Code ordering automatically creates one divider per set, not arbitrary 200-copy ranges');
 const colorPlan=V.buildPlan(original,catalog,{sort:'code',group:'color'});
 assert.ok(colorPlan.sections.some(s=>s.label==='RED'),'Color dividers use the actual color name');
 const costAscending=V.buildPlan(original,catalog,{sort:'cost-asc',group:'cost'});
@@ -51,14 +51,36 @@ const slot=V.buildPlan(original,catalog,{sort:'slot'});
 assert.deepEqual(slot.rows.map(r=>r.slot),['A-1','B-2','B-10','C-2','D-4']);
 const reversed=V.buildPlan(original,catalog,{sort:'code',descending:true});
 assert.equal(reversed.rows[0].baseId,'ST21-001');
-const grouped=V.buildPlan(original,catalog,{sort:'name',group:'set',capacity:25});
+const grouped=V.buildPlan(original,catalog,{sort:'name',group:'set'});
 assert.deepEqual(grouped.sections.map(s=>s.label),['SET EB01','SET OP01','SET OP02','SET ST21']);
 assert.equal(grouped.sections[1].rows.length,2);
 const divided=V.buildPlan(original,catalog,{sort:'code',capacity:5});
-assert.equal(divided.sections.length,1,'unsupported capacity must fall back to 50');
-assert.equal(divided.capacity,50);
-const short=V.buildPlan(original,catalog,{sort:'name',capacity:25});
-assert.equal(short.sections.length,1);
+assert.equal(divided.sections.length,4,'copy-count thresholds cannot create artificial dividers');
+assert.equal(divided.capacity,undefined,'no divider capacity exists in category sorting');
+const short=V.buildPlan(original,catalog,{sort:'name'});
+assert.deepEqual(short.sections.map(s=>s.label),['NAME L','NAME T','NAME U','NAME Z']);
+const many=[
+ {id:'zero',cardId:'OP01-010',name:'Usopp',qty:240,slot:'Z',locationId:'box-1'},
+ {id:'one',cardId:'OP01-002',name:'Zoro',qty:255,slot:'A',locationId:'box-1'},
+ {id:'two',cardId:'EB01-006',name:'Chopper',qty:205,slot:'B',locationId:'box-1'}
+];
+const largeCategory=V.buildPlan(many,catalog,{sort:'cost-asc',group:'none',capacity:25});
+assert.equal(largeCategory.copies,700);
+assert.deepEqual(largeCategory.sections.map(s=>s.label),['DON!! COST 1','DON!! COST 2','DON!! COST 3']);
+assert.deepEqual(largeCategory.sections.map(s=>s.copies),[240,205,255]);
+assert.ok(largeCategory.sections.every(s=>s.rows.every(r=>String(r.cost)===s.groupKey)),
+  'a cost section never contains mixed DON!! costs');
+const reverseMany=V.buildPlan(many,catalog,{sort:'cost-desc',group:'none',capacity:200,descending:false});
+assert.deepEqual(reverseMany.sections.map(s=>s.label),['DON!! COST 3','DON!! COST 2','DON!! COST 1']);
+const missingCost=V.buildPlan([...many,{id:'unknown',cardId:'ST21-001',name:'Leader Test',qty:400}],catalog,{sort:'cost-asc'});
+assert.deepEqual(missingCost.sections.map(s=>s.label),['DON!! COST 1','DON!! COST 2','DON!! COST 3','DON!! COST Unknown']);
+const colorAutomatic=V.buildPlan(many,catalog,{sort:'color'});
+assert.deepEqual(colorAutomatic.sections.map(s=>s.label),['GREEN','RED']);
+const noGrouping=V.buildPlan(original,catalog,{sort:'slot'});
+assert.equal(noGrouping.sections.length,1,'existing positions can remain a single ordered list');
+assert.equal(noGrouping.sections[0].label,'CURRENT POSITION ORDER');
+assert.ok(!largeCategory.sections.some(s=>/ - /.test(s.label)),'no mixed cost-range dividers');
+
 const row=short.rows.find(x=>x.cardId==='EB01-006_P2_R1');
 assert.equal(row.cost,2);
 assert.equal(JSON.stringify(original),before,'sorting never mutates inventory entries');
@@ -67,10 +89,12 @@ assert.match(csv,/^\ufeff"Box","Section"/);
 assert.match(csv,/EB01-006_P2_R1/);
 assert.match(csv,/S01-001/);
 assert.match(V.codes(codes),/2xEB01-006_P2_R1  S01-001/);
+assert.ok(appHasCapacitySetting(),'app must not expose a divider copy-count limit');
 const malicious=[{id:'m',cardId:'OP01-010',name:'=HYPERLINK("evil")',qty:1,slot:'+1+1'}];
 const bad=V.csv(V.buildPlan(malicious,[]),'Box');
 assert.match(bad,/"'=HYPERLINK\(""evil""\)"/);
 assert.match(bad,/"'\+1\+1"/);
+function appHasCapacitySetting(){return !fs.readFileSync(path.join(__dirname,'..','app.js'),'utf8').includes('vaultCapacity');}
 const app=fs.readFileSync(path.join(__dirname,'..','app.js'),'utf8');
 const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 const css=fs.readFileSync(path.join(__dirname,'..','styles.css'),'utf8');
@@ -93,4 +117,4 @@ assert.equal((app.match(/id="catalogSearch"/g)||[]).length,1,'Deck Builder must 
 assert.equal((app.match(/id="catalogSet"/g)||[]).length,1,'Deck Builder must not duplicate Set control');
 assert.equal((app.match(/data-filter-color="/g)||[]).length,1,'Deck Builder must not duplicate Color controls');
 assert.match(css,/@media print/);
-console.log('PASS v1.4.7: 12 sorting modes, physical grouping, CSV safety, read-only Vault, non-duplicated Deck filters');
+console.log('PASS v1.4.9.1: exact DON cost sections (even 200+ copies), no quantity split, set/color/name grouping, read-only sorting');

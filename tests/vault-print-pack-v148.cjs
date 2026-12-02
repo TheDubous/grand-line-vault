@@ -23,6 +23,17 @@ const plan=Vault.buildPlan(entries,catalog,{group:'set',sort:'code',variants:art
 assert.equal(plan.sections.length,3);
 assert.equal(plan.count,4);
 assert.equal(plan.copies,7);
+// An entire physical cost category must fit behind one text-only divider,
+// regardless of how many copies it contains (the checklist may span pages).
+const oversized=Vault.buildPlan([
+ {id:'zero',cardId:'OP01-002',name:'Zoro',qty:420},
+ {id:'one',cardId:'OP02-003',name:'Luffy',qty:275},
+ {id:'other',cardId:'ST21-001',name:'Leader Test',qty:13}
+],catalog,{sort:'cost-asc',group:'none',capacity:25});
+assert.deepEqual(oversized.sections.map(s=>s.label),
+ ['DON!! COST 3','DON!! COST 8','DON!! COST Unknown']);
+assert.equal(oversized.sections[0].copies,420,'A 420-copy cost group must not split');
+assert.equal(PDF.pagePlan(oversized,{format:'dividers'}).length,1,'Print one divider per category, not per 200 cards');
 assert.equal(plan.rows.find(r=>r.cardId==='OP01-002_P1').artStatus,'exact','exact alternative art used when listed');
 const unknown=Vault.buildPlan([{id:'e',cardId:'OP01-002_p2_r1',name:'Zoro',qty:1}],catalog);
 assert.equal(unknown.rows[0].artStatus,'representative');
