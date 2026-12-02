@@ -1,3 +1,9 @@
+# Grand Line Vault v1.5.0.1 — Scanner feedback & artwork picker
+
+- Capture button displays Scanning… hold steady while OCR is running and Confirm card in popup when confirmation is needed. A separate green last-saved message appears only after successful cloud acknowledgement; a failed cloud save explicitly reports failure.
+- Artwork selection no longer rebuilds its options on the initial selection. Choose the exact alternate artwork or reprint (set, ID and rarity); the image follows the chosen printing, never silently falls back to the base picture. Reprints may share art, so verify their set/printing. Includes `_r` and chained suffixes as well as `_p` variants, while preserving existing ID storage conventions.
+- No database migrations or changes to existing card records, names, quantities, boxes, decks or camera/OCR recognition algorithm. Real iPhone testing remains necessary.
+
 # Grand Line Vault v1.5.0 — Cardmarket & Price Analytics (beta)
 
 - Read-only Price Analytics view: physical inventory and box estimates, standard-print deck estimates, exact-printing search, individual prices, 14-calendar-day median and change, historical charts, EUR/CZK with dated FX when available.

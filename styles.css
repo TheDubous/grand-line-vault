@@ -882,3 +882,7 @@ a{color:#915575}
  .vault-row{min-height:39px}
  .vault-row img{display:block}
 }
+
+/* Scanner status feedback: disabled during OCR, but visually distinct from idle. */
+.scanner-controls #scanCapture.is-scanning:disabled{opacity:1;background:#f9ddad;color:#62400b;border:1px solid #d5a65b;cursor:progress;min-width:0}
+.scan-last-saved{padding:10px 12px;border:1px solid #80bca2;border-radius:8px;background:#e8f6ed;color:#145b36;font-weight:650;font-size:13px;overflow-wrap:anywhere;margin:8px 0 12px}.scan-last-saved[hidden]{display:none}

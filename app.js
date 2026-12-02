@@ -1,4 +1,4 @@
-/* Grand Line Vault v1.5.0 — read-only market analytics; scanner untouched; iPhone scanning, verified variants and navigation fixes.
+/* Grand Line Vault v1.5.0.1 — scanner feedback and exact artwork picker; iPhone scanning, verified variants and navigation fixes.
    Existing collections migrated by 01-CREATE-AND-MIGRATE.sql. */
 (() => {
   'use strict';
@@ -113,7 +113,7 @@
   }
   const SCANNER_BOX_KEY = 'grand-line-vault-last-box-v1';
   const SCANNER_AUTO_KEY = 'grand-line-vault-auto-enabled';
-  const scanner = {stream:null,worker:null,workerLoading:null,scriptLoading:null,busy:false,session:0,lastLocationId:(localStorage.getItem(SCANNER_BOX_KEY)||'box-1'),lastSlot:'',saved:0, autoEnabled:localStorage.getItem(SCANNER_AUTO_KEY)!=='off', autoPaused:false, autoTimer:null, scanToken:0, autoHistory:[], autoCandidateKey:'', autoCandidateSeenAt:0, autoCandidateHits:0, autoAttempt:0, autoIgnoreId:'', autoClearFrames:0, facing:'environment', resumeAfterVisibility:false, resumingCamera:false, cameraStarting:false, beforeModalScroll:0, cameraDeviceId:'', cameraDevices:[], cameraGeneration:0, cameraInfo:'', focusInfo:'', zoomSupport:null, zoomValue:1, dialogOpen:false, matchId:'', nameCandidates:[], detectedName:''};
+  const scanner = {stream:null,worker:null,workerLoading:null,scriptLoading:null,busy:false,session:0,lastLocationId:(localStorage.getItem(SCANNER_BOX_KEY)||'box-1'),lastSlot:'',saved:0,lastSavedLabel:'', autoEnabled:localStorage.getItem(SCANNER_AUTO_KEY)!=='off', autoPaused:false, autoTimer:null, scanToken:0, autoHistory:[], autoCandidateKey:'', autoCandidateSeenAt:0, autoCandidateHits:0, autoAttempt:0, autoIgnoreId:'', autoClearFrames:0, facing:'environment', resumeAfterVisibility:false, resumingCamera:false, cameraStarting:false, beforeModalScroll:0, cameraDeviceId:'', cameraDevices:[], cameraGeneration:0, cameraInfo:'', focusInfo:'', zoomSupport:null, zoomValue:1, dialogOpen:false, matchId:'', nameCandidates:[], detectedName:''};
   const state = {view:'dashboard', data:loadData(), catalog:[], catalogVariants:[], loaded:false, catalogError:'', catalogLoadedAt:null, catalogIdentityWarnings:0, query:'', color:'all', colors:new Set(), set:'all', perPage:48, inventoryQuery:'', inventoryLocation:'all', bulkInventoryIds:new Set(), bulkCatalogIds:new Set(), deckAvailability:'all', deckValidOnly:false, vaultBoxId:'', vaultSort:'code', vaultGroup:'none', vaultDescending:false, vaultPageSize:60, vaultChecked:new Set(), deckMobileTab:'pool', deckPickOpen:false, deckPick:{deckId:'',checked:new Set()}, activeDeckId:'', intel:{feed:[],loaded:false,error:'',ref:null,draft:null,changes:[],mode:'exact',leaderFilter:'all',maxMissing:10,playstyle:'balanced',display:20}, filters: {effect:'',effectMode:'all',effectTarget:'both',trait:'',traitMode:'any',category:'all',rarity:'all',attribute:'all',counter:'all',powerMin:'',powerMax:'',costs:new Set(),ownedOnly:false,sort:'id',hideVariants:false}};
   const CLOUD_KEY = 'grand-line-vault-cloud-settings-v1';
 
@@ -243,7 +243,7 @@
       <div class="scan-preview" id="scanPreview"><video id="scanVideo" autoplay playsinline muted></video><div class="scan-placeholder" id="scanPlaceholder"><span class="scan-camera-icon">◎</span><strong>Point your camera at one card</strong><small>Align its printed name and ID with the two colored windows.</small></div><div class="scan-name-target scan-ocr-target" aria-hidden="true"><span>NAME</span></div><div class="scan-id-target scan-ocr-target" aria-hidden="true"><span>ID</span></div></div>
       <div class="scan-guide-legend" aria-hidden="true"><span><i></i>Card name</span><span><i class="id-swatch"></i>Printed ID</span></div><p class="scan-hint">Only the name and ID need to be readable. The whole card does not have to fit inside an outline.</p><div class="scanner-controls"><button class="button btn-primary" type="button" id="scanStart" data-action="start-camera">◎ Start camera</button><button class="button btn-primary" type="button" id="scanCapture" data-action="capture-card" disabled>▣ Capture card</button><button class="button btn-outline scan-auto-state" id="scanAuto" data-action="toggle-auto" type="button" aria-pressed="${scanner.autoEnabled}">Automatic scan: ${scanner.autoEnabled?'ON':'OFF'}</button><button class="button btn-ghost" type="button" id="scanStop" data-action="stop-camera" disabled>Stop</button></div>
       <div class="scan-camera-settings" id="scanCameraSettings"><label class="scan-camera-choice" id="scanCameraChoiceLabel" hidden>Camera lens <select class="select" id="scanCameraChoice" aria-label="Choose camera lens"><option value="">Auto rear (default)</option></select></label><label class="scan-camera-zoom" id="scanCameraZoomLabel" hidden>Supported zoom <select class="select" id="scanCameraZoom" aria-label="Choose supported camera zoom"></select></label><button class="button btn-outline small" type="button" data-action="refocus-camera" id="scanRefocus" disabled>↻ Refocus / restart</button></div><p class="scan-camera-detail" id="scanCameraDetail" aria-live="polite">Camera details will appear after permission. If card text is blurry, hold the phone about 20–30 cm away and use bright, even lighting.</p><label class="photo-import button btn-outline">↥ Use photo instead<input id="scanPhoto" type="file" accept="image/*" capture="environment" /></label>
-      <p class="scan-status" id="scanStatus" role="status" aria-live="polite">Start the camera. Detection will suggest a card automatically, or tap Capture card.</p>
+      <p class="scan-status" id="scanStatus" role="status" aria-live="polite">Start the camera. Detection will suggest a card automatically, or tap Capture card.</p><p id="scanLastSaved" class="scan-last-saved" role="status" ${scanner.lastSavedLabel?'':'hidden'}>${escapeHtml(scanner.lastSavedLabel)}</p>
       <div class="scan-session"><strong>Cards saved in this session: <span id="scanSaved">${fmt(scanner.saved)}</span></strong><span id="scanResult"></span></div>
       <details class="scan-diagnostics"><summary>Having trouble? Open OCR diagnostics</summary><p id="scanDiagnostics">No recognition attempted yet.</p><canvas id="scanCropPreview" aria-label="Latest close-up used for OCR"></canvas></details>
       <p class="hint">Frames are analyzed on your device. The popup uses English card catalog images. Camera frames are processed temporarily and discarded.</p>
@@ -283,7 +283,7 @@
     if(state.view!=='scan')return;
     const ready=Boolean(scanner.stream)&&!scanner.busy;
     const capture=document.querySelector('#scanCapture'),start=document.querySelector('#scanStart'),stop=document.querySelector('#scanStop'),auto=document.querySelector('#scanAuto');
-    if(capture)capture.disabled=!ready;
+    if(capture){capture.disabled=!ready||scanner.dialogOpen;capture.textContent=scanner.dialogOpen?'Confirm card in popup':scanner.busy?'Scanning… hold steady':scanner.stream?'▣ Capture card':'Start camera first';capture.classList.toggle('is-scanning',scanner.busy&&!scanner.dialogOpen);capture.setAttribute('aria-busy',String(scanner.busy&&!scanner.dialogOpen));}
     if(start){start.disabled=scanner.busy||!!scanner.stream;start.textContent=scanner.stream?'Camera running':'◎ Start rear camera';}
     if(stop)stop.disabled=!scanner.stream;
     const refocus=document.querySelector('#scanRefocus');if(refocus)refocus.disabled=!scanner.stream||scanner.busy;
@@ -512,7 +512,7 @@
     const video=document.querySelector('#scanVideo');
     if(!video||!video.videoWidth){setScanStatus('Camera is still warming up. Try again.');return;}
     clearAutoTimer();scanner.autoPaused=true;scanner.autoIgnoreId='';clearAutoProgress();scanner.nameCandidates=[];scanner.detectedName='';
-    await recognizeCanvas(visibleCameraCanvas(video,2100),{fromCamera:true});
+    try{await recognizeCanvas(visibleCameraCanvas(video,2100),{fromCamera:true});}catch(err){scanner.autoPaused=false;setScanStatus('Capture failed — no card saved. '+(err.message||err));updateScanButtons();scheduleAutoScan(650);}
   }
   async function recognizePhoto(file){
     if(!file||scanner.busy)return;
@@ -819,7 +819,7 @@
     clearAutoTimer();scanner.autoPaused=true;
     scanner.busy=true;const session=scanner.session,token=scanner.scanToken;updateScanButtons();
     setScanResult(`<div class="scan-working"><span class="scan-spinner"></span><h3>Recognizing card number…</h3><p>This can take longer on the first scan.</p></div>`);
-    setScanStatus('Analyzing the bottom card-number region…');
+    setScanStatus('Scanning captured image — hold steady. Nothing saved until you confirm.');
     try {
       const worker=await getOcrWorker();
       if(token!==scanner.scanToken||session!==scanner.session||state.view!=='scan')return;
@@ -840,7 +840,7 @@
   }
   function variantOptions(baseId) {
     if(!baseId)return [];
-    const base=baseId.replace(/_p\d+$/i,'');
+    const base=baseCardId(baseId);
     return [...state.catalog.filter(c=>c.id===base),...state.catalogVariants.filter(c=>baseCardId(c.id)===base)]
       .sort((a,b)=>a.id.localeCompare(b.id,undefined,{numeric:true}));
   }
@@ -878,19 +878,20 @@
     const id=baseCardId(safeId(detectedId));
     scanner.matchId=id;
     renderScanEditor(id,manual);
-    setScanResult('');
+    setScanResult('');updateScanButtons();
   }
+function scanVariantOptionHtml(alternate){return '<option value="">Choose exact artwork / printing…</option>'+alternate.map(c=>`<option value="${escapeHtml(c.id)}">${escapeHtml(c.id)} · ${escapeHtml(c.set||'Unknown set')} · ${escapeHtml(c.rarity||'Printing')}</option>`).join('');}
 function scanVariantControls(id,options){
   const alternate=options.filter(c=>c.id!==id);
-  const opts=alternate.map((c,i)=>`<option value="${escapeHtml(c.id)}">${escapeHtml(c.id)} · ${escapeHtml(c.rarity||'Alt art')} · Version ${i+1}</option>`).join('');
+  const opts=scanVariantOptionHtml(alternate);
   return `<div class="scan-variant-panel"><label class="scan-special-toggle">
     <input type="checkbox" id="scanRareArtwork" name="rareArtwork" value="yes" ${alternate.length?'':'disabled'}>
-    <span>Rare / alternate artwork</span></label>
+    <span>Rare / alternate artwork or reprint</span></label>
     <div id="scanVariantWrap" class="scan-variant-options" hidden>
       <label>Select artwork version
-        <select class="select" name="variantId" id="scanVariantSelect">${opts}</select>
+        <select class="select" name="variantId" id="scanVariantSelect" data-card="${escapeHtml(id)}">${opts}</select>
       </label><small id="scanVariantHelp">Check that the artwork in the preview matches your physical card.</small>
-    </div>${alternate.length?'':'<small class="scan-variant-unavailable">No verified alternate-art versions for this card in the current English catalog.</small>'}</div>`;
+    </div>${alternate.length?'':'<small class="scan-variant-unavailable">No alternate artwork or reprint versions in the current English catalog.</small>'}</div>`;
 }
   function renderScanEditor(detectedId='',manual=false){
     const id=baseCardId(safeId(detectedId)),known=catalogCard(id),variants=variantOptions(id);
@@ -920,10 +921,10 @@ function scanVariantControls(id,options){
   }
   if(wrap&&select){
     if(select.dataset.card!==id){
-      select.innerHTML=variants.map((c,i)=>`<option value="${escapeHtml(c.id)}">${escapeHtml(c.id)} · ${escapeHtml(c.rarity||'Alt art')} · Version ${i+1}</option>`).join('');
+      select.innerHTML=scanVariantOptionHtml(variants);select.value='';
       select.dataset.card=id;
     }
-    wrap.hidden=!toggle?.checked||!variants.length;
+    wrap.hidden=!toggle?.checked||!variants.length;select.required=Boolean(toggle?.checked&&variants.length);
   }
   const selected=toggle?.checked?variants.find(c=>c.id===select?.value):null;
   const actualId=selected?.id||id;
@@ -938,14 +939,14 @@ function scanVariantControls(id,options){
     help=document.querySelector('#scanVariantHelp');
   if(matchName)matchName.textContent=known?.name||id||'Enter card ID';
   if(matchMeta)matchMeta.textContent=(actualId||'Unknown ID')+
-    (known?.colors?' · '+known.colors:'')+(selected?' · Alternate art':'');
+    (known?.colors?' · '+known.colors:'')+(selected?' · '+(selected.set||'')+' · '+(selected.rarity||'Printing'):'');
   if(owned)owned.textContent=`${fmt(qtyFor(actualId))} copies of this version owned`;
-  if(help)help.textContent=selected?.image?'Compare the alternate-art picture against your card.':
+  if(help)help.textContent=!selected?'Choose the exact printing before saving.':selected.image?'Compare this picture with your card; reprints can share artwork.':
     'Artwork unavailable for this printing. Confirm the version ID carefully.';
   if(img){
     img.dataset.fallbackSrc=imageUrl(actualId);
     img.dataset.attempt='0';
-    img.src=selected?.image||known?.image||imageUrl(id);
+    img.src=selected?(selected.image||imageUrl(actualId)):(known?.image||imageUrl(id));
     img.alt='Catalog image of '+(known?.name||id||'card')+(selected?' alternate version':'');
     img.hidden=false;
     const fallback=img.parentElement?.querySelector('.scan-art-fallback');
@@ -2590,17 +2591,18 @@ function scanVariantControls(id,options){
       const baseId=baseCardId(safeId(f.get('cardId'))),rawQty=String(f.get('qty')||'').trim(),qty=qtyValue(rawQty||'1'),loc=String(f.get('locationId')),slot=String(f.get('slot')||'').trim();
       if(!isCardCode(baseId)||!qty||!locationById(loc)){toast('Check the printed card ID, quantity and location.',true);return;}
       const isRare=f.get('rareArtwork')==='yes',variantId=safeId(f.get('variantId'));
-      const variant=isRare?variantOptions(baseId).find(c=>c.id===variantId&&c.id!==baseId):null;
+      const variant=isRare?variantOptions(baseId).find(c=>c.id.toUpperCase()===variantId.toUpperCase()&&c.id!==baseId):null;
       if(isRare&&!variant){toast('Select a verified alternate-art version before saving.',true);return;}
       const id=variant?.id||baseId,known=catalogCard(baseId),name=known?.name||String(f.get('name')||'').trim()||baseId;
       if(addCopies(id,name,qty,loc,slot,'',variant?.rarity||known?.rarity||'',known?.colors||'',false)){
         scanner.lastLocationId=loc;localStorage.setItem(SCANNER_BOX_KEY,loc);scanner.lastSlot=slot;
         setScanStatus('Saving card to shared cloud…');
-        const saveButton=form.querySelector('button[type=submit]');if(saveButton)saveButton.disabled=true;
+        const saveButton=form.querySelector('button[type=submit]');if(saveButton){saveButton.disabled=true;saveButton.textContent='Saving to cloud…';}
         waitForCloudSave().then(ok=>{
-          if(!ok){if(saveButton)saveButton.disabled=false;toast('Card was NOT saved. Check Cloud sync and retry.',true);return;}
+          if(!ok){if(saveButton){saveButton.disabled=false;saveButton.textContent='✓ Add & next card';}setScanStatus('Card NOT saved — check Cloud sync and retry.');toast('Card was NOT saved. Check Cloud sync and retry.',true);return;}
           scanner.saved+=qty;scanner.dialogOpen=false;scanner.matchId='';closeModal();restoreScanViewport();
           const count=document.querySelector('#scanSaved');if(count)count.textContent=fmt(scanner.saved);
+          scanner.lastSavedLabel=`✓ Saved to cloud: ${qty} × ${id} · ${name}`;const lastSaved=document.querySelector('#scanLastSaved');if(lastSaved){lastSaved.textContent=scanner.lastSavedLabel;lastSaved.hidden=false;}
           scanner.autoPaused=false;scanner.autoIgnoreId=baseId;scanner.autoClearFrames=0;scanner.autoHistory=[];
           setScanResult('');setScanStatus(`Cloud saved ${qty} × ${id} (${name}). Remove this card and present the next one.`);updateScanButtons();scheduleAutoScan(450);
           toast(`Cloud saved ${qty} × ${id}.`);establishCloud({silent:true});
@@ -2819,7 +2821,7 @@ function scanVariantControls(id,options){
       effect:String(c.effect||''),trigger:String(c.trigger||''),
       image:typeof c.image==='string'&&/^https:\/\//.test(c.image)?c.image:''
     })).filter(c=>validId(c.id)&&c.name).sort((a,b)=>a.id.localeCompare(b.id,undefined,{numeric:true}));
-    state.catalogVariants=full.filter(c=>c.id!==baseCardId(c.id)&&/_p\d+$/i.test(c.id));
+    state.catalogVariants=full.filter(c=>c.id!==baseCardId(c.id)&&/(?:_p\d+|_r\d+)+$/i.test(c.id));
     const byBase=new Map();for(const c of full){const base=baseCardId(c.id);if(!byBase.has(base)||c.id===base)byBase.set(base,{...c,id:base});}
     return [...byBase.values()].sort((a,b)=>a.id.localeCompare(b.id,undefined,{numeric:true}));
   }
