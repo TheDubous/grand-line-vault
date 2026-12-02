@@ -1,4 +1,4 @@
-/* Grand Line Vault v1.4.8.1 — text-only box dividers; scanner untouched; iPhone scanning, verified variants and navigation fixes.
+/* Grand Line Vault v1.4.9 — protect all saved card names and canonical read-only IDs; scanner untouched; iPhone scanning, verified variants and navigation fixes.
    Existing collections migrated by 01-CREATE-AND-MIGRATE.sql. */
 (() => {
   'use strict';
@@ -16,7 +16,12 @@
   const DEFAULT_LOCATION_ID = 'unsorted';
   const MAX_QTY = 999999;
   const dateNow = () => new Date().toISOString();
-  const baseCardId = value => String(value || '').trim().toUpperCase().replace(/_(?:P|R)\d+$/i, '');
+  // Match printing families without rewriting the physical printing ID.
+  // Keep the historical normalizer ONLY while decoding existing saved decks:
+  // a different interpretation must not silently rewrite old deck records.
+  const legacyBaseCardId = value => String(value || '').trim().toUpperCase().replace(/_(?:P|R)\d+$/i, '');
+  const baseCardId = value => window.CardIdentity?.baseId(value)||
+    String(value || '').trim().toUpperCase().replace(/(?:_P\d+|_R\d+)+$/g,'');
   const uid = () => (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `id-${Date.now()}-${Math.random().toString(36).slice(2)}`);
   const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const safeId = value => String(value ?? '').trim().toUpperCase().replace(/\s/g, '').replace(/_P(\d+)$/, (_,n) => `_p${n}`);
@@ -82,12 +87,12 @@
       const id=String(d.id||uid()).slice(0,100); if(seenDecks.has(id))continue;seenDecks.add(id);
       const cards=[];const byBase=new Map();
       for(const c of (Array.isArray(d.cards)?d.cards:[]).slice(0,100)){
-        const cardId=baseCardId(c.cardId);const qty=Number(c.qty);
+        const cardId=legacyBaseCardId(c.cardId);const qty=Number(c.qty);
         if(!validId(cardId)||!Number.isInteger(qty)||qty<1||qty>4)continue;
         byBase.set(cardId,Math.min(4,(byBase.get(cardId)||0)+qty));
       }
       for(const [cardId,qty] of byBase)cards.push({cardId,qty});
-      const leaderId=baseCardId(d.leaderId||'');
+      const leaderId=legacyBaseCardId(d.leaderId||'');
       decks.push({id,name:String(d.name||'Unnamed deck').slice(0,100),leaderId:validId(leaderId)?leaderId:'',cards,reserved:Boolean(d.reserved),createdAt:String(d.createdAt||dateNow()).slice(0,60),updatedAt:String(d.updatedAt||dateNow()).slice(0,60)});
     }
     const presets=[];const seenPresets=new Set();
@@ -109,7 +114,7 @@
   const SCANNER_BOX_KEY = 'grand-line-vault-last-box-v1';
   const SCANNER_AUTO_KEY = 'grand-line-vault-auto-enabled';
   const scanner = {stream:null,worker:null,workerLoading:null,scriptLoading:null,busy:false,session:0,lastLocationId:(localStorage.getItem(SCANNER_BOX_KEY)||'box-1'),lastSlot:'',saved:0, autoEnabled:localStorage.getItem(SCANNER_AUTO_KEY)!=='off', autoPaused:false, autoTimer:null, scanToken:0, autoHistory:[], autoCandidateKey:'', autoCandidateSeenAt:0, autoCandidateHits:0, autoAttempt:0, autoIgnoreId:'', autoClearFrames:0, facing:'environment', resumeAfterVisibility:false, resumingCamera:false, cameraStarting:false, beforeModalScroll:0, cameraDeviceId:'', cameraDevices:[], cameraGeneration:0, cameraInfo:'', focusInfo:'', zoomSupport:null, zoomValue:1, dialogOpen:false, matchId:'', nameCandidates:[], detectedName:''};
-  const state = {view:'dashboard', data:loadData(), catalog:[], catalogVariants:[], loaded:false, catalogError:'', catalogLoadedAt:null, query:'', color:'all', colors:new Set(), set:'all', perPage:48, inventoryQuery:'', inventoryLocation:'all', bulkInventoryIds:new Set(), bulkCatalogIds:new Set(), deckAvailability:'all', deckValidOnly:false, vaultBoxId:'', vaultSort:'code', vaultGroup:'none', vaultCapacity:50, vaultDescending:false, vaultPageSize:60, vaultChecked:new Set(), deckMobileTab:'pool', deckPickOpen:false, deckPick:{deckId:'',checked:new Set()}, activeDeckId:'', intel:{feed:[],loaded:false,error:'',ref:null,draft:null,changes:[],mode:'exact',leaderFilter:'all',maxMissing:10,playstyle:'balanced',display:20}, filters: {effect:'',effectMode:'all',effectTarget:'both',trait:'',traitMode:'any',category:'all',rarity:'all',attribute:'all',counter:'all',powerMin:'',powerMax:'',costs:new Set(),ownedOnly:false,sort:'id',hideVariants:false}};
+  const state = {view:'dashboard', data:loadData(), catalog:[], catalogVariants:[], loaded:false, catalogError:'', catalogLoadedAt:null, catalogIdentityWarnings:0, query:'', color:'all', colors:new Set(), set:'all', perPage:48, inventoryQuery:'', inventoryLocation:'all', bulkInventoryIds:new Set(), bulkCatalogIds:new Set(), deckAvailability:'all', deckValidOnly:false, vaultBoxId:'', vaultSort:'code', vaultGroup:'none', vaultCapacity:50, vaultDescending:false, vaultPageSize:60, vaultChecked:new Set(), deckMobileTab:'pool', deckPickOpen:false, deckPick:{deckId:'',checked:new Set()}, activeDeckId:'', intel:{feed:[],loaded:false,error:'',ref:null,draft:null,changes:[],mode:'exact',leaderFilter:'all',maxMissing:10,playstyle:'balanced',display:20}, filters: {effect:'',effectMode:'all',effectTarget:'both',trait:'',traitMode:'any',category:'all',rarity:'all',attribute:'all',counter:'all',powerMin:'',powerMax:'',costs:new Set(),ownedOnly:false,sort:'id',hideVariants:false}};
   const CLOUD_KEY = 'grand-line-vault-cloud-settings-v1';
 
   // v1.2: Supabase is the only editable source; localStorage is read-only cache.
@@ -1936,7 +1941,9 @@ function scanVariantControls(id,options){
     if (target) {
       const total=target.qty+entry.qty;
       if(total>MAX_QTY) {toast('Too many copies in one record.',true); return false;}
-      target.qty=total; target.updatedAt=dateNow(); target.name=entry.name||target.name;
+      // Existing physical record names are authoritative. Adding more copies
+      // must never silently replace a saved Zoro with another catalog name.
+      target.qty=total; target.updatedAt=dateNow(); target.name=target.name||entry.name||target.cardId;
       state.data.entries=state.data.entries.filter(e=>e.id!==entry.id);
     } else {
       const idx=state.data.entries.findIndex(e=>e.id===entry.id);
@@ -2798,7 +2805,7 @@ function scanVariantControls(id,options){
   function normalizeCatalog(source) {
     const records=Array.isArray(source)?source:Object.entries(source).map(([id,v])=>({...v,id:v?.id||id}));
     const full=records.map(c=>({
-      id:safeId(c.id||c.card_id),name:String(c.name||''),rarity:String(c.rarity||c.category||''),
+      id:safeId(c.id||c.card_id),name:window.CardIdentity?.catalogName(c.id||c.card_id,c.name)||String(c.name||''),rarity:String(c.rarity||c.category||''),
       colors:Array.isArray(c.colors)?c.colors.join(' / '):String(c.colors||''),
       category:String(c.category||''),set:String(c.set||''),
       cost:c.cost===null||c.cost===undefined||c.cost===''?null:Number(c.cost),
@@ -2822,14 +2829,20 @@ function scanVariantControls(id,options){
         catch(err){lastError=err;}
       }
       if(!source)throw lastError||new Error('Catalog unavailable');
+      // Audit upstream labels against reviewed names. Never rename inventory,
+      // including records whose saved name is only their printed card code.
+      const records=Array.isArray(source)?source:Object.entries(source).map(([id,v])=>({...v,id:v?.id||id}));
+      const audit=window.CardIdentity?.auditNames(records)||{mismatched:0,examples:[]};
       const cards=normalizeCatalog(source);if(cards.length<200)throw new Error('Incomplete English catalog');
       if(cards.filter(c=>c.types.length||c.effect||c.cost!==null).length<100)throw new Error('Catalog lacks detailed fields');
       state.catalog=cards;state.loaded=true;state.catalogError='';state.catalogLoadedAt=new Date().toLocaleString();
-      catalogStatus.textContent=`${fmt(cards.length)} English cards available`;catalogStatus.className='source-status ready';
-      const byId=new Map(cards.map(c=>[c.id,c]));let modified=false;
-      for(const entry of state.data.entries){const match=byId.get(entry.cardId);if(match&&entry.name===entry.cardId){entry.name=match.name;entry.rarity=match.rarity;entry.colors=match.colors;modified=true;}}
-      if(modified&&(!sync.config||!sync.user))persist();
-    }catch(err){state.catalog=fallbackCards;state.catalogVariants=[];state.loaded=false;state.catalogError=err.message;
+      state.catalogIdentityWarnings=audit.mismatched;
+      if(audit.mismatched)console.warn('Catalog names differed from verified identities; retained pinned names:',audit.examples);
+      catalogStatus.textContent=`${fmt(cards.length)} English card IDs available`+
+        (audit.mismatched?` · ${fmt(audit.mismatched)} source-name warnings (protected)`:'');
+      catalogStatus.className=audit.mismatched?'source-status warning':'source-status ready';
+      // Intentionally no entry writes, persist(), or cloud calls here.
+    }catch(err){state.catalog=fallbackCards;state.catalogVariants=[];state.loaded=false;state.catalogIdentityWarnings=0;state.catalogError=err.message;
       catalogStatus.textContent='Catalog offline · limited search';catalogStatus.className='source-status offline';
       toast('Full card catalog unavailable. Saved inventory and decks still work.',true);
     }finally{clearTimeout(timeout);if(state.view!=='scan')render();}
