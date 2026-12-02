@@ -973,40 +973,80 @@ function scanVariantControls(id,options){
   const allTraits = () => [...new Set(state.catalog.flatMap(c=>c.types))].filter(Boolean).sort((a,b)=>a.localeCompare(b));
   const costsInCatalog = () => [...new Set(state.catalog.map(c=>c.cost).filter(n=>Number.isInteger(n)&&n>=0))].sort((a,b)=>a-b);
 
+
   function advancedFilters() {
     const f=state.filters;
     const costs=costsInCatalog();
     const attributes=[...new Set(state.catalog.flatMap(c=>c.attributes))].sort();
     const rarities=[...new Set(state.catalog.map(c=>c.rarity).filter(Boolean))].sort();
     const traits=allTraits();
-    return `<section class="advanced-filters" aria-label="Detailed card filters">
-      <div class="filter-heading"><strong>Advanced card filters</strong><div class="actions"><button class="button btn-outline tiny" data-action="save-filter" type="button">☆ Save preset</button><button class="button btn-ghost tiny" data-action="clear-filters" type="button">Reset filters</button></div></div>
-      <div class="preset-controls"><label>Saved filter presets<select class="select" id="savedFilterPreset"><option value="">Choose saved preset…</option>${(state.data.presets||[]).map(p=>`<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>`).join('')}</select></label><button class="button btn-ghost tiny" data-action="delete-filter" type="button">Delete selected</button></div>
-      <div class="filter-grid">
-        <label>Card type<select class="select" id="catalogCategory">${selectOptions(['Leader','Character','Event','Stage'],f.category,'All card types')}</select></label>
-        <label>Traits / Crews (exact tags)<input class="field" id="catalogTrait" list="traitHints" placeholder="Animal, Straw Hat Crew" value="${escapeHtml(f.trait)}" autocomplete="off"/><datalist id="traitHints">${traits.map(t=>`<option value="${escapeHtml(t)}"></option>`).join('')}</datalist></label>
-        <label>Card rarity<select class="select" id="catalogRarity">${selectOptions(rarities,f.rarity,'All rarities')}</select></label>
-        <label>Attribute<select class="select" id="catalogAttribute">${selectOptions(attributes,f.attribute,'All attributes')}</select></label>
-        <label>Counter<select class="select" id="catalogCounter">${[['all','Any counter'],['none','No counter'],['0','0'],['1000','+1000'],['2000','+2000']].map(([v,label])=>`<option value="${v}" ${selectedOption(v,f.counter)}>${label}</option>`).join('')}</select></label>
-        <label>Sort<select class="select" id="catalogSort">${[['id','Set / card ID'],['name','Name A–Z'],['cost','Cost low–high'],['power','Power high–low'],['owned','Most owned']].map(([v,label])=>`<option value="${v}" ${selectedOption(v,f.sort)}>${label}</option>`).join('')}</select></label>
-        <label>Min. power<input class="field" type="number" id="catalogPowerMin" min="0" step="1000" placeholder="Any" value="${escapeHtml(f.powerMin)}"></label>
-        <label>Max. power<input class="field" type="number" id="catalogPowerMax" min="0" step="1000" placeholder="Any" value="${escapeHtml(f.powerMax)}"></label>
+    const sets=[...new Set(state.catalog.map(c=>setFrom(c.id)))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+    return `<section class="advanced-filters catalog-search-panel" aria-label="Search and filter the card catalog">
+      <div class="catalog-filter-header">
+        <div><span class="catalog-filter-eyebrow">CARD CATALOG</span><h2>Search &amp; filters</h2>
+          <p>Each search field checks only its own information. Active filters work together.</p></div>
+        <div class="actions"><button class="button btn-outline small" data-action="save-filter" type="button">☆ Save preset</button>
+          <button class="button btn-ghost small" data-action="clear-filters" type="button">Reset all filters</button></div>
       </div>
-      <div class="filter-sublabel">Exact printed trait names, separated by commas. "Animal" does not mean "Animal Kingdom Pirates". <select class="select" id="catalogTraitMode"><option value="any" ${selectedOption('any',f.traitMode)}>Match any trait</option><option value="all" ${selectedOption('all',f.traitMode)}>Match all traits</option></select></div>
-      <div class="cost-filter"><div class="filter-mini-title"><strong>Exact DON!! cost</strong><small>Select one or several, or none for every cost</small><button type="button" data-action="clear-costs" class="text-button">All costs</button></div><div class="cost-options">${(costs.length?costs:Array.from({length:11},(_,i)=>i)).map(n=>`<label class="cost-chip"><input type="checkbox" data-filter-cost="${n}" ${f.costs.has(n)?'checked':''}><span>${n}</span></label>`).join('')}</div></div>
-      <div class="effect-filter"><label>Search printed effect / Trigger text<input class="field" type="search" id="catalogEffect" placeholder="e.g. Give 1 rested DON!! or On K.O." value="${escapeHtml(f.effect)}"/></label>
-      <div class="filter-sublabel">Text search: <select class="select" id="catalogEffectMode"><option value="all" ${selectedOption('all',f.effectMode)}>All words (any order)</option><option value="any" ${selectedOption('any',f.effectMode)}>Any word</option><option value="phrase" ${selectedOption('phrase',f.effectMode)}>Exact phrase</option></select><select class="select" id="catalogEffectTarget"><option value="both" ${selectedOption('both',f.effectTarget)}>Effect + Trigger</option><option value="effect" ${selectedOption('effect',f.effectTarget)}>Effects only</option><option value="trigger" ${selectedOption('trigger',f.effectTarget)}>Triggers only</option></select></div>
-      <div class="effect-presets">${['[On Play]','[On K.O.]','[When Attacking]','[Blocker]','[Rush]','[Activate: Main]','rested DON!!'].map(v=>`<button type="button" class="filter-preset" data-action="effect-preset" data-value="${escapeHtml(v)}">${escapeHtml(v)}</button>`).join('')}</div></div>
-      <div class="filter-options"><label><input type="checkbox" id="catalogOwned" ${f.ownedOnly?'checked':''}> Only cards I own</label><label><input type="checkbox" id="catalogNoVariants" ${f.hideVariants?'checked':''}> One listing per card number (group alternate arts)</label></div>
+      <div class="catalog-search-fields">
+        <label class="catalog-search-field"><span>Card name or ID</span>
+          <input class="field" id="catalogSearch" type="search" placeholder="e.g. Karoo or OP18-001" value="${escapeHtml(state.query)}" aria-label="Search card name or ID"></label>
+        <label class="catalog-search-field"><span>Traits / Crews <small>Exact printed tags</small></span>
+          <input class="field" id="catalogTrait" list="traitHints" placeholder="e.g. Alabasta or Animal" value="${escapeHtml(f.trait)}" autocomplete="off">
+          <datalist id="traitHints">${traits.map(t=>`<option value="${escapeHtml(t)}"></option>`).join('')}</datalist></label>
+        <label class="catalog-search-field catalog-effect-field"><span>Card effect or Trigger text</span>
+          <input class="field" type="search" id="catalogEffect" placeholder="e.g. Give 1 rested DON!! or On K.O." value="${escapeHtml(f.effect)}">
+          <small>Searches printed abilities, not the card's traits. A card can have the Alabasta trait without mentioning it in its effect.</small></label>
+      </div>
+      <div class="catalog-search-modes">
+        <label>Traits separated by commas
+          <select class="select" id="catalogTraitMode"><option value="any" ${selectedOption('any',f.traitMode)}>Any selected trait</option><option value="all" ${selectedOption('all',f.traitMode)}>All selected traits</option></select></label>
+        <label>Effect text matching
+          <select class="select" id="catalogEffectMode"><option value="all" ${selectedOption('all',f.effectMode)}>All words</option><option value="any" ${selectedOption('any',f.effectMode)}>Any word</option><option value="phrase" ${selectedOption('phrase',f.effectMode)}>Exact phrase</option></select></label>
+        <label>Effect text location
+          <select class="select" id="catalogEffectTarget"><option value="both" ${selectedOption('both',f.effectTarget)}>Effects + Triggers</option><option value="effect" ${selectedOption('effect',f.effectTarget)}>Effects only</option><option value="trigger" ${selectedOption('trigger',f.effectTarget)}>Triggers only</option></select></label>
+      </div>
+      <div class="catalog-effect-presets" aria-label="Quick effect keywords">
+        <span>Quick effect search</span>
+        ${['[On Play]','[On K.O.]','[When Attacking]','[Blocker]','[Rush]','[Activate: Main]','rested DON!!'].map(v=>`<button type="button" class="filter-preset" data-action="effect-preset" data-value="${escapeHtml(v)}">${escapeHtml(v)}</button>`).join('')}
+      </div>
+      <div class="catalog-colors-cost">
+        ${colorFilterHtml()}
+        <div class="cost-filter"><div class="filter-mini-title"><strong>Exact DON!! cost</strong><small>Pick multiple costs, or leave all unselected.</small><button type="button" data-action="clear-costs" class="text-button">All costs</button></div>
+          <div class="cost-options">${(costs.length?costs:Array.from({length:11},(_,i)=>i)).map(n=>`<label class="cost-chip"><input type="checkbox" data-filter-cost="${n}" ${f.costs.has(n)?'checked':''}><span>${n}</span></label>`).join('')}</div></div>
+      </div>
+      <details class="catalog-extra-filters">
+        <summary><span>More filters</span><small>Set, card type, rarity, power, counter, ownership and sorting</small></summary>
+        <div class="filter-grid">
+          <label>Card set<select class="select" id="catalogSet">${selectOptions(sets,state.set,'All sets')}</select></label>
+          <label>Card type<select class="select" id="catalogCategory">${selectOptions(['Leader','Character','Event','Stage'],f.category,'All card types')}</select></label>
+          <label>Card rarity<select class="select" id="catalogRarity">${selectOptions(rarities,f.rarity,'All rarities')}</select></label>
+          <label>Attribute<select class="select" id="catalogAttribute">${selectOptions(attributes,f.attribute,'All attributes')}</select></label>
+          <label>Counter<select class="select" id="catalogCounter">${[['all','Any counter'],['none','No counter'],['0','0'],['1000','+1000'],['2000','+2000']].map(([v,label])=>`<option value="${v}" ${selectedOption(v,f.counter)}>${label}</option>`).join('')}</select></label>
+          <label>Sort results<select class="select" id="catalogSort">${[['id','Set / card ID'],['name','Name A–Z'],['cost','Cost low–high'],['power','Power high–low'],['owned','Most owned']].map(([v,label])=>`<option value="${v}" ${selectedOption(v,f.sort)}>${label}</option>`).join('')}</select></label>
+          <label>Min. power<input class="field" type="number" id="catalogPowerMin" min="0" step="1000" placeholder="Any" value="${escapeHtml(f.powerMin)}"></label>
+          <label>Max. power<input class="field" type="number" id="catalogPowerMax" min="0" step="1000" placeholder="Any" value="${escapeHtml(f.powerMax)}"></label>
+        </div>
+        <div class="filter-options"><label><input type="checkbox" id="catalogOwned" ${f.ownedOnly?'checked':''}> Show only cards owned in the shared collection</label></div>
+        <div class="catalog-filter-note">One entry per base card ID. Normal and alternate-art printings count together for ownership; you can choose individual art when storing physical copies.</div>
+      </details>
+      <div class="catalog-preset-row"><label>Saved filter presets<select class="select" id="savedFilterPreset"><option value="">Choose saved preset…</option>${(state.data.presets||[]).map(p=>`<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>`).join('')}</select></label><button class="button btn-ghost tiny" data-action="delete-filter" type="button">Delete selected</button></div>
     </section>`;
   }
 
   function catalogView() {
-    const sets=[...new Set(state.catalog.map(c=>setFrom(c.id)))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
-    const colors=['Red','Green','Blue','Purple','Black','Yellow'];
-    return pageHeading('EXPLORE','Card catalog','Find cards by exact cost, crew, power, counter and effect text, then save them to your collection.',`<div class="actions"><button class="button btn-primary" data-view="scan" type="button">◎ Scan card</button><button class="button btn-outline" data-action="open-custom">＋ Manual card</button></div>`)+
-    `<div class="toolbar"><label class="search-box"><span>⌕</span><input id="catalogSearch" type="search" placeholder="Search card name / ID" value="${escapeHtml(state.query)}" aria-label="Search cards" /></label><select id="catalogSet" class="select" aria-label="Filter set"><option value="all">All sets</option>${sets.map(s=>`<option value="${escapeHtml(s)}" ${s===state.set?'selected':''}>${escapeHtml(s)}</option>`).join('')}</select></div>${colorFilterHtml()}
-    ${advancedFilters()}<div class="panel" style="margin-bottom:16px"><h3>English catalog health</h3><p class="hint">${state.loaded?`${fmt(state.catalog.length)} distinct English card IDs loaded · ${fmt(state.catalog.filter(c=>!!c.image).length)} image links supplied · Checked ${escapeHtml(state.catalogLoadedAt||'now')}`:`Catalog unavailable / loading. ${escapeHtml(state.catalogError||'')}`}. This count is not proof that every released card is present; use the official English card list if a scan cannot find a card.</p></div><div class="catalog-info"><span id="catalogCount"></span><span>Source: community-maintained English card catalog; artwork belongs to its owners.</span></div><div id="catalogSelectionTools"></div><div class="catalog-grid" id="catalogGrid"></div><div id="catalogMore" class="text-center" style="padding:24px"></div>`;
+    return pageHeading('EXPLORE','Card catalog',
+      'Find English One Piece TCG cards using independent name, trait and ability searches.',
+      '<div class="actions"><button class="button btn-primary" data-view="scan" type="button">◎ Scan card</button><button class="button btn-outline" data-action="open-custom">＋ Manual card</button></div>')+
+    advancedFilters()+
+    '<div id="catalogFilterSummary" class="catalog-filter-summary" aria-label="Active catalog filters"></div>'+
+    '<div class="catalog-result-header"><strong id="catalogCount" aria-live="polite"></strong>'+
+    '<span>One result per card number · alternate art grouped</span></div>'+
+    '<div id="catalogSelectionTools"></div><div class="catalog-grid" id="catalogGrid"></div>'+
+    '<div id="catalogMore" class="text-center" style="padding:24px"></div>'+
+    `<details class="catalog-health"><summary>English catalog details</summary>
+      <p class="hint">${state.loaded?`\${fmt(state.catalog.length)} distinct English card IDs loaded · \${fmt(state.catalog.filter(c=>!!c.image).length)} image links supplied · Checked \${escapeHtml(state.catalogLoadedAt||'now')}`:`Catalog unavailable / loading. \${escapeHtml(state.catalogError||'')}`}. Completeness depends on the community English card catalog.</p>
+      <p class="hint">Source: community-maintained English card catalog. Artwork belongs to its owners.</p></details>`;
   }
 
   function normalizeEffect(value) {return String(value??'').toLowerCase().replace(/\b(one|two|three|four)\b/g,w=>({one:'1',two:'2',three:'3',four:'4'}[w])).replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ');}
