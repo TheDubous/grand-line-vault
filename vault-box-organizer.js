@@ -35,7 +35,7 @@
   const baseId=value=>String(value||'').trim().toUpperCase().replace(/_R\d+$/,'').replace(/_P\d+$/,'');
   const positive=value=>Number.isSafeInteger(Number(value))&&Number(value)>0?Number(value):0;
   const text=value=>String(value??'').trim();
-  const numberOf=value=>{const n=Number(value);return Number.isFinite(n)&&n>=0?n:null;};
+  const numberOf=value=>{if(value===null||value===undefined||value==='')return null;const n=Number(value);return Number.isFinite(n)&&n>=0?n:null;};
   const cmp=(a,b)=>collator.compare(text(a),text(b));
   const csvEscape=value=>{
     let s=text(value);
