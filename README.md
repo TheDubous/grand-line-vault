@@ -1,3 +1,10 @@
+# Grand Line Vault v1.5.0 — Cardmarket & Price Analytics (review candidate)
+
+- Read-only Price Analytics view: physical inventory and box estimates, standard-print deck estimates, exact-printing search, individual prices, 14-calendar-day median and change, historical charts, EUR/CZK with dated FX when available.
+- Uses the existing public catalog provider optcg-data-limitless, whose daily EUR data links to Cardmarket product pages. Not a direct Cardmarket API integration; source mapping, terms and browser availability must be confirmed before production deployment. Missing, ambiguous, conflicting, or mismatched printing/name prices are excluded, not replaced with base-card prices. Historical gaps remain gaps; median shows observation count. Estimates are partial and not guaranteed sale proceeds.
+- Refresh on entering pricing view (at most hourly) and on demand; data stays in memory; no private card data is sent to price or FX providers. No Supabase migration, schema change, collection write, scanner change, or change to card IDs/names. No deployment until review and tests.
+- Run `node tests/vault-pricing-v150.cjs` for pricing regression tests. No 1.5.2/1.5.3/1.5.4 work is included.
+
 # Grand Line Vault v1.4.9.1 — Physical box dividers by exact category
 
 - **Fix the observed DON!! Cost 0–1 mixing:** with Sort by DON!! cost (ascending or descending) and automatic grouping, each distinct cost gets its own section: DON!! COST 0, DON!! COST 1, DON!! COST 2, etc. Unknown cost has its own section at the end.
