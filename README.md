@@ -1,3 +1,14 @@
+# Grand Line Vault v1.4.7 — Vault Box Organizer
+
+- Added a new **Vault · Box Organizer** view and **Organize** action on each storage location. No migration or cloud write is required.
+- Read-only physical sorting proposals for each box by: printed card code, exact printing ID, card name, DON!! cost ascending/descending, expansion, card color, rarity, type, first trait, owned number of copies, and existing slot.
+- Optional grouping by set/color/cost/rarity/type/trait, with suggested divider capacity (25/50/100/200 physical copies). Groups stay contiguous; an existing stack/record is not split across dividers. Every record gets a suggested position S01-001, etc.
+- On-device temporary checkmarks to track which piles have been physically sorted. Preview shows 60 records at a time; export CSV, copy codes/positions, and A4 printing cover the complete selected box. Print and CSV do NOT overwrite current stored slot labels.
+- Fixed duplicate Name/ID, Set and Color filters in Deck Builder's card pool by reusing the existing single organized filter panel.
+- Protected scanner/OCR: no changes to camera, scanning, focus, image processing or confirmation. No changes to authentication, Supabase database schema, existing collection data or cloud-writing routines.
+- Cardmarket pricing and verified alternate-art price mapping are **not implemented**. Public display requires separate rights review, source mapping and daily price history; no fabricated valuations are shown.
+- New pure helper `vault-box-organizer.js` and tests exercise all sorting modes, grouping, CSV spreadsheet safety and read-only inventory behavior.
+
 # Grand Line Vault v1.4.6 — cleaner card catalog search
 
 - Keep **three independent Catalog searches**: card name / ID, Traits / Crews (complete printed tags), and printed Effect / Trigger text. All active fields combine (AND). The previous confusion between Alabasta as a trait vs Alabasta appearing in an ability is now explained beside the fields.

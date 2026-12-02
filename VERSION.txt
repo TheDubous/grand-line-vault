@@ -1,1 +1,1 @@
-Grand Line Vault 1.4.6 — separated Catalog search fields, organized filters, active chips and accurate grouped ownership.
+Grand Line Vault 1.4.7 — Vault physical sorting, read-only print/CSV plans, safer Deck Builder search controls.
