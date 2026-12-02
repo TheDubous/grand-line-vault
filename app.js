@@ -1943,7 +1943,7 @@ function scanVariantControls(id,options){
       if(total>MAX_QTY) {toast('Too many copies in one record.',true); return false;}
       // Existing physical record names are authoritative. Adding more copies
       // must never silently replace a saved Zoro with another catalog name.
-      target.qty=total; target.updatedAt=dateNow(); target.name=target.name||entry.name||target.cardId;
+      target.qty=total; target.updatedAt=dateNow(); // Existing name stays exactly unchanged.
       state.data.entries=state.data.entries.filter(e=>e.id!==entry.id);
     } else {
       const idx=state.data.entries.findIndex(e=>e.id===entry.id);
