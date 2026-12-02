@@ -104,18 +104,20 @@
       // A grouping method creates contiguous physical sections, with the
       // selected sort applied *inside* each section (not scattered groups).
       if(group!=='none'){
-        const groupOrder=group==='cost'?(a.cost===null&&b.cost===null?0:a.cost===null?1:b.cost===null?-1:a.cost-b.cost):cmp(valueOf(a,group),valueOf(b,group));
+        const groupOrder=group==='cost'?(a.cost===null&&b.cost===null?0:a.cost===null?1:b.cost===null?-1:(sort==='cost-desc'?b.cost-a.cost:a.cost-b.cost)):cmp(valueOf(a,group),valueOf(b,group));
         if(groupOrder)return groupOrder;
       }
       const order=compareSorted(a,b);
-      return descending&&sort!=='cost-desc'&&sort!=='qty-desc'?-order:order;
+      // Reverse always works; unknown costs stay at the end in both directions.
+      if(descending&&sort.startsWith('cost-')&&(a.cost===null)!==(b.cost===null))return order;
+      return descending?-order:order;
     });
     const sections=[];
     let section=null;
     for(const row of rows){
       const label=group==='none'?'':valueOf(row,group);
       if(!section||section.groupKey!==label||(section.copies+row.qty>capacity&&section.rows.length>0)){
-        section={number:sections.length+1,id:'S'+String(sections.length+1).padStart(2,'0'),groupKey:label,label:label||'Mixed cards',copies:0,rows:[]};
+        section={number:sections.length+1,id:'S'+String(sections.length+1).padStart(2,'0'),groupKey:label,label:label||'Section '+(sections.length+1),copies:0,rows:[]};
         sections.push(section);
       }
       const position=section.id+'-'+String(section.rows.length+1).padStart(3,'0');
