@@ -36,6 +36,7 @@ const noop=()=>{};
 let persistCalls=0,renderCalls=0;
 const ctx={
   window:{CardIdentity:Identity},
+  SOURCE:'https://test.local/source.json',SOURCE_BACKUP:'https://test.local/backup.json',SOURCE_FALLBACK:'https://test.local/fallback.json',
   state:{data:null,catalog:[],catalogVariants:[],loaded:false,catalogError:'',catalogIdentityWarnings:0},
   safeId,validId,qtyValue,uid:()=> 'generated-id',
   MAX_QTY:999999,DEFAULT_LOCATION_ID:'unsorted',
