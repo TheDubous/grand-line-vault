@@ -1,3 +1,12 @@
+# Grand Line Vault v1.4.8.1 — minimal text-only physical box dividers
+
+- Cut-out physical divider cards and small insert labels now show **only the divider ID (S01, S02...) and the sorting category**, never card pictures, quantities, ownership, or printed-image warnings.
+- Meaningful labels adapt to the selected sort/group: **DON!! COST 1**, **RED**, **SET OP01**, **CODE EB01-024 - EB05-028**, and similarly name, rarity, type, trait or current position. If grouping is disabled, a section identifies the sort range it actually holds.
+- The on-screen Vault Organizer and CSV now use the same meaningful section labels instead of generic Section 1/2 names.
+- **Card artwork remains visible inside the Vault app and optionally on detailed sorting sheets**, not on the physical dividers or labels. A dividers-only export does not download any card images.
+- A4 cut-out sizes, PDF printing at 100%, sorting formats, exported PDF/CSV, inventory, database, OCR and iPhone camera behavior remain unchanged.
+- No Supabase migration, schema change, cloud mutation or scanner modification.
+
 # Grand Line Vault v1.4.8 — Card artwork and box PDF print pack
 
 - **Vault Box Organizer** sorting rows show small public card-art thumbnails (lazy-loaded). Alternate printing art is used when the exact variant is available in the catalog; otherwise the row clearly flags representative base art. Missing images display a placeholder without dropping card IDs.
