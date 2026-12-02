@@ -45,7 +45,7 @@ const grouped=V.buildPlan(original,catalog,{sort:'name',group:'set',capacity:25}
 assert.deepEqual(grouped.sections.map(s=>s.label),['EB01','OP01','OP02','ST21']);
 assert.equal(grouped.sections[1].rows.length,2);
 const divided=V.buildPlan(original,catalog,{sort:'code',capacity:5});
-assert.equal(divided.sections.length,3,'five-copy dividers not supported: should fallback 50');
+assert.equal(divided.sections.length,1,'unsupported capacity must fall back to 50');
 assert.equal(divided.capacity,50);
 const short=V.buildPlan(original,catalog,{sort:'name',capacity:25});
 assert.equal(short.sections.length,1);
