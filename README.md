@@ -1,3 +1,11 @@
+# Grand Line Vault v1.4.4 — JPG visual polish
+
+- Removes Grand Line Vault branding from the JPG pixels (both former header and footer); the on-screen app branding is unchanged.
+- Groups the Leader artwork, card code, name and physical ownership note in one compact white panel.
+- Moves the MAIN DECK / MISSING CARDS section heading and divider farther down. It cannot overlap the Leader code.
+- Retains existing partial-deck and missing-card JPG export features and all inventory, Supabase and OCR behavior.
+- Adds a JPG rendering regression checking branded text is not painted and Leader code/section spacing stays separate.
+
 # Grand Line Vault v1.4.3 — Deck JPG Export
 
 Deck Builder now has **↓ Deck JPG**. The modal previews and downloads a clean, high-resolution JPG with the Leader, card images, quantity badges (x4 etc.) and **card IDs below each card**. The order matches the visible Deck Builder list (DON!! cost, then card ID). The image includes the deck name and discreet Grand Line Vault branding.
