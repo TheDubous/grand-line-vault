@@ -1,1 +1,1 @@
-Grand Line Vault 1.5.0.1 — scanner status and exact artwork selection fixes.
+Grand Line Vault 1.5.0.2 — exact artwork previews and printing details.
