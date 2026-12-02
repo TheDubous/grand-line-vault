@@ -101,7 +101,7 @@
   }
   async function loadArt(sections,opts,progress){
     const images=new Map();
-    if(!opts.images)return images;
+    if(!opts.images||opts.format==='labels')return images;
     const rows=sections.flatMap(s=>s.rows).filter(r=>r.image);
     const unique=[...new Map(rows.map(r=>[r.cardId,r.image])).entries()];
     let next=0,finished=0;
@@ -146,9 +146,11 @@
     if(opts.ranges)doc.text(fit(doc,first.baseId+(first.baseId===last.baseId?'':'  -  '+last.baseId),w-11,9),x+5.5,y+33);
     if(opts.quantities)doc.text(section.copies+' physical copies  /  '+section.rows.length+' records',x+5.5,y+41);
     const maxY=y+h-7;
-    const thumbnails=opts.images?section.rows.filter(r=>art.get(r.cardId)).slice(0,3):[];
+    const thumbnails=opts.images?section.rows.filter(r=>art.get(r.cardId)).slice(0,opts.style==='large'?3:2):[];
     if(thumbnails.length){
-      const ht=Math.min(opts.style==='large'?44:35,maxY-y-48),tw=ht*0.71;
+      // Never cross a cut line on narrow dividers.
+      const ht=Math.min(opts.style==='large'?44:35,maxY-y-48,
+        (w-12-(thumbnails.length-1)*3)/thumbnails.length/0.71),tw=ht*0.71;
       thumbnails.forEach((r,i)=>{
         const tx=x+6+i*(tw+3);
         doc.addImage(art.get(r.cardId),'JPEG',tx,y+47,tw,ht,undefined,'FAST');
