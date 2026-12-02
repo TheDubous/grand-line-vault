@@ -1761,8 +1761,9 @@ function scanVariantControls(id,options){
 
 
   // PDF generation uses only a read-only sorting-plan snapshot in memory.
-  let vaultPdfUrl='',vaultPdfBusy=false;
+  let vaultPdfUrl='',vaultPdfBusy=false,vaultPdfToken=0;
   function releaseVaultPdf(){
+    vaultPdfToken++; // prevent a previously started PDF from populating a new dialog
     if(vaultPdfUrl){URL.revokeObjectURL(vaultPdfUrl);vaultPdfUrl='';}
   }
   function vaultPdfDialog(){
@@ -1812,16 +1813,17 @@ function scanVariantControls(id,options){
     const status=get('vaultPdfProgress'),button=get('vaultPdfCreate');
     vaultPdfBusy=true;if(button)button.disabled=true;
     releaseVaultPdf();
+    const request=vaultPdfToken;
     for(const id of ['vaultPdfDownload','vaultPdfOpen']){const link=get(id);if(link)link.hidden=true;}
     if(status)status.textContent='Preparing PDF pages…';
     try{
       const result=await window.VaultPrintPack.createPdf(plan,box.name,opts,progress=>{
         const target=document.getElementById('vaultPdfProgress');
-        if(!target)return;
+        if(!target||request!==vaultPdfToken)return;
         if(progress.stage==='art')target.textContent='Preparing artwork '+progress.done+'/'+progress.total+'…';
         if(progress.stage==='complete')target.textContent='Finishing PDF…';
       });
-      if(!document.getElementById('vaultPdfDownload'))return; // dialog closed while generating
+      if(request!==vaultPdfToken||!document.getElementById('vaultPdfDownload'))return; // dialog changed while generating
       vaultPdfUrl=URL.createObjectURL(result.blob);
       for(const id of ['vaultPdfDownload','vaultPdfOpen']){
         const link=get(id);if(!link)continue;
@@ -1832,6 +1834,7 @@ function scanVariantControls(id,options){
         (result.artMissing?' · '+result.artMissing+' artworks unavailable (card codes remain visible)':'');
       toast('PDF generated. Use Download PDF or Open PDF on iPhone.');
     }catch(error){
+      if(request!==vaultPdfToken)return;
       if(status)status.textContent='PDF creation failed: '+(error.message||String(error));
       toast('PDF creation failed: '+(error.message||String(error)),true);
     }finally{
