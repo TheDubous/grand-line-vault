@@ -1,1 +1,1 @@
-Grand Line Vault 1.4.7 — Vault physical sorting, read-only print/CSV plans, safer Deck Builder search controls.
+Grand Line Vault 1.4.8 — illustrated Vault organizer and downloadable A4 cut-out PDF dividers, labels and sorting sheets.
