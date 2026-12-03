@@ -1578,11 +1578,11 @@ function scanVariantControls(id,options){
         (t.error?'<p class="intel-warning">Feed unavailable: '+escapeHtml(t.error)+'</p>':'')+'</section>';
   }
   function intelMissingHtml(ref){
-    const I=engine(),inventory=planningInventory(),missing=I.availability(ref,inventory).missing;
-    if(!missing.length)return '<p class="intel-success">All 50 main-deck copies are available after other reservations.</p>';
+    const I=engine(),inventory=planningInventory(),references=intelAllRefs(),missing=I.availability(ref,inventory).missing;
+    if(!missing.length)return '<p class="intel-success">All selected main-deck copies are available after other reservations.</p>';
     const parts=missing.map(item=>{
       const original=baseCatalogCard(item.cardId);
-      const candidates=I.alternatives(item.cardId,ref,{catalog:state.catalog,inventory,cap:3,references:state.intel.feed});
+      const candidates=I.alternatives(item.cardId,ref,{catalog:state.catalog,inventory,cap:3,references});
       return '<div class="intel-missing"><div class="intel-missing-head"><strong>'+
         item.missing+'× '+escapeHtml(original?.name||item.cardId)+'</strong><small>'+escapeHtml(item.cardId)+' · Have '+item.owned+'/'+item.required+'</small></div>'+
         (candidates.length?candidates.map(x=>'<div class="intel-suggestion"><div><strong>'+escapeHtml(x.name)+'</strong>'+
@@ -1610,14 +1610,14 @@ function scanVariantControls(id,options){
     const changeText=changes.length?'<div class="intel-changes"><h3>Proposed substitutions</h3>'+
       changes.map(x=>'<p><strong>'+x.qty+'× '+escapeHtml(x.from)+' → '+escapeHtml(x.to)+'</strong> · '+x.score+'/100 fit · '+escapeHtml(x.confidence||'Experimental')+
       '<br><small>'+escapeHtml((x.why||[]).join('; '))+'</small></p>').join('')+'</div>':'';
-    const upgrades=I.upgradeIdeas(draft,{catalog:state.catalog,inventory,cap:5,references:state.intel.feed});
+    const upgrades=I.upgradeIdeas(draft,{catalog:state.catalog,inventory,cap:5,references:intelAllRefs()});
     const upgradesHtml=upgrades.length?'<div class="intel-upgrades"><h3>Try a flex-slot experiment</h3>'+
       '<p class="hint">Heuristic ideas, not demonstrated tournament improvements. One owned card is substituted at a time.</p>'+
       upgrades.map(x=>'<div class="intel-suggestion"><div><strong>'+escapeHtml(x.from)+' → '+escapeHtml(x.to)+'</strong>'+
         '<small>'+x.score+'/100 similarity · '+escapeHtml(x.confidence)+'</small>'+
         '<small>'+escapeHtml(x.why.slice(0,2).join(' · '))+'</small></div>'+
         '<button class="button btn-outline tiny" type="button" data-action="intel-swap" data-from="'+escapeHtml(x.from)+'" data-to="'+escapeHtml(x.to)+'">Try swap</button></div>').join('')+'</div>':'';
-    const summary='<div class="intel-summary"><span><strong>'+exact.counts.ownedCopies+'/50</strong>reference available</span>'+
+    const summary='<div class="intel-summary"><span><strong>'+exact.counts.ownedCopies+'/'+exact.counts.needed+'</strong>reference available</span>'+
       '<span><strong>'+exact.counts.missingCopies+'</strong>missing copies</span>'+
       '<span><strong>'+available.ownedCopies+'/'+total+'</strong>preview available</span>'+
       '<span><strong>'+draftCheck.errors.length+'</strong>validation errors</span></div>';
@@ -1641,7 +1641,7 @@ function scanVariantControls(id,options){
       '<button class="button btn-outline small" data-action="intel-export" type="button" '+(total!==50||status.errors.length?'disabled':'')+'>Export OPTCGSim</button>'+
       '<button class="button btn-ghost small" data-action="intel-reset-preview" type="button">Reset preview</button></div>'+
       changeText+
-      '<h3>Original list: missing cards & alternatives</h3>'+intelMissingHtml(ref)+
+      '<h3>Reference: missing selected cards & alternatives</h3>'+intelMissingHtml(ref)+
       '<h3>Other potential upgrades</h3>'+upgradesHtml+
       '<details class="intel-full-list"><summary>Show '+total+'-card preview list</summary><div class="intel-list">'+
       draft.cards.slice().sort((a,b)=>a.cardId.localeCompare(b.cardId)).map(x=>{
@@ -1660,6 +1660,7 @@ function scanVariantControls(id,options){
       '<p class="hint">Paste an OPTCGSim / Limitless text list (Leader + exactly 50 main-deck cards). A manually imported list is not labeled tournament-proven, even when you enter a link.</p>'+
       '<form data-form="intel-import"><div class="form-fields">'+
       '<label>Deck title<input class="field" name="name" maxlength="100" placeholder="My reference build"></label>'+
+      '<p class="hint">Browse <a href="https://onepiecetopdecks.com/" target="_blank" rel="noopener noreferrer">One Piece Top Decks</a>, <a href="https://egmanevents.com/one-piece" target="_blank" rel="noopener noreferrer">Egman Events</a>, <a href="https://www.optcg.one/" target="_blank" rel="noopener noreferrer">OPTCG.ONE</a> or <a href="https://gumgum.gg/" target="_blank" rel="noopener noreferrer">GumGum</a> and paste a list you are permitted to use. Imported references remain in this session unless explicitly saved as a deck.</p>'+
       '<label>Source URL (optional)<input class="field" name="sourceUrl" type="url" placeholder="https://..."></label>'+
       '<label>Decklist<textarea name="list" rows="6" required placeholder="1xOP05-002&#10;4xOP05-015&#10;... (50 main-deck cards)"></textarea></label>'+
       '<button class="button btn-primary" type="submit">Analyze imported deck</button></div></form>'+
@@ -2316,7 +2317,7 @@ function scanVariantControls(id,options){
     if(action==='intel-owned'||action==='intel-experiment'){
       const reference=state.intel.ref;if(!reference)return;
       const mode=action==='intel-owned'?'balanced':'experimental';
-      const proposal=engine().generateOwned(reference,{catalog:state.catalog,inventory:planningInventory(),mode,references:state.intel.feed});
+      const proposal=engine().generateOwned(reference,{catalog:state.catalog,inventory:planningInventory(),mode,references:intelAllRefs()});
       state.intel.draft=proposal.draft;
       state.intel.mode=action==='intel-owned'?'owned':'experimental';
       state.intel.changes=proposal.changes||[];
@@ -2540,7 +2541,7 @@ function scanVariantControls(id,options){
       if(name)parsed.name=name;
       const url=String(f.get('sourceUrl')||'').trim();
       if(url&&/^https:\/\/[^\s]+$/i.test(url))parsed.url=url.slice(0,650);
-      parsed.id='personal-'+uid();parsed.source='User imported · unverified';
+      parsed.id='personal-'+uid();parsed.source='User imported · unverified';parsed.format='casual';state.intel.manualRefs.push(parsed);
       state.intel.ref=parsed;state.intel.draft=null;state.intel.changes=[];state.intel.mode='exact';
       state.intel.loaded=true;render();toast('Imported list analyzed. No inventory changes made.');return;
     }
