@@ -1,1 +1,1 @@
-Grand Line Vault 1.5.0.2 — exact artwork previews and printing details.
+Grand Line Vault 1.5.5 — reservation-aware Deck Builder & Intelligence.
