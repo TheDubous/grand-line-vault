@@ -17,7 +17,7 @@ const weights={balanced:{'Searcher':3,'Card draw':3,'Blocker':2,'2000 counter':2
 function profile(c,leader,style){const roles=I.roles(c),w=weights[style]||weights.balanced,traits=(c.types||[]).map(x=>x.toLowerCase()),fx=String(leader.effect||'').toLowerCase(),shared=(leader.types||[]).filter(x=>traits.includes(x.toLowerCase()));const mentions=traits.filter(x=>fx.includes(x));const name=String(leader.name||'').toLowerCase();const explicit=name&&String(c.effect||'').toLowerCase().includes(name);return {score:[...roles].reduce((n,r)=>n+(w[r]||0),0)+shared.length*3+mentions.length*5+(explicit?5:0),roles:[...roles],shared,mentions};}
 function styleScore(d,map,style){return d.cards.reduce((n,r)=>{const c=map.get(base(r.cardId));return n+(c?profile(c,map.get(d.leaderId)||{},style).score*r.qty:0);},0);}
 function rank(refs,{catalog=[],inventory=[],price=()=>null,mode='collection',style='balanced',format='all',legal='all',leader='all',maxMissing=99}={}){
- const own=I.ownedMap(inventory),map=I.catalogMap(catalog),priceCache=new Map(),rows=[];
+ const own=I.ownedMap(inventory),map=I.catalogMap(catalog),priceCache=new Map(),profileCache=new Map(),rows=[];
  for(const ref of refs){
   if(leader==='owned'&&!own.get(ref.leaderId)||leader==='missing-leader'&&own.get(ref.leaderId)||!['all','owned','missing-leader'].includes(leader)&&leader!==ref.leaderId)continue;
   if(format!=='all'&&!(ref.formats||[ref.format]).some(f=>formatOf(f)===format))continue;
@@ -26,7 +26,7 @@ function rank(refs,{catalog=[],inventory=[],price=()=>null,mode='collection',sty
   const leaderOwned=own.get(ref.leaderId)||0;if(!leaderOwned)missing.push({id:ref.leaderId,qty:1});
   const shortage=missing.reduce((n,x)=>n+x.qty,0);if(shortage>maxMissing)continue;
   let cost=0,unpriced=0;for(const x of missing){if(!priceCache.has(x.id))priceCache.set(x.id,price(x.id));const v=priceCache.get(x.id)?.value;if(typeof v==='number'&&Number.isFinite(v)&&v>0)cost+=v*x.qty;else unpriced+=x.qty;}
-  rows.push({ref,coverage:{ownedCopies,leaderOwned,missingCopies:50-ownedCopies,coverage:ownedCopies*2},shortage,cost,unpriced,style:styleScore(ref,map,style)});
+  rows.push({ref,coverage:{ownedCopies,leaderOwned,missingCopies:50-ownedCopies,coverage:ownedCopies*2},shortage,cost,unpriced,style:ref.cards.reduce((sum,r)=>{const key=ref.leaderId+'|'+r.cardId;if(!profileCache.has(key)){const card=map.get(r.cardId);profileCache.set(key,card?profile(card,map.get(ref.leaderId)||{},style).score:0);}return sum+profileCache.get(key)*r.qty;},0)});
  }
  const newest=(a,b)=>String(b.ref.eventDate).localeCompare(String(a.ref.eventDate));
  return rows.sort((a,b)=>{if(mode==='budget'){const x=Number(a.unpriced>0)-Number(b.unpriced>0);if(x)return x;if(!a.unpriced&&!b.unpriced&&a.cost!==b.cost)return a.cost-b.cost;}if(mode==='recent'){const x=newest(a,b);if(x)return x;}if(mode==='style'&&a.style!==b.style)return b.style-a.style;return a.shortage-b.shortage||b.style-a.style||newest(a,b)||a.ref.id.localeCompare(b.ref.id);});
