@@ -37,7 +37,7 @@ function rank(refs,{catalog=[],inventory=[],price=()=>null,mode='collection',sty
  for(const ref of refs){
   if(leader==='owned'&&!own.get(ref.leaderId)||leader==='missing-leader'&&own.get(ref.leaderId)||!['all','owned','missing-leader'].includes(leader)&&leader!==ref.leaderId)continue;
   if(format!=='all'&&!(ref.formats||[ref.format]).some(f=>formatOf(f)===format))continue;
-  const check=legal==='all'?null:legality(ref,catalog);if(check){if(legal==='standard-screened'){const r=rotation(ref,map);if(check.state!=='screened'||r.rotated.length||r.unknown.length)continue;}else if(legal==='rotation-conflict'){if(!rotation(ref,map).rotated.length)continue;}else if(check.state!==legal)continue;}
+  const check=legal==='all'?null:legality(ref,map);if(check){if(legal==='standard-screened'){const r=rotation(ref,map);if(check.state!=='screened'||r.rotated.length||r.unknown.length)continue;}else if(legal==='rotation-conflict'){if(!rotation(ref,map).rotated.length)continue;}else if(check.state!==legal)continue;}
   const missing=[];let ownedCopies=0;for(const c of ref.cards){const have=Math.min(c.qty,own.get(c.cardId)||0);ownedCopies+=have;if(have<c.qty)missing.push({id:c.cardId,qty:c.qty-have});}
   const leaderOwned=own.get(ref.leaderId)||0;if(!leaderOwned)missing.push({id:ref.leaderId,qty:1});
   const shortage=missing.reduce((n,x)=>n+x.qty,0);if(shortage>maxMissing)continue;
