@@ -1,3 +1,12 @@
+# Grand Line Vault v1.5.6 — Advanced Deck Intelligence
+
+- Select every base Leader in the loaded English catalog, search by name, ID or color, and generate a local heuristic draft even without tournament references. Missing-copy filter defaults to Any; ownership and reservations stay distinct.
+- Collection, budget, recency and playstyle ranking. Budget uses existing opt-in EUR median estimates with complete prices ranked before partial/unpriced ones. Balanced, aggressive and control are heuristic role/trait profiles, not empirical win-rate predictors.
+- Historical source-format filters (Standard, Extra, casual, unknown) and restriction screening from the official 2026-11-27 English ban snapshot. Includes a separate 2026–27 Standard block screen (blocks 2–5, X and official exceptions updated 2026-11-20); generation can use that screened pool. Not a complete release/event eligibility checker; source format unknown remains unknown. Review snapshots before each event and after rule changes.
+- Daily bounded Limitless sync: four pages of 50 events and up to 40 standings requests/run, all submitted valid lists, persistent backlog and historical archive, identical lists deduplicated with source appearances retained. Live growth depends on API availability and rate limits. No guaranteed 1,000–5,000 lists.
+- Saved complete decks and session imports are separate personal sources. Curated third-party sources can be added to data/approved-deck-references.json with reuse permission, URL and 50-card list; no automated scraping or unauthorized redistribution. No additional external provider has been verified for automated ingestion yet.
+- Experimental drafts use only known compatible card IDs, enforce four-copy limit and current known bans/pairs, may remain incomplete when using only owned copies. No automatic inventory or deck changes; only explicit Save creates a new unreserved virtual deck. No migration or scanner change.
+
 # Grand Line Vault v1.5.5 — Deck Builder & Intelligence
 
 - Collection completion report distinguishes physically owned, available after other virtual deck reservations, physically missing, and reservation conflicts, including the Leader. Unfilled draft slots are separate from missing known cards.

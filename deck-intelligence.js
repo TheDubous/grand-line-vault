@@ -14,7 +14,7 @@
   const CARD_CATEGORIES=new Set(['Character','Event','Stage']);
   const COLOR_NAMES=['Red','Green','Blue','Purple','Black','Yellow'];
   function colors(c){return String(c?.colors||'').split(/\s*\/\s*/).map(x=>x.toLowerCase().trim()).filter(Boolean);}
-  function catalogMap(catalog){return new Map((catalog||[]).map(c=>[norm(c.id),c]));}
+  function catalogMap(catalog){if(catalog instanceof Map)return catalog;return new Map((catalog||[]).map(c=>[norm(c.id),c]));}
   function ownedMap(inventory){const map=new Map();for(const e of (inventory||[])){const id=norm(e.cardId),qty=Number(e.qty);if(ID.test(id)&&Number.isInteger(qty)&&qty>0)map.set(id,(map.get(id)||0)+qty);}return map;}
   function normalize(ref){
     if(!ref||typeof ref!=='object')return null;
@@ -149,6 +149,7 @@
     const own=ownedMap(inventory),inList=new Map((basis?.cards||ref.cards).map(x=>[x.cardId,x.qty]));
     const results=[];
     const peers=references.filter(x=>x.leaderId===ref.leaderId&&Array.isArray(x.cards)&&x.sourceType==='tournament');
+    const peerCounts=new Map();for(const peer of peers){for(const id of new Set(peer.cards.map(x=>x.cardId)))peerCounts.set(id,(peerCounts.get(id)||0)+1);}
     for(const c of map.values()){
       const id=norm(c.id);
       if(id===cardId||!CARD_CATEGORIES.has(c.category)||c.category!==needed.category)continue;
@@ -157,7 +158,7 @@
       const available=Math.min(4-already,(strictOwned?(own.get(id)||0)-already:4-already));
       if(available<=0)continue;
       const fit=confidence(needed,c);
-      const appearances=peers.filter(x=>x.cards.some(line=>line.cardId===id)).length;
+      const appearances=peerCounts.get(id)||0;
       const evidence=peers.length>=3?Math.round(8*appearances/peers.length):0;
       const why=fit.reasons.slice();
       if(peers.length>=3&&appearances)why.push('Used in '+appearances+'/'+peers.length+' sampled tournament lists with this Leader');
