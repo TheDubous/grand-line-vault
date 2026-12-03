@@ -17,7 +17,7 @@ function node(key){
 const doc={hidden:false,querySelector:node,querySelectorAll(){return[]},addEventListener(){},
  createElement(tag){return node('created-'+tag);},body:{appendChild(){}}};
 const ctx={console,crypto:require('node:crypto').webcrypto,document:doc,
- window:{addEventListener(){},scrollTo(){},matchMedia(){return{matches:false}}},
+ window:{DeckPlanning:require('../deck-planning.js'),addEventListener(){},scrollTo(){},matchMedia(){return{matches:false}}},
  navigator:{onLine:true},localStorage:{getItem:k=>store[k]||null,setItem:(k,v)=>store[k]=v},
  setTimeout,clearTimeout,setInterval(){},Intl,Date,Map,Set,URL,JSON,Math,Number,String,Object,Array,Blob};
 vm.createContext(ctx);vm.runInContext(source,ctx);
