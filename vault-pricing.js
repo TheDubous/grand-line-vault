@@ -128,5 +128,6 @@ if(typeof document!=='undefined'){
  document.addEventListener('submit',e=>{if(e.target.id!=='vaultPriceFilter')return;e.preventDefault();const f=new FormData(e.target);query=String(f.get('query')||'');onlyOwned=f.has('owned');sort=String(f.get('sort')||'value');paint();});
  setInterval(()=>{if(attempt&&document.getElementById('vaultPriceAnalytics')&&!document.hidden)refresh();},3600000);
 }
-return {prepare,match,median14,change14,valuation,deckRows,mount};
+function deckPrice(cardId){if(!feed)return null;const p=match(feed,{cardId:base(cardId)}),m=median14(p,feed.updatedAt);return m.value===null?null:{value:m.value,date:feed.updatedAt,count:m.count};}
+return {prepare,match,median14,change14,valuation,deckRows,mount,deckPrice};
 });
