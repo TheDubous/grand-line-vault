@@ -1,8 +1,8 @@
 {
   "name": "Grand Line Vault — One Piece TCG Storage",
   "short_name": "Grand Line Vault",
-  "description": "Grand Line Vault 1.5.0.2 — exact artwork previews and printing selection",
-  "start_url": "./?v=1.5.0.2",
+  "description": "Grand Line Vault 1.5.5 — Deck Builder & Intelligence",
+  "start_url": "./?v=1.5.5",
   "scope": "./",
   "display": "standalone",
   "background_color": "#fcf9f5",
