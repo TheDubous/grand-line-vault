@@ -115,7 +115,7 @@
   const SCANNER_BOX_KEY = 'grand-line-vault-last-box-v1';
   const SCANNER_AUTO_KEY = 'grand-line-vault-auto-enabled';
   const scanner = {stream:null,worker:null,workerLoading:null,scriptLoading:null,busy:false,session:0,lastLocationId:(localStorage.getItem(SCANNER_BOX_KEY)||'box-1'),lastSlot:'',saved:0,lastSavedLabel:'', autoEnabled:localStorage.getItem(SCANNER_AUTO_KEY)!=='off', autoPaused:false, autoTimer:null, scanToken:0, autoHistory:[], autoCandidateKey:'', autoCandidateSeenAt:0, autoCandidateHits:0, autoAttempt:0, autoIgnoreId:'', autoClearFrames:0, facing:'environment', resumeAfterVisibility:false, resumingCamera:false, cameraStarting:false, beforeModalScroll:0, cameraDeviceId:'', cameraDevices:[], cameraGeneration:0, cameraInfo:'', focusInfo:'', zoomSupport:null, zoomValue:1, dialogOpen:false, matchId:'', nameCandidates:[], detectedName:''};
-  const state = {view:'dashboard', data:loadData(), catalog:[], catalogVariants:[], loaded:false, catalogError:'', catalogLoadedAt:null, catalogIdentityWarnings:0, query:'', color:'all', colors:new Set(), set:'all', perPage:48, inventoryQuery:'', inventoryLocation:'all', bulkInventoryIds:new Set(), bulkCatalogIds:new Set(), deckAvailability:'all', deckValidOnly:false, vaultBoxId:'', vaultSort:'code', vaultGroup:'none', vaultDescending:false, vaultPageSize:60, vaultChecked:new Set(), deckMobileTab:'pool', deckPickOpen:false, deckPick:{deckId:'',checked:new Set()}, activeDeckId:'', intel:{feed:[],loaded:false,error:'',ref:null,draft:null,changes:[],mode:'exact',leaderFilter:'all',maxMissing:99,playstyle:'balanced',display:20,rankMode:'collection',formatFilter:'all',legalFilter:'all',leaderQuery:'',manualRefs:[],ownedOnlyBuild:true}, filters: {effect:'',effectMode:'all',effectTarget:'both',trait:'',traitMode:'any',category:'all',rarity:'all',attribute:'all',counter:'all',powerMin:'',powerMax:'',costs:new Set(),ownedOnly:false,sort:'id',hideVariants:false}};
+  const state = {view:'dashboard', data:loadData(), catalog:[], catalogVariants:[], loaded:false, catalogError:'', catalogLoadedAt:null, catalogIdentityWarnings:0, query:'', color:'all', colors:new Set(), set:'all', perPage:48, inventoryQuery:'', inventoryLocation:'all', bulkInventoryIds:new Set(), bulkCatalogIds:new Set(), deckAvailability:'all', deckValidOnly:false, vaultBoxId:'', vaultSort:'code', vaultGroup:'none', vaultDescending:false, vaultPageSize:60, vaultChecked:new Set(), deckMobileTab:'pool', deckPickOpen:false, deckPick:{deckId:'',checked:new Set()}, activeDeckId:'', intel:{feed:[],loaded:false,error:'',ref:null,draft:null,changes:[],mode:'exact',leaderFilter:'all',maxMissing:99,playstyle:'balanced',display:20,rankMode:'collection',formatFilter:'all',legalFilter:'all',leaderQuery:'',manualRefs:[],ownedOnlyBuild:true,standardOnlyBuild:false}, filters: {effect:'',effectMode:'all',effectTarget:'both',trait:'',traitMode:'any',category:'all',rarity:'all',attribute:'all',counter:'all',powerMin:'',powerMax:'',costs:new Set(),ownedOnly:false,sort:'id',hideVariants:false}};
   const CLOUD_KEY = 'grand-line-vault-cloud-settings-v1';
 
   // v1.2: Supabase is the only editable source; localStorage is read-only cache.
@@ -1539,13 +1539,13 @@ function scanVariantControls(id,options){
     const select=(id,label,values,current)=>'<label>'+label+'<select class="select" id="'+id+'">'+values.map(([k,v])=>'<option value="'+k+'" '+(current===k?'selected':'')+'>'+v+'</option>').join('')+'</select></label>';
     return select('intelRankMode','Rank by',[['collection','Collection fit'],['budget','Completion cost (EUR)'],['recent','Newest references'],['style','Playstyle fit']],t.rankMode)+
       select('intelFormat','Source format',[['all','All formats / historical'],['standard','Standard (source tag)'],['extra','Extra (source tag)'],['casual','Casual / personal'],['unknown','Unknown']],t.formatFilter)+
-      select('intelLegal','Restriction screening',[['all','All'],['screened','No known conflicts'],['conflict','Known conflicts'],['unknown','Unknown cards']],t.legalFilter)+
+      select('intelLegal','Restriction screening',[['all','All'],['screened','No known ban / structure conflicts'],['standard-screened','Standard pool screened (2026–27)'],['rotation-conflict','Rotated Standard cards'],['conflict','Known ban / structure conflicts'],['unknown','Unknown cards']],t.legalFilter)+
       select('intelPlaystyle','Playstyle',[['balanced','Balanced'],['aggressive','Aggressive'],['control','Control']],t.playstyle)+
       '<button class="button btn-outline small" data-action="intel-reload" type="button">Refresh local feed</button>'+
       '<button class="button btn-outline small" data-view="pricing" type="button">Load prices for budget ranking</button>'+
-      '<p class="hint">Budget ranking puts complete price estimates first; unknown prices are not zero. Restriction snapshot '+window.AdvancedIntel.restrictionDate+'; rotation and event eligibility must be checked separately. <a href="'+window.AdvancedIntel.restrictionSource+'" target="_blank" rel="noopener noreferrer">Official restrictions</a></p>'+
+      '<p class="hint">Budget ranking puts complete price estimates first; unknown prices are not zero. Restriction snapshot '+window.AdvancedIntel.restrictionDate+'; Standard screening uses catalog block numbers and exceptions; release and event eligibility still require checking. <a href="'+window.AdvancedIntel.restrictionSource+'" target="_blank" rel="noopener noreferrer">Official restrictions</a> · <a href="'+window.AdvancedIntel.blockSource+'" target="_blank" rel="noopener noreferrer">Block updates</a></p>'+
       '<button type="button" class="button btn-primary small" data-action="intel-generate" '+(!/^(?:OP|ST|EB|PRB|P-)/.test(t.leaderFilter)?'disabled':'')+'>Generate experimental deck for selected Leader</button>'+
-      '<label><input id="intelOwnedBuild" type="checkbox" '+(t.ownedOnlyBuild?'checked':'')+'> Use only available copies when generating</label>';
+      '<label><input id="intelOwnedBuild" type="checkbox" '+(t.ownedOnlyBuild?'checked':'')+'> Use only available copies when generating</label><label><input id="intelStandardBuild" type="checkbox" '+(t.standardOnlyBuild?'checked':'')+'> Generate for screened Standard pool (2026–27)</label>';
   }
   function intelReferenceList(){
     const t=state.intel,ranked=intelRanked(),list=ranked.slice(0,t.display);
@@ -1601,7 +1601,7 @@ function scanVariantControls(id,options){
     const leaderNotice=!exact.counts.leaderOwned?'<p class="intel-warning"><strong>Leader unavailable:</strong> '+escapeHtml(intelShortageLabel(exact.counts))+'. You can still save a virtual deck now and obtain a Leader or release its reservation later.</p>':'';
     const inventory=planningInventory(),status=I.guard(draft,state.catalog),draftCheck=I.guard(draft,state.catalog,false),available=I.availability(draft,inventory);
     const total=draft.cards.reduce((sum,c)=>sum+c.qty,0);
-    const restrictionErrors=window.AdvancedIntel.restrictions(draft);draftCheck.errors=[...new Set([...draftCheck.errors,...restrictionErrors])];status.errors=[...new Set([...status.errors,...restrictionErrors])];
+    const restrictionErrors=window.AdvancedIntel.restrictions(draft);if(ref.targetFormat==='standard'){const r=window.AdvancedIntel.rotation(draft,I.catalogMap(state.catalog));if(r.rotated.length||r.unknown.length)restrictionErrors.push('Standard block conflict or unknown: '+[...r.rotated,...r.unknown].join(', '));}draftCheck.errors=[...new Set([...draftCheck.errors,...restrictionErrors])];status.errors=[...new Set([...status.errors,...restrictionErrors])];
     const sourceLabel=ref.sourceType==='experimental'?'EXPERIMENTAL · heuristic, not tournament-tested':ref.sourceType==='tournament'?'Tournament reference':'Personal / approved reference (performance unverified)';
     const changes=t.changes||[];
     const reservedOverlap=draft.cards.filter(c=>reservedTotal(c.cardId)>0).length;
@@ -1626,7 +1626,7 @@ function scanVariantControls(id,options){
       '<p class="hint">'+escapeHtml(ref.leaderId)+' · '+escapeHtml(ref.event||ref.source)+
       (ref.placing?' · Place #'+ref.placing:'')+' '+referenceSource+'</p></div>'+
       '<button class="button btn-ghost small" type="button" data-action="intel-clear">Close</button></div>'+summary+
-      leaderNotice+(ref.explanation?'<p class="hint">'+escapeHtml(ref.explanation)+'</p>':'')+(ref.appearances?.length?'<details><summary>'+ref.appearances.length+' source appearances</summary>'+ref.appearances.map(a=>'<p>'+escapeHtml(a.source||'')+' · '+escapeHtml(a.event||'')+' · '+escapeHtml(a.eventDate||'')+((a.url||'').startsWith('https://')?' <a href="'+escapeHtml(a.url)+'" target="_blank" rel="noopener noreferrer">Source</a>':'')+'</p>').join('')+'</details>':'')+
+      leaderNotice+(ref.explanation?'<p class="hint">'+escapeHtml(ref.explanation)+(ref.targetFormat==='standard'?' · Screened Standard pool (2026–27)':'')+'</p>':'')+(ref.appearances?.length?'<details><summary>'+ref.appearances.length+' source appearances</summary>'+ref.appearances.map(a=>'<p>'+escapeHtml(a.source||'')+' · '+escapeHtml(a.event||'')+' · '+escapeHtml(a.eventDate||'')+((a.url||'').startsWith('https://')?' <a href="'+escapeHtml(a.url)+'" target="_blank" rel="noopener noreferrer">Source</a>':'')+'</p>').join('')+'</details>':'')+
       '<div class="intel-actions"><button class="button btn-outline small" type="button" data-action="intel-exact">Exact reference</button>'+
       '<button class="button btn-primary small" type="button" data-action="intel-owned">Build from owned cards</button>'+
       '<button class="button btn-outline small" type="button" data-action="intel-experiment">Experimental owned build</button></div>'+
@@ -2306,7 +2306,7 @@ function scanVariantControls(id,options){
       if(!ref){toast('This source deck is not currently available.',true);return;}
       state.intel.ref=ref;state.intel.draft=null;state.intel.mode='exact';state.intel.changes=[];render();return;
     }
-    if(action==='intel-generate'){try{const t=state.intel,ref=window.AdvancedIntel.generate(t.leaderFilter,{catalog:state.catalog,inventory:planningInventory(),style:t.playstyle,ownedOnly:t.ownedOnlyBuild});t.ref=ref;t.draft=null;t.mode='experimental';t.changes=[];render();}catch(e){toast(e.message,true);}return;}
+    if(action==='intel-generate'){try{const t=state.intel,ref=window.AdvancedIntel.generate(t.leaderFilter,{catalog:state.catalog,inventory:planningInventory(),style:t.playstyle,ownedOnly:t.ownedOnlyBuild,standardOnly:t.standardOnlyBuild});t.ref=ref;t.draft=null;t.mode='experimental';t.changes=[];render();}catch(e){toast(e.message,true);}return;}
     if(action==='intel-reload'){loadDeckIntelligence();return;}
     if(action==='intel-more'){state.intel.display+=20;render();return;}
     if(action==='intel-clear'){state.intel.ref=null;state.intel.draft=null;render();return;}
@@ -2339,7 +2339,7 @@ function scanVariantControls(id,options){
     if(action==='intel-export'||action==='intel-save'){
       if(!state.intel.ref)return;
       const I=engine(),draft=state.intel.draft||state.intel.ref,check=I.guard(draft,state.catalog,action==='intel-export');
-      check.errors=[...new Set([...check.errors,...window.AdvancedIntel.restrictions(draft)])];
+      check.errors=[...new Set([...check.errors,...window.AdvancedIntel.restrictions(draft)])];if(state.intel.ref.targetFormat==='standard'){const r=window.AdvancedIntel.rotation(draft,I.catalogMap(state.catalog));if(r.rotated.length||r.unknown.length)check.errors.push('Standard block conflict or unknown: '+[...r.rotated,...r.unknown].join(', '));}
       if(draft.cards.reduce((n,c)=>n+c.qty,0)>50){toast('Main deck exceeds 50 cards.',true);return;}
       if(check.errors.length){toast(check.errors.join(' · '),true);return;}
       if(action==='intel-export'){
@@ -2729,6 +2729,7 @@ function scanVariantControls(id,options){
       paintInventory();return;
     }
     if(['intelRankMode','intelFormat','intelLegal','intelPlaystyle'].includes(e.target.id)){const keys={intelRankMode:'rankMode',intelFormat:'formatFilter',intelLegal:'legalFilter',intelPlaystyle:'playstyle'};state.intel[keys[e.target.id]]=e.target.value;state.intel.display=20;render();return;}
+    if(e.target.id==='intelStandardBuild'){state.intel.standardOnlyBuild=e.target.checked;return;}
     if(e.target.id==='intelOwnedBuild'){state.intel.ownedOnlyBuild=e.target.checked;return;}
     if(e.target.id==='intelLeaderFilter'){state.intel.leaderFilter=e.target.value;state.intel.display=20;render();return;}
     if(e.target.id==='intelMissingFilter'){state.intel.maxMissing=Number(e.target.value);state.intel.display=20;render();return;}
@@ -2837,7 +2838,7 @@ function scanVariantControls(id,options){
     const full=records.map(c=>({
       id:safeId(c.id||c.card_id),name:window.CardIdentity?.catalogName(c.id||c.card_id,c.name)||String(c.name||''),rarity:String(c.rarity||c.category||''),
       colors:Array.isArray(c.colors)?c.colors.join(' / '):String(c.colors||''),
-      category:String(c.category||''),set:String(c.set||''),
+      category:String(c.category||''),set:String(c.set||''),block:c.block??null,
       cost:c.cost===null||c.cost===undefined||c.cost===''?null:Number(c.cost),
       power:c.power===null||c.power===undefined||c.power===''?null:Number(c.power),
       counter:c.counter===null||c.counter===undefined||c.counter===''?null:Number(c.counter),
