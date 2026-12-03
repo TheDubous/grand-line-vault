@@ -139,13 +139,13 @@
     const cardW=Math.floor((width-2*margin-gap*(columns-1))/columns);
     const artH=Math.round(cardW*1.395),tileH=artH+89,rowH=tileH+27;
     // Leave ample space between the Leader's code and the MAIN DECK heading.
-    const gridY=748,rows=Math.ceil(model.cards.length/columns);
+    const gridY=710,rows=Math.ceil(model.cards.length/columns);
     const height=gridY+Math.max(1,rows)*rowH+64;
     const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
     const ctx=canvas.getContext('2d',{alpha:false});
     if(!ctx)throw new Error('Your browser cannot create a JPG preview.');
-    ctx.fillStyle='#f6f7f9';ctx.fillRect(0,0,width,height);
-    ctx.fillStyle='#161c26';ctx.fillRect(0,0,width,12);
+    ctx.fillStyle='#ffffff';ctx.fillRect(0,0,width,height);
+    ctx.fillStyle='#d5dce5';ctx.fillRect(0,0,width,4);
     ctx.textBaseline='alphabetic';ctx.textAlign='left';
 
     // Exported images are unbranded. Only the user's deck name is the title.
