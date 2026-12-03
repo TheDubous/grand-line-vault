@@ -1,3 +1,11 @@
+# Grand Line Vault v1.5.5 — Deck Builder & Intelligence
+
+- Collection completion report distinguishes physically owned, available after other virtual deck reservations, physically missing, and reservation conflicts, including the Leader. Unfilled draft slots are separate from missing known cards.
+- Recommendation ranking and substitutions use available copies, including alternate-art/reprint families. Missing thresholds count the Leader. Save incomplete adaptations as new unreserved drafts; only full structurally valid recommendations export to OPTCGSim. Historical tournament sources are unchanged; official legality still needs verification.
+- Missing-copy wanted list and indicative 14-day median EUR completion cost for standard printings. First explicitly load prices in Cardmarket prices; incomplete price coverage, snapshot date and unfilled slots are labeled. No shipping, condition or direct live listing quote.
+- Prepare deck deducts other virtual reservations and lists the actual physical printing, box and slot; allocation is a suggestion, not a physical reservation. JPG maintains full/missing modes, clean unbranded design, card codes and deck-builder order.
+- No database migrations, no automatic changes to existing deck plans or physical records, no scanner/OCR changes. No 1.5.2–1.5.4 work. The proposed 1.5.0.3 scanner timeout is deferred.
+
 # Grand Line Vault v1.5.0.2 — Exact printing previews
 
 - Inventory and dashboard thumbnails, detail and hover previews retain the exact stored printing ID. No substitution of base artwork when a variant is selected.
