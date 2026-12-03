@@ -1,9 +1,9 @@
-/* Grand Line Vault v1.5.5 — scanner feedback and exact artwork picker; iPhone scanning, verified variants and navigation fixes.
+/* Grand Line Vault v1.5.6 — scanner feedback and exact artwork picker; iPhone scanning, verified variants and navigation fixes.
    Existing collections migrated by 01-CREATE-AND-MIGRATE.sql. */
 (() => {
   'use strict';
 
-  const APP_VERSION = '1.5.5';
+  const APP_VERSION = '1.5.6';
   const KEY = 'grand-line-vault-v1';
   const SOURCE = 'https://cdn.jsdelivr.net/gh/michalkiral/optcg-data-limitless@main/data/index/cards_by_id.json';
   const SOURCE_BACKUP = 'https://raw.githubusercontent.com/michalkiral/optcg-data-limitless/main/data/index/cards_by_id.json';
@@ -115,7 +115,7 @@
   const SCANNER_BOX_KEY = 'grand-line-vault-last-box-v1';
   const SCANNER_AUTO_KEY = 'grand-line-vault-auto-enabled';
   const scanner = {stream:null,worker:null,workerLoading:null,scriptLoading:null,busy:false,session:0,lastLocationId:(localStorage.getItem(SCANNER_BOX_KEY)||'box-1'),lastSlot:'',saved:0,lastSavedLabel:'', autoEnabled:localStorage.getItem(SCANNER_AUTO_KEY)!=='off', autoPaused:false, autoTimer:null, scanToken:0, autoHistory:[], autoCandidateKey:'', autoCandidateSeenAt:0, autoCandidateHits:0, autoAttempt:0, autoIgnoreId:'', autoClearFrames:0, facing:'environment', resumeAfterVisibility:false, resumingCamera:false, cameraStarting:false, beforeModalScroll:0, cameraDeviceId:'', cameraDevices:[], cameraGeneration:0, cameraInfo:'', focusInfo:'', zoomSupport:null, zoomValue:1, dialogOpen:false, matchId:'', nameCandidates:[], detectedName:''};
-  const state = {view:'dashboard', data:loadData(), catalog:[], catalogVariants:[], loaded:false, catalogError:'', catalogLoadedAt:null, catalogIdentityWarnings:0, query:'', color:'all', colors:new Set(), set:'all', perPage:48, inventoryQuery:'', inventoryLocation:'all', bulkInventoryIds:new Set(), bulkCatalogIds:new Set(), deckAvailability:'all', deckValidOnly:false, vaultBoxId:'', vaultSort:'code', vaultGroup:'none', vaultDescending:false, vaultPageSize:60, vaultChecked:new Set(), deckMobileTab:'pool', deckPickOpen:false, deckPick:{deckId:'',checked:new Set()}, activeDeckId:'', intel:{feed:[],loaded:false,error:'',ref:null,draft:null,changes:[],mode:'exact',leaderFilter:'all',maxMissing:10,playstyle:'balanced',display:20}, filters: {effect:'',effectMode:'all',effectTarget:'both',trait:'',traitMode:'any',category:'all',rarity:'all',attribute:'all',counter:'all',powerMin:'',powerMax:'',costs:new Set(),ownedOnly:false,sort:'id',hideVariants:false}};
+  const state = {view:'dashboard', data:loadData(), catalog:[], catalogVariants:[], loaded:false, catalogError:'', catalogLoadedAt:null, catalogIdentityWarnings:0, query:'', color:'all', colors:new Set(), set:'all', perPage:48, inventoryQuery:'', inventoryLocation:'all', bulkInventoryIds:new Set(), bulkCatalogIds:new Set(), deckAvailability:'all', deckValidOnly:false, vaultBoxId:'', vaultSort:'code', vaultGroup:'none', vaultDescending:false, vaultPageSize:60, vaultChecked:new Set(), deckMobileTab:'pool', deckPickOpen:false, deckPick:{deckId:'',checked:new Set()}, activeDeckId:'', intel:{feed:[],loaded:false,error:'',ref:null,draft:null,changes:[],mode:'exact',leaderFilter:'all',maxMissing:99,playstyle:'balanced',display:20,rankMode:'collection',formatFilter:'all',legalFilter:'all',leaderQuery:'',manualRefs:[],ownedOnlyBuild:true}, filters: {effect:'',effectMode:'all',effectTarget:'both',trait:'',traitMode:'any',category:'all',rarity:'all',attribute:'all',counter:'all',powerMin:'',powerMax:'',costs:new Set(),ownedOnly:false,sort:'id',hideVariants:false}};
   const CLOUD_KEY = 'grand-line-vault-cloud-settings-v1';
 
   // v1.2: Supabase is the only editable source; localStorage is read-only cache.
@@ -1503,27 +1503,26 @@ function scanVariantControls(id,options){
   async function loadDeckIntelligence(){
     state.intel.error='';
     try{
-      const response=await fetch('data/recommended-decks.json?v=1.4.0',{cache:'no-store'});
+      const response=await fetch('data/recommended-decks.json?v=1.5.6',{cache:'no-store'});
       if(!response.ok)throw Error('Feed HTTP '+response.status);
       const data=await response.json();
       if(!Array.isArray(data.decks))throw Error('Invalid deck feed');
-      state.intel.feed=data.decks.map(d=>engine().normalize(d)).filter(Boolean);
+      state.intel.feed=window.AdvancedIntel.dedupe(data.decks);
       state.intel.generatedAt=data.generatedAt||'';
-    }catch(err){state.intel.error=String(err.message||err);state.intel.feed=[];}
+    }catch(err){state.intel.error=String(err.message||err);}
     finally{state.intel.loaded=true;if(state.view==='intelligence')render();}
   }
+  function intelAllRefs(){
+    const saved=state.data.decks.map(d=>({...d,id:'saved-ref-'+d.id,source:'Your saved decks',sourceType:'manual',format:'casual',eventDate:''}));
+    return window.AdvancedIntel.dedupe([...state.intel.feed,...state.intel.manualRefs,...saved]);
+  }
+  function intelLeaders(){
+    const t=state.intel,q=t.leaderQuery.trim().toLowerCase();
+    return window.AdvancedIntel.leaders(state.catalog,intelAllRefs()).filter(c=>!q||(c.id+' '+c.name+' '+c.colors).toLowerCase().includes(q)||c.id===t.leaderFilter);
+  }
   function intelRanked(){
-    const I=engine(),t=state.intel,inventory=planningInventory(),own=I.ownedMap(inventory);
-    return t.feed.map(ref=>({ref,coverage:I.availability(ref,inventory)}))
-      .filter(row=>{
-        if(t.leaderFilter==='owned'&&!own.get(row.ref.leaderId))return false;
-        if(t.leaderFilter==='missing-leader'&&own.get(row.ref.leaderId))return false;
-        if(t.leaderFilter!=='all'&&t.leaderFilter!=='owned'&&t.leaderFilter!=='missing-leader'&&row.ref.leaderId!==t.leaderFilter)return false;
-        return t.maxMissing===99||row.coverage.missingCopies+(row.coverage.leaderOwned?0:1)<=t.maxMissing;
-      }).sort((a,b)=>(a.coverage.missingCopies+(a.coverage.leaderOwned?0:1))-(b.coverage.missingCopies+(b.coverage.leaderOwned?0:1))||
-        b.coverage.coverage-a.coverage.coverage||
-        Date.parse(b.ref.eventDate||0)-Date.parse(a.ref.eventDate||0)||
-        (a.ref.placing||999)-(b.ref.placing||999));
+    const t=state.intel;
+    return window.AdvancedIntel.rank(intelAllRefs(),{catalog:state.catalog,inventory:planningInventory(),price:id=>window.VaultPricing?.deckPrice(id),mode:t.rankMode,style:t.playstyle,format:t.formatFilter,legal:t.legalFilter,leader:t.leaderFilter,maxMissing:t.maxMissing});
   }
   function intelTotals(ref){
     const counts=engine().availability(ref,planningInventory());
@@ -1536,33 +1535,45 @@ function scanVariantControls(id,options){
     return missing===0?'Only the Leader is missing':
       'Leader + '+missing+' main-deck '+(missing===1?'copy':'copies')+' missing';
   }
+  function intelAdvancedControls(t){
+    const select=(id,label,values,current)=>'<label>'+label+'<select class="select" id="'+id+'">'+values.map(([k,v])=>'<option value="'+k+'" '+(current===k?'selected':'')+'>'+v+'</option>').join('')+'</select></label>';
+    return select('intelRankMode','Rank by',[['collection','Collection fit'],['budget','Completion cost (EUR)'],['recent','Newest references'],['style','Playstyle fit']],t.rankMode)+
+      select('intelFormat','Source format',[['all','All formats / historical'],['standard','Standard (source tag)'],['extra','Extra (source tag)'],['casual','Casual / personal'],['unknown','Unknown']],t.formatFilter)+
+      select('intelLegal','Restriction screening',[['all','All'],['screened','No known conflicts'],['conflict','Known conflicts'],['unknown','Unknown cards']],t.legalFilter)+
+      select('intelPlaystyle','Playstyle',[['balanced','Balanced'],['aggressive','Aggressive'],['control','Control']],t.playstyle)+
+      '<button class="button btn-outline small" data-action="intel-reload" type="button">Refresh local feed</button>'+
+      '<button class="button btn-outline small" data-view="pricing" type="button">Load prices for budget ranking</button>'+
+      '<p class="hint">Budget ranking puts complete price estimates first; unknown prices are not zero. Restriction snapshot '+window.AdvancedIntel.restrictionDate+'; rotation and event eligibility must be checked separately. <a href="'+window.AdvancedIntel.restrictionSource+'" target="_blank" rel="noopener noreferrer">Official restrictions</a></p>'+
+      '<button type="button" class="button btn-primary small" data-action="intel-generate" '+(!/^(?:OP|ST|EB|PRB|P-)/.test(t.leaderFilter)?'disabled':'')+'>Generate experimental deck for selected Leader</button>'+
+      '<label><input id="intelOwnedBuild" type="checkbox" '+(t.ownedOnlyBuild?'checked':'')+'> Use only available copies when generating</label>';
+  }
   function intelReferenceList(){
     const t=state.intel,ranked=intelRanked(),list=ranked.slice(0,t.display);
-    const results=list.map(({ref,coverage})=>{
+    const results=list.map(({ref,coverage,cost,unpriced})=>{
       const leader=baseCatalogCard(ref.leaderId);
       return '<article class="intel-source-card"><img class="preview-trigger" data-card-preview="'+escapeHtml(ref.leaderId)+'" data-action="card-detail" data-id="'+escapeHtml(ref.leaderId)+'" loading="lazy" src="'+escapeHtml(leader?.image||imageUrl(ref.leaderId))+'" alt="">'+
         '<div class="intel-source-info"><strong>'+escapeHtml(leader?.name||ref.name||ref.leaderId)+'</strong>'+
         '<small>'+escapeHtml(ref.leaderId)+' · '+escapeHtml(ref.event||ref.source)+'</small>'+
         '<small>'+escapeHtml(ref.eventDate?friendlyDate(ref.eventDate):'Date unknown')+
-        (ref.placing?' · Place #'+ref.placing:'')+'</small>'+
+        (ref.placing?' · Place #'+ref.placing:'')+' · '+escapeHtml((ref.formats||[ref.format]).join(', '))+' · '+(ref.appearances?.length||1)+' source appearance(s)</small>'+
         '<div class="intel-progress" role="meter" aria-valuenow="'+coverage.coverage+'" aria-valuemin="0" aria-valuemax="100"><span style="width:'+coverage.coverage+'%"></span></div>'+
-        '<small>'+coverage.ownedCopies+'/50 main cards available · '+escapeHtml(intelShortageLabel(coverage))+'</small></div>'+
+        '<small>'+coverage.ownedCopies+'/50 main cards available · '+escapeHtml(intelShortageLabel(coverage))+'</small><small>'+((unpriced&&unpriced===50-coverage.ownedCopies+(coverage.leaderOwned?0:1))?'Cost unavailable':(unpriced?'Partial €':'Estimated €')+cost.toFixed(2)+(unpriced?' · '+unpriced+' unpriced':'') )+'</small></div>'+
         '<button type="button" class="button btn-outline tiny" data-action="intel-open" data-id="'+escapeHtml(ref.id)+'">Analyze</button></article>';
     }).join('');
-    return '<section class="panel intel-sources"><div class="section-heading"><h2>Tournament references</h2><span class="hint">'+ranked.length+' matching lists</span></div>'+
-      '<div class="toolbar"><label>Leader <select class="select" id="intelLeaderFilter">'+
+    return '<section class="panel intel-sources"><div class="section-heading"><h2>Deck reference library</h2><span class="hint">'+ranked.length+' matching lists</span></div>'+
+      '<form data-form="intel-leader-search" class="toolbar"><label>Find any Leader<input class="field" name="leaderQuery" value="'+escapeHtml(t.leaderQuery)+'" placeholder="Name, ID or color"></label><button class="button btn-outline small" type="submit">Search Leaders</button></form><div class="toolbar"><label>Leader <select class="select" id="intelLeaderFilter">'+
         '<option value="owned" '+(t.leaderFilter==='owned'?'selected':'')+'>Leaders available</option>'+ 
         '<option value="missing-leader" '+(t.leaderFilter==='missing-leader'?'selected':'')+'>Leader unavailable (near buildable)</option>'+
         '<option value="all" '+(t.leaderFilter==='all'?'selected':'')+'>All Leaders</option>'+
-        [...new Set(t.feed.map(x=>x.leaderId))].sort().map(id=>'<option value="'+escapeHtml(id)+'" '+(t.leaderFilter===id?'selected':'')+'>'+escapeHtml(baseCatalogCard(id)?.name||id)+' · '+escapeHtml(id)+'</option>').join('')+
+        intelLeaders().map(c=>'<option value="'+escapeHtml(c.id)+'" '+(t.leaderFilter===c.id?'selected':'')+'>'+escapeHtml(c.name)+' · '+escapeHtml(c.id)+' · '+escapeHtml(c.colors||'')+'</option>').join('')+
         '</select></label>'+
         '<label>Missing available copies (incl. Leader) <select class="select" id="intelMissingFilter">'+
         [0,5,10,25,99].map(n=>'<option value="'+n+'" '+(t.maxMissing===n?'selected':'')+'>'+(n===99?'Any':n===0?'0 (fully available)':'Up to '+n)+'</option>').join('')+
-        '</select></label><button class="button btn-outline small" data-action="intel-reload" type="button">Refresh feed</button></div>'+
+        '</select></label>'+intelAdvancedControls(t)+'</div>'+
         '<p class="hint">'+(t.generatedAt?'Feed updated '+escapeHtml(friendlyDate(t.generatedAt))+'. ':'')+
-        'Results come from the public Limitless tournament API and represent historical events. No live ban-list or win-rate claims are implied.</p>'+
+        'Historical results, approved imports and saved complete decks. Format tags are source-reported. No win-rate or tournament legality guarantee.</p>'+
         (results?'<div class="intel-source-list">'+results+'</div>':
-          empty('♠','No matching tournament lists',t.feed.length?'Try All Leaders or increase the missing-card limit.':'No verified decklists synced yet. Use Import a deck below or run the GitHub refresh workflow.'))+
+          empty('♠','No matching tournament lists','Change filters or choose a catalog Leader and generate an experimental draft.'))+
         (ranked.length>list.length?'<button class="button btn-ghost small" type="button" data-action="intel-more">Show more</button>':'')+
         (t.error?'<p class="intel-warning">Feed unavailable: '+escapeHtml(t.error)+'</p>':'')+'</section>';
   }
@@ -1590,7 +1601,8 @@ function scanVariantControls(id,options){
     const leaderNotice=!exact.counts.leaderOwned?'<p class="intel-warning"><strong>Leader unavailable:</strong> '+escapeHtml(intelShortageLabel(exact.counts))+'. You can still save a virtual deck now and obtain a Leader or release its reservation later.</p>':'';
     const inventory=planningInventory(),status=I.guard(draft,state.catalog),draftCheck=I.guard(draft,state.catalog,false),available=I.availability(draft,inventory);
     const total=draft.cards.reduce((sum,c)=>sum+c.qty,0);
-    const sourceLabel=ref.sourceType==='tournament'?'Tournament reference':'User-imported reference (performance unverified)';
+    const restrictionErrors=window.AdvancedIntel.restrictions(draft);draftCheck.errors=[...new Set([...draftCheck.errors,...restrictionErrors])];status.errors=[...new Set([...status.errors,...restrictionErrors])];
+    const sourceLabel=ref.sourceType==='experimental'?'EXPERIMENTAL · heuristic, not tournament-tested':ref.sourceType==='tournament'?'Tournament reference':'Personal / approved reference (performance unverified)';
     const changes=t.changes||[];
     const reservedOverlap=draft.cards.filter(c=>reservedTotal(c.cardId)>0).length;
     const leader=baseCatalogCard(ref.leaderId);
@@ -1614,7 +1626,7 @@ function scanVariantControls(id,options){
       '<p class="hint">'+escapeHtml(ref.leaderId)+' · '+escapeHtml(ref.event||ref.source)+
       (ref.placing?' · Place #'+ref.placing:'')+' '+referenceSource+'</p></div>'+
       '<button class="button btn-ghost small" type="button" data-action="intel-clear">Close</button></div>'+summary+
-      leaderNotice+
+      leaderNotice+(ref.explanation?'<p class="hint">'+escapeHtml(ref.explanation)+'</p>':'')+(ref.appearances?.length?'<details><summary>'+ref.appearances.length+' source appearances</summary>'+ref.appearances.map(a=>'<p>'+escapeHtml(a.source||'')+' · '+escapeHtml(a.event||'')+' · '+escapeHtml(a.eventDate||'')+((a.url||'').startsWith('https://')?' <a href="'+escapeHtml(a.url)+'" target="_blank" rel="noopener noreferrer">Source</a>':'')+'</p>').join('')+'</details>':'')+
       '<div class="intel-actions"><button class="button btn-outline small" type="button" data-action="intel-exact">Exact reference</button>'+
       '<button class="button btn-primary small" type="button" data-action="intel-owned">Build from owned cards</button>'+
       '<button class="button btn-outline small" type="button" data-action="intel-experiment">Experimental owned build</button></div>'+
@@ -2289,12 +2301,13 @@ function scanVariantControls(id,options){
     }
 
     if(action==='intel-open'){
-      const ref=state.intel.feed.find(x=>x.id===id);
+      const ref=intelAllRefs().find(x=>x.id===id);
       if(!ref){toast('This source deck is not currently available.',true);return;}
       state.intel.ref=ref;state.intel.draft=null;state.intel.mode='exact';state.intel.changes=[];render();return;
     }
+    if(action==='intel-generate'){try{const t=state.intel,ref=window.AdvancedIntel.generate(t.leaderFilter,{catalog:state.catalog,inventory:planningInventory(),style:t.playstyle,ownedOnly:t.ownedOnlyBuild});t.ref=ref;t.draft=null;t.mode='experimental';t.changes=[];render();}catch(e){toast(e.message,true);}return;}
     if(action==='intel-reload'){loadDeckIntelligence();return;}
-    if(action==='intel-more'){state.intel.display=Math.min(180,state.intel.display+20);render();return;}
+    if(action==='intel-more'){state.intel.display+=20;render();return;}
     if(action==='intel-clear'){state.intel.ref=null;state.intel.draft=null;render();return;}
     if(action==='intel-exact'||action==='intel-reset-preview'){
       if(!state.intel.ref)return;
@@ -2325,6 +2338,7 @@ function scanVariantControls(id,options){
     if(action==='intel-export'||action==='intel-save'){
       if(!state.intel.ref)return;
       const I=engine(),draft=state.intel.draft||state.intel.ref,check=I.guard(draft,state.catalog,action==='intel-export');
+      check.errors=[...new Set([...check.errors,...window.AdvancedIntel.restrictions(draft)])];
       if(draft.cards.reduce((n,c)=>n+c.qty,0)>50){toast('Main deck exceeds 50 cards.',true);return;}
       if(check.errors.length){toast(check.errors.join(' · '),true);return;}
       if(action==='intel-export'){
@@ -2518,6 +2532,7 @@ function scanVariantControls(id,options){
     if(['bulk-selected-add','bulk-selected-move','bulk-selected-delete','import-deck','import-inventory-csv','new-deck','rename-deck','scan-add','add-entry','edit-entry','location','bulk'].includes(type)&&!requireCloudEdit())return;
     if(type.startsWith('bulk-selected-')){applySelectedBulk(form);return;}
 
+    if(type==='intel-leader-search'){state.intel.leaderQuery=String(f.get('leaderQuery')||'').slice(0,100);render();return;}
     if(type==='intel-import'){
       const parsed=engine().parseTextDeck(String(f.get('list')||''));
       if(!parsed){toast('Please paste one Leader plus exactly 50 legal-count main-deck cards in OPTCGSim format.',true);return;}
@@ -2712,6 +2727,8 @@ function scanVariantControls(id,options){
       inventoryFilteredRecords().slice(0,MAX_BULK_RECORDS).forEach(r=>e.target.checked?state.bulkInventoryIds.add(r.id):state.bulkInventoryIds.delete(r.id));
       paintInventory();return;
     }
+    if(['intelRankMode','intelFormat','intelLegal','intelPlaystyle'].includes(e.target.id)){const keys={intelRankMode:'rankMode',intelFormat:'formatFilter',intelLegal:'legalFilter',intelPlaystyle:'playstyle'};state.intel[keys[e.target.id]]=e.target.value;state.intel.display=20;render();return;}
+    if(e.target.id==='intelOwnedBuild'){state.intel.ownedOnlyBuild=e.target.checked;return;}
     if(e.target.id==='intelLeaderFilter'){state.intel.leaderFilter=e.target.value;state.intel.display=20;render();return;}
     if(e.target.id==='intelMissingFilter'){state.intel.maxMissing=Number(e.target.value);state.intel.display=20;render();return;}
     if(e.target.id==='catalogSet'){state.set=e.target.value;state.perPage=48;paintFilterResults();}
