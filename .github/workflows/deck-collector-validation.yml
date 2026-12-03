@@ -1,0 +1,30 @@
+name: Live deck collector validation
+on:
+  pull_request:
+    paths:
+      - 'scripts/sync-limitless-op.mjs'
+      - '.github/workflows/deck-collector-validation.yml'
+      - 'advanced-intelligence.js'
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate a bounded live API sample without modifying the repository
+        run: |
+          node --input-type=module <<'JS'
+          import { collect, mergeArchive } from './scripts/sync-limitless-op.mjs';
+          import { readFile } from 'node:fs/promises';
+          const old=JSON.parse(await readFile('data/recommended-decks.json','utf8'));
+          const result=await collect({old:{},pages:2,eventLimit:5});
+          if(!result.decks.length) throw Error('Live collector did not find any complete public lists in its bounded sample');
+          const merged=mergeArchive(old.decks,result.decks);
+          if(merged.length<mergeArchive(old.decks,[]).length) throw Error('Archive regression');
+          console.log(JSON.stringify({newAppearances:result.decks.length,uniqueDecks:merged.length,leaders:new Set(merged.map(d=>d.leaderId)).size,processedEvents:result.processedEvents.length}));
+          JS
