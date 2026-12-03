@@ -889,3 +889,6 @@ a{color:#915575}
 
 /* Exact-printing detail and readable light modal metadata. */
 .card-detail-metadata dt{color:#53657f}.card-detail-metadata dd{color:#27354a}.card-printing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}.card-printing-choice{min-width:0;display:grid;gap:4px;justify-items:center;text-align:center;padding:8px;border:1px solid #d8cbd0;border-radius:9px;background:#fff;color:#27354a;overflow-wrap:anywhere}.card-printing-choice[aria-pressed=true]{border:2px solid #9a5276;background:#f8eaf0}.card-printing-choice img{width:100%;max-width:100px;height:135px;object-fit:contain}.card-printing-choice strong{font-size:11px}.card-printing-choice small{font-size:10px;color:#53657f}
+
+/* Deck completion report */
+.deck-completion{padding:14px;border:1px solid #e0d7dc;border-radius:12px;background:#fff;margin:12px 0;color:#27354a}.deck-completion h3{margin:0 0 10px}.deck-completion-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:7px}.deck-completion-stats span{display:grid;background:#f6f1f4;border-radius:8px;padding:8px;font-size:12px;color:#53657f}.deck-completion-stats strong{font-size:19px;color:#27354a}.deck-completion .data-table{min-width:460px}.deck-completion .table-wrap{overflow:auto}.deck-completion .hint{color:#53657f}

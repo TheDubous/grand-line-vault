@@ -9,7 +9,7 @@
 })(typeof globalThis!=='undefined'?globalThis:this,function(){
   'use strict';
   const ID=/^(?:(?:OP|EB|ST|PRB)\d{1,3}-\d{2,4}|P-\d{2,4})$/;
-  const norm=s=>String(s||'').trim().toUpperCase().replace(/_(?:P|R)\d+$/i,'');
+  const norm=s=>String(s||'').trim().toUpperCase().replace(/(?:_(?:P|R)\d+)+$/i,'');
   const text=s=>String(s||'').toLowerCase();
   const CARD_CATEGORIES=new Set(['Character','Event','Stage']);
   const COLOR_NAMES=['Red','Green','Blue','Purple','Black','Yellow'];
@@ -50,7 +50,7 @@
     if(lines.length>60)return null;
     const cards=[];
     for(const line of lines){
-      const m=/^(\d{1,2})\s*[xX×]?\s*((?:(?:OP|ST|EB|PRB)-?\d{1,3}-\d{2,4}|P-\d{2,4})(?:_p\d+)?)$/i.exec(line);
+      const m=/^(\d{1,2})\s*[xX×]?\s*((?:(?:OP|ST|EB|PRB)-?\d{1,3}-\d{2,4}|P-\d{2,4})(?:(?:_p|_r)\d+)*)$/i.exec(line);
       if(!m)return null;
       cards.push({cardId:norm(m[2]),qty:Number(m[1])});
     }

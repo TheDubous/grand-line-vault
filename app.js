@@ -1,9 +1,9 @@
-/* Grand Line Vault v1.5.0.2 — scanner feedback and exact artwork picker; iPhone scanning, verified variants and navigation fixes.
+/* Grand Line Vault v1.5.5 — scanner feedback and exact artwork picker; iPhone scanning, verified variants and navigation fixes.
    Existing collections migrated by 01-CREATE-AND-MIGRATE.sql. */
 (() => {
   'use strict';
 
-  const APP_VERSION = '1.5.0.2';
+  const APP_VERSION = '1.5.5';
   const KEY = 'grand-line-vault-v1';
   const SOURCE = 'https://cdn.jsdelivr.net/gh/michalkiral/optcg-data-limitless@main/data/index/cards_by_id.json';
   const SOURCE_BACKUP = 'https://raw.githubusercontent.com/michalkiral/optcg-data-limitless/main/data/index/cards_by_id.json';
@@ -971,6 +971,20 @@ function scanVariantControls(id,options){
     <div class="section-heading"><h2>Collection overview</h2><button class="text-button" data-view="inventory" type="button">View all cards →</button></div><div class="columns"><section class="panel"><h3>Latest inventory changes</h3>${latest.length?inventoryTable(latest,true):empty('▤','No cards yet','Use the catalog or import a decklist to add your first cards.',`<button class="button btn-primary" data-action="open-bulk">Import card list</button>`)}</section><section class="panel"><h3>Where your cards are stored</h3><div class="storage-list">${locMarkup}</div><p class="hint">Use Storage locations to create a binder, deck box, trade box, or shelf.</p><div class="actions"><button class="button btn-outline small" data-view="locations" type="button">Manage locations</button><button class="button btn-outline small" data-action="open-bulk" type="button">Import card list</button><button class="button btn-outline small" data-action="import-inventory-csv" type="button">Import CSV</button></div></section></div>`;
   }
 
+  const planner=()=>window.DeckPlanning;
+  const planningInventory=()=>planner().freeInventory(state.data.entries,state.data.decks);
+  const deckPlan=(deck,excludeId=deck?.id)=>planner().analyze(deck,state.data.entries,state.data.decks,{excludeId,price:id=>window.VaultPricing?.deckPrice(id)});
+  function completionHtml(deck,allowExport=false){
+    const p=deckPlan(deck),price=p.estimate===null?'Unavailable':new Intl.NumberFormat('en-IE',{style:'currency',currency:'EUR'}).format(p.estimate);
+    const dated=p.rows.find(r=>r.sourceDate)?.sourceDate;
+    const items=p.rows.filter(r=>r.shortage).map(r=>'<tr><td>'+escapeHtml(baseCatalogCard(r.cardId)?.name||r.cardId)+'<br><small>'+escapeHtml(r.cardId)+(r.leader?' · Leader':'')+'</small></td><td>'+r.qty+'</td><td>'+r.owned+'</td><td>'+r.available+'</td><td>'+r.shortage+'</td><td>'+(r.estimated===null?'—':escapeHtml(r.estimated.toFixed(2)+' €'))+'</td></tr>').join('');
+    return '<section class="deck-completion"><h3>Collection & completion</h3><div class="deck-completion-stats"><span><strong>'+p.ownedMain+'/'+p.total+'</strong> owned main</span><span><strong>'+p.freeMain+'/'+p.total+'</strong> available main</span><span><strong>'+p.missing+'</strong> physically missing</span><span><strong>'+p.conflicts+'</strong> reserved elsewhere</span></div>'+
+      '<p class="hint">Leader: '+(!p.leader?'not selected':p.leader.available?'available':p.leader.owned?'reserved elsewhere':'missing')+' · '+p.unfilled+' unfilled main-deck slots.</p>'+
+      '<p><strong>Estimated completion: '+escapeHtml(price)+'</strong> '+(p.unpriced?' · '+p.unpriced+' needed copies without prices (partial estimate)':'')+'</p>'+
+      '<p class="hint">14-day median of standard printings, including any needed Leader. Reservation conflicts can be resolved by releasing other decks instead of buying copies. '+(dated?'Source date '+escapeHtml(dated)+'.':'Load prices in Cardmarket prices for estimates.')+' Unfilled slots and shipping excluded.</p>'+
+      (items?'<div class="table-wrap"><table class="data-table"><thead><tr><th>Card</th><th>Need</th><th>Own</th><th>Free</th><th>Short</th><th>EUR</th></tr></thead><tbody>'+items+'</tbody></table></div>':'<p class="hint">No shortage among the selected cards.</p>')+
+      '<div class="actions"><button type="button" class="button btn-outline small" data-view="pricing">Cardmarket prices</button>'+(allowExport&&p.shortage?'<button type="button" class="button btn-outline small" data-action="deck-wanted-export">↓ Wanted list</button>':'')+'</div></section>';
+  }
   const deckTotal = d => (d?.cards||[]).reduce((n,c)=>n+c.qty,0);
   const ownedBaseQty = id => state.data.entries.reduce((n,e)=>n+(baseCardId(e.cardId)===baseCardId(id)?e.qty:0),0);
   const selectedDeck = () => state.data.decks.find(d=>d.id===state.activeDeckId) || state.data.decks[0] || null;
@@ -1154,21 +1168,22 @@ function scanVariantControls(id,options){
     const matches=state.data.entries.filter(e=>baseCardId(e.cardId)===baseCardId(id));
     return matches.length?matches.slice(0,3).map(e=>`${e.qty}× ${locationById(e.locationId)?.name||'Unsorted'}${e.slot?` (${e.slot})`:''}`).join(' · ')+(matches.length>3?` · +${matches.length-3} more`:''):'Not owned';
   }
-  const reservedByDeck = (cardId,excludeDeckId='')=>state.data.decks.filter(d=>d.reserved&&d.id!==excludeDeckId).map(d=>({deck:d,qty:d.cards.find(c=>c.cardId===baseCardId(cardId))?.qty||0})).filter(x=>x.qty>0);
+  const reservedByDeck = (cardId,excludeDeckId='')=>state.data.decks.filter(d=>d.reserved&&d.id!==excludeDeckId).map(d=>({deck:d,qty:(baseCardId(d.leaderId)===baseCardId(cardId)?1:0)+d.cards.filter(c=>baseCardId(c.cardId)===baseCardId(cardId)).reduce((n,c)=>n+c.qty,0)})).filter(x=>x.qty>0);
   const reservedTotal = cardId => reservedByDeck(cardId).reduce((n,x)=>n+x.qty,0);
   const freeQty = cardId => Math.max(0,ownedBaseQty(cardId)-reservedTotal(cardId));
+  const availableForDeck=(id,deckId)=>Math.max(0,ownedBaseQty(id)-reservedByDeck(id,deckId).reduce((n,x)=>n+x.qty,0));
   function reservedSummary(cardId){const uses=reservedByDeck(cardId);return uses.length?uses.map(x=>`${x.qty}× ${x.deck.name}`).join(' · '):'No reservations';}
   function deckListHtml(d) {
     if(!d)return '';
     const entries=[...d.cards].sort((a,b)=>(baseCatalogCard(a.cardId)?.cost??100)-(baseCatalogCard(b.cardId)?.cost??100)||a.cardId.localeCompare(b.cardId));
     return entries.length?`<div class="deck-entries">${entries.map(c=>{
-      const card=baseCatalogCard(c.cardId);const owned=ownedBaseQty(c.cardId);
-      return `<div class="deck-row"><img class="preview-trigger" data-card-preview="${escapeHtml(c.cardId)}" data-action="card-detail" data-id="${escapeHtml(c.cardId)}" role="button" tabindex="0" loading="lazy" src="${escapeHtml(card?.image||imageUrl(c.cardId))}" alt=""/><div class="deck-card-name"><strong>${escapeHtml(card?.name||c.cardId)}</strong><small>${escapeHtml(c.cardId)} · Cost ${card?.cost??'—'} · <span class="${owned<c.qty?'deck-missing':''}">${owned} owned / ${c.qty} needed</span><br/><span title="${escapeHtml(physicalLocations(c.cardId))}">${escapeHtml(physicalLocations(c.cardId))}</span>${reservedTotal(c.cardId)?`<br/><span title="${escapeHtml(reservedSummary(c.cardId))}">Reserved: ${reservedTotal(c.cardId)} · Free: ${freeQty(c.cardId)}</span>`:''}</small></div><div class="quantity-ctrl"><button data-action="deck-minus" data-id="${escapeHtml(c.cardId)}" title="Remove one">−</button><strong>${c.qty}</strong><button data-action="deck-plus" data-id="${escapeHtml(c.cardId)}" title="Add one" ${c.qty>=4?'disabled':''}>+</button></div></div>`;
+      const card=baseCatalogCard(c.cardId);const owned=ownedBaseQty(c.cardId),available=availableForDeck(c.cardId,d.id);
+      return `<div class="deck-row"><img class="preview-trigger" data-card-preview="${escapeHtml(c.cardId)}" data-action="card-detail" data-id="${escapeHtml(c.cardId)}" role="button" tabindex="0" loading="lazy" src="${escapeHtml(card?.image||imageUrl(c.cardId))}" alt=""/><div class="deck-card-name"><strong>${escapeHtml(card?.name||c.cardId)}</strong><small>${escapeHtml(c.cardId)} · Cost ${card?.cost??'—'} · <span class="${available<c.qty?'deck-missing':''}">${owned} owned / ${available} available / ${c.qty} needed</span><br/><span title="${escapeHtml(physicalLocations(c.cardId))}">${escapeHtml(physicalLocations(c.cardId))}</span>${reservedTotal(c.cardId)?`<br/><span title="${escapeHtml(reservedSummary(c.cardId))}">Reserved: ${reservedTotal(c.cardId)} · Free: ${freeQty(c.cardId)}</span>`:''}</small></div><div class="quantity-ctrl"><button data-action="deck-minus" data-id="${escapeHtml(c.cardId)}" title="Remove one">−</button><strong>${c.qty}</strong><button data-action="deck-plus" data-id="${escapeHtml(c.cardId)}" title="Add one" ${c.qty>=4?'disabled':''}>+</button></div></div>`;
     }).join('')}</div>`:empty('♠','No cards in this deck yet','Choose a Leader, then add Characters, Events and Stages from the filtered card pool.');
   }
   function reservationWarnings(d){
     if(!d.reserved)return '';
-    const warnings=d.cards.map(c=>({id:c.cardId,requested:reservedTotal(c.cardId),owned:ownedBaseQty(c.cardId)})).filter(x=>x.requested>x.owned);
+    const warnings=planner().requirements(d).map(c=>({id:c.cardId,requested:reservedTotal(c.cardId),owned:ownedBaseQty(c.cardId)})).filter(x=>x.requested>x.owned);
     return warnings.length?`<div class="deck-draft">Reservation conflicts: ${warnings.map(x=>`${escapeHtml(x.id)} (${x.requested} reserved, ${x.owned} owned)`).join(' · ')}. This is a warning, not a block.</div>`:`<div class="deck-valid">Reservations fit your current inventory. Copies remain in their numbered boxes.</div>`;
   }
 
@@ -1191,7 +1206,7 @@ function scanVariantControls(id,options){
   function deckAvailabilityHtml(){
     const selected=state.deckAvailability;
     return '<div class="deck-availability"><label>Show cards <select class="select" id="deckAvailability">'+
-      [['all','All cards'],['owned','Only owned'],['available','Only unreserved / free']].map(item=>
+      [['all','All cards'],['owned','Only owned'],['available','Available for this deck']].map(item=>
         '<option value="'+item[0]+'" '+(selected===item[0]?'selected':'')+'>'+item[1]+'</option>').join('')+
       '</select></label><label class="deck-valid-filter"><input type="checkbox" id="deckValidColors" '+(state.deckValidOnly?'checked':'')+'> Compatible with Leader</label></div>';
   }
@@ -1199,27 +1214,7 @@ function scanVariantControls(id,options){
   // No changes to shared inventory, box locations or reservations.
   function buildDeckPickPlan(deck){
     if(!deck)return {groups:[],missing:[],rows:[]};
-    const requests=[...(deck.leaderId?[{cardId:deck.leaderId,qty:1}]:[]),...deck.cards];
-    const groups=new Map(),missing=[];
-    for(const requirement of requests){
-      let remaining=requirement.qty;
-      const copies=state.data.entries.filter(e=>baseCardId(e.cardId)===baseCardId(requirement.cardId))
-        .sort((a,b)=>(locationById(a.locationId)?.name||'').localeCompare(locationById(b.locationId)?.name||'',undefined,{numeric:true})||a.slot.localeCompare(b.slot));
-      for(const entry of copies){
-        if(remaining<=0)break;
-        const count=Math.min(entry.qty,remaining);remaining-=count;
-        const key=entry.locationId;
-        if(!groups.has(key))groups.set(key,{id:key,name:locationById(key)?.name||'Unsorted',rows:[]});
-        groups.get(key).rows.push({
-          key:requirement.cardId+':'+entry.id,cardId:requirement.cardId,
-          name:baseCatalogCard(requirement.cardId)?.name||entry.name||requirement.cardId,
-          count,slot:entry.slot||''
-        });
-      }
-      if(remaining>0)missing.push({cardId:requirement.cardId,name:baseCatalogCard(requirement.cardId)?.name||requirement.cardId,count:remaining});
-    }
-    const sorted=[...groups.values()].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
-    return {groups:sorted,missing,rows:sorted.flatMap(g=>g.rows)};
+    return planner().pick(deck,state.data.entries,state.data.decks,state.data.locations);
   }
   function prepareDeckPanel(deck){
     if(!state.deckPickOpen||!deck)return '';
@@ -1229,7 +1224,7 @@ function scanVariantControls(id,options){
     const percent=plan.rows.length?Math.round(100*picked/plan.rows.length):0;
     const groups=plan.groups.map(g=>'<section class="pick-box"><h3>▣ '+escapeHtml(g.name)+' <small>'+g.rows.reduce((n,r)=>n+r.count,0)+' copies</small></h3>'+
       g.rows.map(r=>'<label class="pick-row"><input type="checkbox" data-pick-key="'+escapeHtml(r.key)+'" '+(state.deckPick.checked.has(r.key)?'checked':'')+'>'+
-      '<span class="pick-row-name"><strong>'+escapeHtml(r.name)+'</strong><small>'+escapeHtml(r.cardId)+(r.slot?' · '+escapeHtml(r.slot):'')+'</small></span>'+
+      '<span class="pick-row-name"><strong>'+escapeHtml(r.name)+'</strong><small>'+escapeHtml(r.printingId||r.cardId)+(r.slot?' · '+escapeHtml(r.slot):'')+'</small></span>'+
       '<strong>'+r.count+'×</strong></label>').join('')+'</section>').join('');
     const missing=plan.missing.length?'<div class="pick-missing"><strong>Missing physical cards</strong>'+
       plan.missing.map(m=>'<p>'+m.count+'× '+escapeHtml(m.cardId)+' · '+escapeHtml(m.name)+'</p>').join('')+'</div>':'';
@@ -1239,7 +1234,7 @@ function scanVariantControls(id,options){
       '<button class="button btn-ghost small" type="button" data-action="deck-pick-close">Close</button></div></div>'+
       '<div class="pick-progress"><strong id="pickProgressText">'+picked+'/'+plan.rows.length+' locations picked</strong>'+
       '<div class="pick-progress-track"><div id="pickProgressFill" style="width:'+percent+'%"></div></div></div>'+
-      '<p class="hint">Virtual reservations in other decks may overlap. Check available copies before permanently assembling multiple decks.</p>'+
+      '<p class="hint">Other reserved decks are deducted by card family. Box allocation is a suggested pick order, not a physical reservation of a particular copy.</p>'+
       (groups||'<p class="hint">No owned cards for this deck yet.</p>')+missing+'</section>';
   }
   function updatePickProgress(){
@@ -1263,6 +1258,7 @@ function scanVariantControls(id,options){
       ${sum===50&&leader&&!invalidColors?`<div class="deck-valid">✓ Deck has 50 cards and a Leader (check current restrictions before tournaments)</div>`:`<div class="deck-draft">Draft deck · ${leader?'':'Leader needed · '}${sum<50?`${50-sum} cards to fill`:sum>50?`${sum-50} cards over 50`:'50 cards'}${invalidColors?` · ${invalidColors} color-incompatible card types`:''} · Check official bans/restrictions separately</div>`}
       <label class="reservation-switch"><input type="checkbox" id="reserveDeck" ${d.reserved?'checked':''}><strong>Reserve physical copies for this deck</strong><small>Virtual plans do not reserve cards unless enabled. See conflicts below.</small></label>
       ${reservationWarnings(d)}
+      ${completionHtml(d,true)}
       ${deckCostCurve(d)}
       <h3>Main deck <span class="muted">(${sum})</span></h3>${deckListHtml(d)}</section>`:empty('♠','Create your first deck','Decks are saved independently of your collection. Your inventory is never consumed when you add a card to a deck.',`<div class="actions"><button class="button btn-primary" data-action="new-deck">＋ Create deck</button><button class="button btn-outline" data-action="import-deck">↑ Import a plan</button></div>`);
     return pageHeading('DECK WORKSHOP','Deck builder','Build from your collection or the English card catalog. Your decks survive app updates and backups.',`<div class="actions"><button class="button btn-outline" type="button" data-action="import-deck">↑ Import plan</button><button class="button btn-primary" type="button" data-action="new-deck">＋ New deck</button></div>`)+
@@ -1277,7 +1273,7 @@ function scanVariantControls(id,options){
     const base=new Map();for(const c of filteredCatalog()){
       const id=baseCardId(c.id);
       if(state.deckAvailability==='owned'&&ownedBaseQty(id)===0)continue;
-      if(state.deckAvailability==='available'&&freeQty(id)===0)continue;
+      if(state.deckAvailability==='available'&&availableForDeck(id,d.id)===0)continue;
       if(state.deckValidOnly&&d.leaderId&&c.category!=='Leader'&&!validForLeader(c,d.leaderId))continue;
       if(!base.has(id)||c.id===id)base.set(id,c);
     }
@@ -1286,7 +1282,7 @@ function scanVariantControls(id,options){
     document.querySelector('#deckPool').innerHTML=list.length?list.map(c=>{
       const leader=c.category.toLowerCase()==='leader';const qty=d.cards.find(x=>x.cardId===baseCardId(c.id))?.qty||0;
       const allowed=leader?true:validForLeader(c,d.leaderId);
-      return `<div class="deck-pool-card"><img class="preview-trigger" data-card-preview="${escapeHtml(baseCardId(c.id))}" data-action="card-detail" data-id="${escapeHtml(baseCardId(c.id))}" role="button" tabindex="0" loading="lazy" src="${escapeHtml(c.image||imageUrl(c.id))}" alt=""/><div><strong>${escapeHtml(c.name)}</strong><small>${escapeHtml(baseCardId(c.id))} · ${escapeHtml(c.colors)} · ${leader?'Leader':`Cost ${c.cost??'—'}`}<br/>${escapeHtml(c.types.join(' · '))}</small><div class="deck-pool-tools">${leader?`<button class="button btn-outline tiny" data-action="deck-set-leader" data-id="${escapeHtml(baseCardId(c.id))}">${d.leaderId===baseCardId(c.id)?'✓ Leader':'Set leader'}</button>`:`<button class="button btn-primary tiny" data-action="deck-add" data-id="${escapeHtml(baseCardId(c.id))}" ${qty>=4?'disabled':''}>＋ Add (${qty}/4)</button>`}<span title="${escapeHtml(reservedSummary(c.id))}">${ownedBaseQty(c.id)} owned · ${freeQty(c.id)} free${!allowed?' · ⚠ Color warning':''}</span></div></div></div>`;
+      return `<div class="deck-pool-card"><img class="preview-trigger" data-card-preview="${escapeHtml(baseCardId(c.id))}" data-action="card-detail" data-id="${escapeHtml(baseCardId(c.id))}" role="button" tabindex="0" loading="lazy" src="${escapeHtml(c.image||imageUrl(c.id))}" alt=""/><div><strong>${escapeHtml(c.name)}</strong><small>${escapeHtml(baseCardId(c.id))} · ${escapeHtml(c.colors)} · ${leader?'Leader':`Cost ${c.cost??'—'}`}<br/>${escapeHtml(c.types.join(' · '))}</small><div class="deck-pool-tools">${leader?`<button class="button btn-outline tiny" data-action="deck-set-leader" data-id="${escapeHtml(baseCardId(c.id))}">${d.leaderId===baseCardId(c.id)?'✓ Leader':'Set leader'}</button>`:`<button class="button btn-primary tiny" data-action="deck-add" data-id="${escapeHtml(baseCardId(c.id))}" ${qty>=4?'disabled':''}>＋ Add (${qty}/4)</button>`}<span title="${escapeHtml(reservedSummary(c.id))}">${ownedBaseQty(c.id)} owned · ${availableForDeck(c.id,d.id)} available for this deck${!allowed?' · ⚠ Color warning':''}</span></div></div></div>`;
     }).join(''):empty('⌕','No matching cards','Try adjusting your card filters.');
     document.querySelector('#deckPoolMore').innerHTML=cards.length>list.length?`<button class="button btn-outline" data-action="more-cards">Show more (${cards.length-list.length} remaining)</button>`:'';
   }
@@ -1517,20 +1513,20 @@ function scanVariantControls(id,options){
     finally{state.intel.loaded=true;if(state.view==='intelligence')render();}
   }
   function intelRanked(){
-    const I=engine(),t=state.intel,own=I.ownedMap(state.data.entries);
-    return t.feed.map(ref=>({ref,coverage:I.availability(ref,state.data.entries)}))
+    const I=engine(),t=state.intel,inventory=planningInventory(),own=I.ownedMap(inventory);
+    return t.feed.map(ref=>({ref,coverage:I.availability(ref,inventory)}))
       .filter(row=>{
         if(t.leaderFilter==='owned'&&!own.get(row.ref.leaderId))return false;
         if(t.leaderFilter==='missing-leader'&&own.get(row.ref.leaderId))return false;
         if(t.leaderFilter!=='all'&&t.leaderFilter!=='owned'&&t.leaderFilter!=='missing-leader'&&row.ref.leaderId!==t.leaderFilter)return false;
-        return t.maxMissing===99||row.coverage.missingCopies<=t.maxMissing;
+        return t.maxMissing===99||row.coverage.missingCopies+(row.coverage.leaderOwned?0:1)<=t.maxMissing;
       }).sort((a,b)=>(a.coverage.missingCopies+(a.coverage.leaderOwned?0:1))-(b.coverage.missingCopies+(b.coverage.leaderOwned?0:1))||
         b.coverage.coverage-a.coverage.coverage||
         Date.parse(b.ref.eventDate||0)-Date.parse(a.ref.eventDate||0)||
         (a.ref.placing||999)-(b.ref.placing||999));
   }
   function intelTotals(ref){
-    const counts=engine().availability(ref,state.data.entries);
+    const counts=engine().availability(ref,planningInventory());
     const status=engine().guard(ref,state.catalog);
     return {counts,status};
   }
@@ -1550,18 +1546,18 @@ function scanVariantControls(id,options){
         '<small>'+escapeHtml(ref.eventDate?friendlyDate(ref.eventDate):'Date unknown')+
         (ref.placing?' · Place #'+ref.placing:'')+'</small>'+
         '<div class="intel-progress" role="meter" aria-valuenow="'+coverage.coverage+'" aria-valuemin="0" aria-valuemax="100"><span style="width:'+coverage.coverage+'%"></span></div>'+
-        '<small>'+coverage.ownedCopies+'/50 main cards owned · '+escapeHtml(intelShortageLabel(coverage))+'</small></div>'+
+        '<small>'+coverage.ownedCopies+'/50 main cards available · '+escapeHtml(intelShortageLabel(coverage))+'</small></div>'+
         '<button type="button" class="button btn-outline tiny" data-action="intel-open" data-id="'+escapeHtml(ref.id)+'">Analyze</button></article>';
     }).join('');
     return '<section class="panel intel-sources"><div class="section-heading"><h2>Tournament references</h2><span class="hint">'+ranked.length+' matching lists</span></div>'+
       '<div class="toolbar"><label>Leader <select class="select" id="intelLeaderFilter">'+
-        '<option value="owned" '+(t.leaderFilter==='owned'?'selected':'')+'>Leaders I own</option>'+ 
-        '<option value="missing-leader" '+(t.leaderFilter==='missing-leader'?'selected':'')+'>Leader missing (near buildable)</option>'+
+        '<option value="owned" '+(t.leaderFilter==='owned'?'selected':'')+'>Leaders available</option>'+ 
+        '<option value="missing-leader" '+(t.leaderFilter==='missing-leader'?'selected':'')+'>Leader unavailable (near buildable)</option>'+
         '<option value="all" '+(t.leaderFilter==='all'?'selected':'')+'>All Leaders</option>'+
         [...new Set(t.feed.map(x=>x.leaderId))].sort().map(id=>'<option value="'+escapeHtml(id)+'" '+(t.leaderFilter===id?'selected':'')+'>'+escapeHtml(baseCatalogCard(id)?.name||id)+' · '+escapeHtml(id)+'</option>').join('')+
         '</select></label>'+
-        '<label>Missing main-deck copies <select class="select" id="intelMissingFilter">'+
-        [0,5,10,25,99].map(n=>'<option value="'+n+'" '+(t.maxMissing===n?'selected':'')+'>'+(n===99?'Any':n===0?'0 (fully owned)':'Up to '+n)+'</option>').join('')+
+        '<label>Missing available copies (incl. Leader) <select class="select" id="intelMissingFilter">'+
+        [0,5,10,25,99].map(n=>'<option value="'+n+'" '+(t.maxMissing===n?'selected':'')+'>'+(n===99?'Any':n===0?'0 (fully available)':'Up to '+n)+'</option>').join('')+
         '</select></label><button class="button btn-outline small" data-action="intel-reload" type="button">Refresh feed</button></div>'+
         '<p class="hint">'+(t.generatedAt?'Feed updated '+escapeHtml(friendlyDate(t.generatedAt))+'. ':'')+
         'Results come from the public Limitless tournament API and represent historical events. No live ban-list or win-rate claims are implied.</p>'+
@@ -1571,11 +1567,11 @@ function scanVariantControls(id,options){
         (t.error?'<p class="intel-warning">Feed unavailable: '+escapeHtml(t.error)+'</p>':'')+'</section>';
   }
   function intelMissingHtml(ref){
-    const I=engine(),missing=I.availability(ref,state.data.entries).missing;
-    if(!missing.length)return '<p class="intel-success">All 50 main-deck copies are in your inventory.</p>';
-    const parts=missing.slice(0,20).map(item=>{
+    const I=engine(),inventory=planningInventory(),missing=I.availability(ref,inventory).missing;
+    if(!missing.length)return '<p class="intel-success">All 50 main-deck copies are available after other reservations.</p>';
+    const parts=missing.map(item=>{
       const original=baseCatalogCard(item.cardId);
-      const candidates=I.alternatives(item.cardId,ref,{catalog:state.catalog,inventory:state.data.entries,cap:3,references:state.intel.feed});
+      const candidates=I.alternatives(item.cardId,ref,{catalog:state.catalog,inventory,cap:3,references:state.intel.feed});
       return '<div class="intel-missing"><div class="intel-missing-head"><strong>'+
         item.missing+'× '+escapeHtml(original?.name||item.cardId)+'</strong><small>'+escapeHtml(item.cardId)+' · Have '+item.owned+'/'+item.required+'</small></div>'+
         (candidates.length?candidates.map(x=>'<div class="intel-suggestion"><div><strong>'+escapeHtml(x.name)+'</strong>'+
@@ -1591,8 +1587,8 @@ function scanVariantControls(id,options){
     if(!ref)return '<section class="panel intel-analysis">'+empty('♠','Choose a deck','Select a tournament list to see owned cards, missing copies and possible substitutions.')+'</section>';
     const exact=intelTotals(ref);
     const draft=t.draft||ref;
-    const leaderNotice=!exact.counts.leaderOwned?'<p class="intel-warning"><strong>Leader missing:</strong> '+escapeHtml(intelShortageLabel(exact.counts))+'. You can still save a virtual deck now and find the physical Leader later.</p>':'';
-    const status=I.guard(draft,state.catalog),available=I.availability(draft,state.data.entries);
+    const leaderNotice=!exact.counts.leaderOwned?'<p class="intel-warning"><strong>Leader unavailable:</strong> '+escapeHtml(intelShortageLabel(exact.counts))+'. You can still save a virtual deck now and obtain a Leader or release its reservation later.</p>':'';
+    const inventory=planningInventory(),status=I.guard(draft,state.catalog),draftCheck=I.guard(draft,state.catalog,false),available=I.availability(draft,inventory);
     const total=draft.cards.reduce((sum,c)=>sum+c.qty,0);
     const sourceLabel=ref.sourceType==='tournament'?'Tournament reference':'User-imported reference (performance unverified)';
     const changes=t.changes||[];
@@ -1602,17 +1598,17 @@ function scanVariantControls(id,options){
     const changeText=changes.length?'<div class="intel-changes"><h3>Proposed substitutions</h3>'+
       changes.map(x=>'<p><strong>'+x.qty+'× '+escapeHtml(x.from)+' → '+escapeHtml(x.to)+'</strong> · '+x.score+'/100 fit · '+escapeHtml(x.confidence||'Experimental')+
       '<br><small>'+escapeHtml((x.why||[]).join('; '))+'</small></p>').join('')+'</div>':'';
-    const upgrades=I.upgradeIdeas(draft,{catalog:state.catalog,inventory:state.data.entries,cap:5,references:state.intel.feed});
+    const upgrades=I.upgradeIdeas(draft,{catalog:state.catalog,inventory,cap:5,references:state.intel.feed});
     const upgradesHtml=upgrades.length?'<div class="intel-upgrades"><h3>Try a flex-slot experiment</h3>'+
       '<p class="hint">Heuristic ideas, not demonstrated tournament improvements. One owned card is substituted at a time.</p>'+
       upgrades.map(x=>'<div class="intel-suggestion"><div><strong>'+escapeHtml(x.from)+' → '+escapeHtml(x.to)+'</strong>'+
         '<small>'+x.score+'/100 similarity · '+escapeHtml(x.confidence)+'</small>'+
         '<small>'+escapeHtml(x.why.slice(0,2).join(' · '))+'</small></div>'+
         '<button class="button btn-outline tiny" type="button" data-action="intel-swap" data-from="'+escapeHtml(x.from)+'" data-to="'+escapeHtml(x.to)+'">Try swap</button></div>').join('')+'</div>':'';
-    const summary='<div class="intel-summary"><span><strong>'+exact.counts.ownedCopies+'/50</strong>reference owned</span>'+
+    const summary='<div class="intel-summary"><span><strong>'+exact.counts.ownedCopies+'/50</strong>reference available</span>'+
       '<span><strong>'+exact.counts.missingCopies+'</strong>missing copies</span>'+
-      '<span><strong>'+available.ownedCopies+'/'+total+'</strong>preview owned</span>'+
-      '<span><strong>'+status.errors.length+'</strong>validation errors</span></div>';
+      '<span><strong>'+available.ownedCopies+'/'+total+'</strong>preview available</span>'+
+      '<span><strong>'+draftCheck.errors.length+'</strong>validation errors</span></div>';
     return '<section class="panel intel-analysis"><div class="overline">'+escapeHtml(sourceLabel)+'</div>'+
       '<div class="intel-heading"><div><h2>'+escapeHtml(leader?.name||ref.name)+'</h2>'+
       '<p class="hint">'+escapeHtml(ref.leaderId)+' · '+escapeHtml(ref.event||ref.source)+
@@ -1625,10 +1621,11 @@ function scanVariantControls(id,options){
       '<h3>Current preview: '+escapeHtml(t.mode==='exact'?'Original reference':t.mode==='owned'?'Owned-card adaptation':t.mode==='experimental'?'Experimental adaptation':'Custom edited draft')+'</h3>'+
       '<p class="hint">Leader: '+escapeHtml(draft.leaderId)+' · Main deck '+total+'/50 · '+escapeHtml(ref.format==='unknown'?'Format not verified':ref.format)+
       '. No cards are removed from inventory.</p>'+
-      (status.errors.length?'<div class="intel-error">'+status.errors.map(escapeHtml).join(' · ')+'</div>':'')+
+      (draftCheck.errors.length?'<div class="intel-error">'+draftCheck.errors.map(escapeHtml).join(' · ')+'</div>':'')+
       '<p class="intel-warning">'+escapeHtml(status.warnings.slice(-1)[0]||'Official legality requires separate verification')+'</p>'+
-      (reservedOverlap?'<p class="intel-warning">Some cards are reserved in existing decks ('+reservedOverlap+' card IDs). Owned quantities include reserved copies; check availability before assembling multiple decks.</p>':'')+
-      '<div class="intel-draft-actions"><button class="button btn-primary small" data-action="intel-save" type="button" '+(total!==50||status.errors.length?'disabled':'')+'>Save as new deck</button>'+
+      (reservedOverlap?'<p class="intel-warning">Some cards are reserved in existing decks ('+reservedOverlap+' card IDs). Recommendations deduct reservations from other decks. Physical ownership is shown separately below.</p>':'')+
+      completionHtml(draft,false)+
+      '<div class="intel-draft-actions"><button class="button btn-primary small" data-action="intel-save" type="button" '+(total>50||draftCheck.errors.length?'disabled':'')+'>'+(total===50?'Save as new deck':'Save as draft ('+total+'/50)')+'</button>'+
       '<button class="button btn-outline small" data-action="intel-export" type="button" '+(total!==50||status.errors.length?'disabled':'')+'>Export OPTCGSim</button>'+
       '<button class="button btn-ghost small" data-action="intel-reset-preview" type="button">Reset preview</button></div>'+
       changeText+
@@ -1637,8 +1634,8 @@ function scanVariantControls(id,options){
       '<details class="intel-full-list"><summary>Show '+total+'-card preview list</summary><div class="intel-list">'+
       draft.cards.slice().sort((a,b)=>a.cardId.localeCompare(b.cardId)).map(x=>{
         const card=baseCatalogCard(x.cardId);
-        const have=I.ownedMap(state.data.entries).get(x.cardId)||0;
-        return '<div><span>'+x.qty+'× '+escapeHtml(card?.name||x.cardId)+' <small>'+escapeHtml(x.cardId)+'</small></span><small>'+Math.min(x.qty,have)+'/'+x.qty+' owned</small></div>';
+        const have=I.ownedMap(inventory).get(x.cardId)||0;
+        return '<div><span>'+x.qty+'× '+escapeHtml(card?.name||x.cardId)+' <small>'+escapeHtml(x.cardId)+'</small></span><small>'+Math.min(x.qty,have)+'/'+x.qty+' available</small></div>';
       }).join('')+'</div></details>'+
       '</section>';
   }
@@ -2306,7 +2303,7 @@ function scanVariantControls(id,options){
     if(action==='intel-owned'||action==='intel-experiment'){
       const reference=state.intel.ref;if(!reference)return;
       const mode=action==='intel-owned'?'balanced':'experimental';
-      const proposal=engine().generateOwned(reference,{catalog:state.catalog,inventory:state.data.entries,mode,references:state.intel.feed});
+      const proposal=engine().generateOwned(reference,{catalog:state.catalog,inventory:planningInventory(),mode,references:state.intel.feed});
       state.intel.draft=proposal.draft;
       state.intel.mode=action==='intel-owned'?'owned':'experimental';
       state.intel.changes=proposal.changes||[];
@@ -2318,7 +2315,7 @@ function scanVariantControls(id,options){
       const from=btn.dataset.from,to=btn.dataset.to;
       try{
         state.intel.draft=engine().applySwap(state.intel.draft||state.intel.ref,from,to,
-          {catalog:state.catalog,inventory:state.data.entries,ownedOnly:true});
+          {catalog:state.catalog,inventory:planningInventory(),ownedOnly:true});
         const fit=engine().confidence(baseCatalogCard(from),baseCatalogCard(to));
         state.intel.changes=[...state.intel.changes,{from,to,qty:1,score:fit.score,confidence:fit.exactRole?'Role-supported':'Experimental',why:fit.reasons}];
         state.intel.mode='custom';render();
@@ -2327,7 +2324,8 @@ function scanVariantControls(id,options){
     }
     if(action==='intel-export'||action==='intel-save'){
       if(!state.intel.ref)return;
-      const I=engine(),draft=state.intel.draft||state.intel.ref,check=I.guard(draft,state.catalog,true);
+      const I=engine(),draft=state.intel.draft||state.intel.ref,check=I.guard(draft,state.catalog,action==='intel-export');
+      if(draft.cards.reduce((n,c)=>n+c.qty,0)>50){toast('Main deck exceeds 50 cards.',true);return;}
       if(check.errors.length){toast(check.errors.join(' · '),true);return;}
       if(action==='intel-export'){
         downloadText('grand-line-vault-recommendation-'+draft.leaderId+'.txt',I.exported(draft));
@@ -2357,6 +2355,7 @@ function scanVariantControls(id,options){
     if(action==='export-ui-diagnostics'){exportUiDiagnostics();return;}
     if(action==='import-deck'){importDeckDialog();return;}
     if(action==='export-deck-json'){exportDeckJson();return;}
+    if(action==='deck-wanted-export'){const d=selectedDeck();if(d){const plan=deckPlan(d);if(plan.shortage)downloadText('wanted-'+d.leaderId+'.txt',planner().wantedText(plan));}return;}
     if(action==='deck-image-export'){openDeckImageDialog();return;}
     if(action==='deck-image-full'){setDeckImageMode('full');return;}
     if(action==='deck-image-missing'){setDeckImageMode('missing');return;}
