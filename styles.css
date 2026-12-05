@@ -892,3 +892,19 @@ a{color:#915575}
 
 /* Deck completion report */
 .deck-completion{padding:14px;border:1px solid #e0d7dc;border-radius:12px;background:#fff;margin:12px 0;color:#27354a}.deck-completion h3{margin:0 0 10px}.deck-completion-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:7px}.deck-completion-stats span{display:grid;background:#f6f1f4;border-radius:8px;padding:8px;font-size:12px;color:#53657f}.deck-completion-stats strong{font-size:19px;color:#27354a}.deck-completion .data-table{min-width:460px}.deck-completion .table-wrap{overflow:auto}.deck-completion .hint{color:#53657f}
+
+/* Clickable, exact-printing card previews in recommendations and market reports. */
+.visual-card-cell{display:flex;align-items:center;gap:12px;min-width:0}
+.visual-card-cell>div{min-width:0;overflow-wrap:anywhere}
+.visual-card-preview{display:grid;place-items:center;flex:0 0 64px;width:64px;aspect-ratio:5/7;padding:0;border:1px solid #d6cbd6;border-radius:6px;overflow:hidden;background:#f0edf3;color:#526078}
+.visual-card-preview img{display:block;width:100%;height:100%;object-fit:contain}
+.visual-card-preview:focus-visible{outline:2px solid #a34a77;outline-offset:3px}
+.visual-card-placeholder{font-size:10px;line-height:1.2;padding:4px;text-align:center}
+.visual-card-large{width:128px;flex-basis:128px}
+.intel-missing-head.visual-card-cell{flex-wrap:nowrap;justify-content:flex-start}
+.intel-missing-head.visual-card-cell>div{display:grid;gap:4px}
+.intel-list>div{align-items:center}
+.intel-list .visual-card-cell{flex:1}
+.deck-completion .data-table td:first-child,#vaultPriceAnalytics table td:first-child{min-width:200px}
+#vaultPriceAnalytics td,#vaultPriceAnalytics th{padding:7px;vertical-align:middle}
+@media(max-width:480px){.visual-card-cell{gap:8px}.visual-card-preview{width:56px;flex-basis:56px}.visual-card-large{width:94px;flex-basis:94px}.intel-suggestion{flex-wrap:wrap}.intel-suggestion>div{min-width:110px}.intel-suggestion>button:not(.visual-card-preview){margin-left:auto}}

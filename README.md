@@ -1,3 +1,9 @@
+# Grand Line Vault v1.5.6.1 — Card previews
+
+- Missing Leaders, missing cards, alternatives, upgrade suggestions, completion reports and the draft list show clickable card artwork. Deck requirements are base card numbers, not specific collectible arts.
+- Cardmarket price rows and history details show the exact printing image, ID, and rarity/set when available. Owned unpriced cards also have previews if the catalog knows the printing. Images are lazy-loaded, and missing art does not substitute a different printing. Existing pricing eligibility, values, recommendation rules and saved records remain unchanged.
+- No database migrations or automatic writes to collection or decks.
+
 # Grand Line Vault v1.5.6 — Advanced Deck Intelligence
 
 - Select every base Leader in the loaded English catalog, search by name, ID or color, and generate a local heuristic draft even without tournament references. Missing-copy filter defaults to Any; ownership and reservations stay distinct.

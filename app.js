@@ -1,9 +1,9 @@
-/* Grand Line Vault v1.5.6 — scanner feedback and exact artwork picker; iPhone scanning, verified variants and navigation fixes.
+/* Grand Line Vault v1.5.6.1 — scanner feedback and exact artwork picker; iPhone scanning, verified variants and navigation fixes.
    Existing collections migrated by 01-CREATE-AND-MIGRATE.sql. */
 (() => {
   'use strict';
 
-  const APP_VERSION = '1.5.6';
+  const APP_VERSION = '1.5.6.1';
   const KEY = 'grand-line-vault-v1';
   const SOURCE = 'https://cdn.jsdelivr.net/gh/michalkiral/optcg-data-limitless@main/data/index/cards_by_id.json';
   const SOURCE_BACKUP = 'https://raw.githubusercontent.com/michalkiral/optcg-data-limitless/main/data/index/cards_by_id.json';
@@ -226,7 +226,7 @@
     else if (state.view==='cloud') app.innerHTML=cloudView();
     else if (state.view==='pricing') app.innerHTML=pageHeading('MARKET ANALYTICS','Cardmarket prices','Read-only valuation estimates for exact card printings.')+'<div id="vaultPriceAnalytics"></div>'; 
     else app.innerHTML=dashboardView();
-    if(state.view==='pricing')window.VaultPricing?.mount(()=>state.data);
+    if(state.view==='pricing')window.VaultPricing?.mount(()=>state.data,exactPrinting);
     if(state.view==='catalog')paintCatalog();
     if(state.view==='decks')paintDeckPool();
   }
@@ -974,10 +974,16 @@ function scanVariantControls(id,options){
   const planner=()=>window.DeckPlanning;
   const planningInventory=()=>planner().freeInventory(state.data.entries,state.data.decks);
   const deckPlan=(deck,excludeId=deck?.id)=>planner().analyze(deck,state.data.entries,state.data.decks,{excludeId,price:id=>window.VaultPricing?.deckPrice(id)});
+  function deckCardPreview(id){
+    const code=safeId(id),card=exactPrinting(code);
+    const art=card?.image;
+    return '<button type="button" class="visual-card-preview" data-action="card-detail" data-id="'+escapeHtml(code)+'" aria-label="View '+escapeHtml((card?.name||code)+' · '+code)+'">'+
+      (art?'<img loading="lazy" decoding="async" src="'+escapeHtml(art)+'" alt="'+escapeHtml(card.name+' · '+code)+'">':'<span class="visual-card-placeholder">Art unavailable</span>')+'</button>';
+  }
   function completionHtml(deck,allowExport=false){
     const p=deckPlan(deck),price=p.estimate===null?'Unavailable':new Intl.NumberFormat('en-IE',{style:'currency',currency:'EUR'}).format(p.estimate);
     const dated=p.rows.find(r=>r.sourceDate)?.sourceDate;
-    const items=p.rows.filter(r=>r.shortage).map(r=>'<tr><td>'+escapeHtml(baseCatalogCard(r.cardId)?.name||r.cardId)+'<br><small>'+escapeHtml(r.cardId)+(r.leader?' · Leader':'')+'</small></td><td>'+r.qty+'</td><td>'+r.owned+'</td><td>'+r.available+'</td><td>'+r.shortage+'</td><td>'+(r.estimated===null?'—':escapeHtml(r.estimated.toFixed(2)+' €'))+'</td></tr>').join('');
+    const items=p.rows.filter(r=>r.shortage).map(r=>'<tr><td><div class="visual-card-cell">'+deckCardPreview(r.cardId)+'<div>'+escapeHtml(baseCatalogCard(r.cardId)?.name||r.cardId)+'<br><small>'+escapeHtml(r.cardId)+(r.leader?' · Leader':'')+'</small></div></div></td><td>'+r.qty+'</td><td>'+r.owned+'</td><td>'+r.available+'</td><td>'+r.shortage+'</td><td>'+(r.estimated===null?'—':escapeHtml(r.estimated.toFixed(2)+' €'))+'</td></tr>').join('');
     return '<section class="deck-completion"><h3>Collection & completion</h3><div class="deck-completion-stats"><span><strong>'+p.ownedMain+'/'+p.total+'</strong> owned main</span><span><strong>'+p.freeMain+'/'+p.total+'</strong> available main</span><span><strong>'+p.missing+'</strong> physically missing</span><span><strong>'+p.conflicts+'</strong> reserved elsewhere</span></div>'+
       '<p class="hint">Leader: '+(!p.leader?'not selected':p.leader.available?'available':p.leader.owned?'reserved elsewhere':'missing')+' · '+p.unfilled+' unfilled main-deck slots.</p>'+
       '<p><strong>Estimated completion: '+escapeHtml(price)+'</strong> '+(p.unpriced?' · '+p.unpriced+' needed copies without prices (partial estimate)':'')+'</p>'+
@@ -1583,9 +1589,9 @@ function scanVariantControls(id,options){
     const parts=missing.map(item=>{
       const original=baseCatalogCard(item.cardId);
       const candidates=I.alternatives(item.cardId,ref,{catalog:state.catalog,inventory,cap:3,references});
-      return '<div class="intel-missing"><div class="intel-missing-head"><strong>'+
-        item.missing+'× '+escapeHtml(original?.name||item.cardId)+'</strong><small>'+escapeHtml(item.cardId)+' · Have '+item.owned+'/'+item.required+'</small></div>'+
-        (candidates.length?candidates.map(x=>'<div class="intel-suggestion"><div><strong>'+escapeHtml(x.name)+'</strong>'+
+      return '<div class="intel-missing"><div class="intel-missing-head visual-card-cell">'+deckCardPreview(item.cardId)+'<div><strong>'+
+        item.missing+'× '+escapeHtml(original?.name||item.cardId)+'</strong><small>'+escapeHtml(item.cardId)+' · Available '+item.owned+'/'+item.required+'</small></div></div>'+
+        (candidates.length?candidates.map(x=>'<div class="intel-suggestion">'+deckCardPreview(x.cardId)+'<div><strong>'+escapeHtml(x.name)+'</strong>'+
           '<small>'+escapeHtml(x.cardId)+' · '+x.available+' owned copies free for this reference · '+x.score+'/100 fit · '+escapeHtml(x.confidence)+'</small>'+
           '<small>'+escapeHtml(x.why.slice(0,3).join(' · '))+'</small></div>'+
           '<button class="button btn-outline tiny" data-action="intel-swap" data-from="'+escapeHtml(item.cardId)+'" data-to="'+escapeHtml(x.cardId)+'" type="button" '+((state.intel.draft||ref).cards.some(c=>c.cardId===item.cardId)?'':'disabled title="Switch to Exact reference first"')+'>Try swap</button></div>').join(''):
@@ -1598,7 +1604,7 @@ function scanVariantControls(id,options){
     if(!ref)return '<section class="panel intel-analysis">'+empty('♠','Choose a deck','Select a tournament list to see owned cards, missing copies and possible substitutions.')+'</section>';
     const exact=intelTotals(ref);
     const draft=t.draft||ref;
-    const leaderNotice=!exact.counts.leaderOwned?'<p class="intel-warning"><strong>Leader unavailable:</strong> '+escapeHtml(intelShortageLabel(exact.counts))+'. You can still save a virtual deck now and obtain a Leader or release its reservation later.</p>':'';
+    const leaderNotice=!exact.counts.leaderOwned?'<div class="intel-warning visual-card-cell">'+deckCardPreview(ref.leaderId)+'<div><strong>Leader unavailable: '+escapeHtml(baseCatalogCard(ref.leaderId)?.name||ref.leaderId)+'</strong><p>'+escapeHtml(ref.leaderId)+' · '+escapeHtml(intelShortageLabel(exact.counts))+'. You can still save a virtual deck now and obtain a Leader or release its reservation later.</p></div></div>':'';
     const inventory=planningInventory(),status=I.guard(draft,state.catalog),draftCheck=I.guard(draft,state.catalog,false),available=I.availability(draft,inventory);
     const total=draft.cards.reduce((sum,c)=>sum+c.qty,0);
     const restrictionErrors=window.AdvancedIntel.restrictions(draft);if(ref.targetFormat==='standard'){const r=window.AdvancedIntel.rotation(draft,I.catalogMap(state.catalog));if(r.rotated.length||r.unknown.length)restrictionErrors.push('Standard block conflict or unknown: '+[...r.rotated,...r.unknown].join(', '));}draftCheck.errors=[...new Set([...draftCheck.errors,...restrictionErrors])];status.errors=[...new Set([...status.errors,...restrictionErrors])];
@@ -1613,7 +1619,7 @@ function scanVariantControls(id,options){
     const upgrades=I.upgradeIdeas(draft,{catalog:state.catalog,inventory,cap:5,references:intelAllRefs()});
     const upgradesHtml=upgrades.length?'<div class="intel-upgrades"><h3>Try a flex-slot experiment</h3>'+
       '<p class="hint">Heuristic ideas, not demonstrated tournament improvements. One owned card is substituted at a time.</p>'+
-      upgrades.map(x=>'<div class="intel-suggestion"><div><strong>'+escapeHtml(x.from)+' → '+escapeHtml(x.to)+'</strong>'+
+      upgrades.map(x=>'<div class="intel-suggestion">'+deckCardPreview(x.to)+'<div><strong>'+escapeHtml(baseCatalogCard(x.from)?.name||x.from)+' → '+escapeHtml(baseCatalogCard(x.to)?.name||x.to)+'</strong><small>'+escapeHtml(x.from)+' → '+escapeHtml(x.to)+'</small>'+
         '<small>'+x.score+'/100 similarity · '+escapeHtml(x.confidence)+'</small>'+
         '<small>'+escapeHtml(x.why.slice(0,2).join(' · '))+'</small></div>'+
         '<button class="button btn-outline tiny" type="button" data-action="intel-swap" data-from="'+escapeHtml(x.from)+'" data-to="'+escapeHtml(x.to)+'">Try swap</button></div>').join('')+'</div>':'';
@@ -1647,7 +1653,7 @@ function scanVariantControls(id,options){
       draft.cards.slice().sort((a,b)=>a.cardId.localeCompare(b.cardId)).map(x=>{
         const card=baseCatalogCard(x.cardId);
         const have=I.ownedMap(inventory).get(x.cardId)||0;
-        return '<div><span>'+x.qty+'× '+escapeHtml(card?.name||x.cardId)+' <small>'+escapeHtml(x.cardId)+'</small></span><small>'+Math.min(x.qty,have)+'/'+x.qty+' available</small></div>';
+        return '<div><div class="visual-card-cell">'+deckCardPreview(x.cardId)+'<span>'+x.qty+'× '+escapeHtml(card?.name||x.cardId)+' <small>'+escapeHtml(x.cardId)+'</small></span></div><small>'+Math.min(x.qty,have)+'/'+x.qty+' available</small></div>';
       }).join('')+'</div></details>'+
       '</section>';
   }
