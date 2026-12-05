@@ -1,3 +1,9 @@
+# Grand Line Vault v1.5.6.2 — Missing cards JPG
+
+- Dedicated Missing cards JPG button in Deck Builder toolbar and Collection & completion report opens the existing JPG preview directly in missing-only mode.
+- Shopping image includes only physically missing copies and missing Leader, with artwork, ID, names and quantities. Already owned copies (including reserved copies and alternate printings) are excluded. Unfilled draft slots are shown separately; no card IDs are invented. Full deck export remains available.
+- No inventory, saved deck, pricing or database changes.
+
 # Grand Line Vault v1.5.6.1 — Card previews
 
 - Missing Leaders, missing cards, alternatives, upgrade suggestions, completion reports and the draft list show clickable card artwork. Deck requirements are base card numbers, not specific collectible arts.

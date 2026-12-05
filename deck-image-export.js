@@ -121,8 +121,9 @@
     }
     return null;
   }
+  function visibleLeader(model){return model.mode==='missing'&&!model.leader?.missing?null:model.leader;}
   async function getArtMap(model){
-    const items=[model.leader,...model.cards].filter(Boolean);
+    const items=[visibleLeader(model),...model.cards].filter(Boolean);
     const unique=[...new Map(items.map(item=>[item.id,item])).values()];
     const out=new Map();let next=0;
     async function worker(){
@@ -139,7 +140,8 @@
     const cardW=Math.floor((width-2*margin-gap*(columns-1))/columns);
     const artH=Math.round(cardW*1.395),tileH=artH+89,rowH=tileH+27;
     // Leave ample space between the Leader's code and the MAIN DECK heading.
-    const gridY=748,rows=Math.ceil(model.cards.length/columns);
+    const showLeader=model.mode==='full'||Boolean(visibleLeader(model));
+    const gridY=showLeader?748:340,rows=Math.ceil(model.cards.length/columns);
     const height=gridY+Math.max(1,rows)*rowH+64;
     const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
     const ctx=canvas.getContext('2d',{alpha:false});
@@ -160,6 +162,7 @@
 
     // Compact Leader card block: artwork and code together on the left,
     // name and physical ownership message grouped beside it.
+    if(showLeader){
     label(ctx,'LEADER',margin,275,350,'bold 25px system-ui, sans-serif','#536173');
     const leaderPanelY=296,leaderPanelH=314,leaderPanelW=830;
     const leaderX=margin+20,leaderY=leaderPanelY+17,leaderW=180,leaderH=251;
@@ -169,7 +172,7 @@
       // Code baseline is safely below the artwork and inside the Leader panel.
       label(ctx,model.leader.id,leaderX,leaderPanelY+295,leaderW,'bold 24px system-ui, sans-serif','#17202b');
       label(ctx,model.leader.name,leaderX+226,leaderY+82,leaderPanelW-264,'bold 37px system-ui, sans-serif','#17202b');
-      const leaderStatus=model.leader.missing?'Leader missing from physical collection':'Leader in physical collection';
+      const leaderStatus=model.leader.missing?'x1 · Leader missing from physical collection':'Leader in physical collection';
       label(ctx,leaderStatus,leaderX+226,leaderY+130,leaderPanelW-264,'23px system-ui, sans-serif','#657386');
     }else{
       fillRound(ctx,leaderX,leaderY,leaderW,leaderH,12,'#e7ebf0');
@@ -177,6 +180,7 @@
       label(ctx,'Leader not selected',leaderX+226,leaderY+82,leaderPanelW-264,'bold 37px system-ui, sans-serif','#17202b');
     }
 
+    }
     // Separate section heading and divider; nothing intersects the Leader code.
     const block=model.mode==='missing'?'MISSING CARDS':'MAIN DECK';
     label(ctx,block,margin,gridY-70,width-2*margin,'bold 29px system-ui, sans-serif','#17202b');
@@ -207,7 +211,7 @@
     const blob=await new Promise((resolve,reject)=>{
       canvas.toBlob(file=>file?resolve(file):reject(new Error('JPG encoding failed.')),'image/jpeg',0.92);
     });
-    const referenced=[model.leader,...model.cards].filter(Boolean);
+    const referenced=[visibleLeader(model),...model.cards].filter(Boolean);
     return {blob,missingArt:referenced.filter(c=>!images.get(c.id)).length,width:canvas.width,height:canvas.height};
   }
   return {baseId,buildModel,filename,renderJpeg};
