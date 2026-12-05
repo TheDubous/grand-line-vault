@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 let source=fs.readFileSync(path.join(__dirname,'..','app.js'),'utf8');
 source=source.replace('  render();loadCatalog();updateCloudBadge();',
-  '  globalThis.UX={state,filteredCatalog,colorFilterHtml,buildDeckPickPlan,prepareDeckPanel,deckCostCurve,decksView,catalogView,openCardDetail,paintDeckPool,normalizeData,snapshotFilters,applySavedPreset};');
+  '  globalThis.UX={state,filteredCatalog,colorFilterHtml,buildDeckPickPlan,prepareDeckPanel,deckCostCurve,decksView,catalogView,openCardDetail,paintDeckPool,normalizeData,snapshotFilters,applySavedPreset,completionHtml,intelMissingHtml,deckCardPreview};');
 assert(source.includes('globalThis.UX='));
 const elements=new Map(),store={};
 function node(key){
@@ -17,7 +17,7 @@ function node(key){
 const doc={hidden:false,querySelector:node,querySelectorAll(){return[]},addEventListener(){},
  createElement(tag){return node('created-'+tag);},body:{appendChild(){}}};
 const ctx={console,crypto:require('node:crypto').webcrypto,document:doc,
- window:{DeckPlanning:require('../deck-planning.js'),addEventListener(){},scrollTo(){},matchMedia(){return{matches:false}}},
+ window:{DeckIntelligence:require('../deck-intelligence.js'),AdvancedIntel:require('../advanced-intelligence.js'),DeckPlanning:require('../deck-planning.js'),addEventListener(){},scrollTo(){},matchMedia(){return{matches:false}}},
  navigator:{onLine:true},localStorage:{getItem:k=>store[k]||null,setItem:(k,v)=>store[k]=v},
  setTimeout,clearTimeout,setInterval(){},Intl,Date,Map,Set,URL,JSON,Math,Number,String,Object,Array,Blob};
 vm.createContext(ctx);vm.runInContext(source,ctx);
@@ -29,6 +29,9 @@ state.catalog=[
  {id:'OP16-110',name:'Vasco Shot',category:'Character',colors:'Black',cost:5,power:7000,counter:2000,attributes:[],types:['Blackbeard Pirates'],effect:'',trigger:'',rarity:'C',image:''},
  {id:'OP22-001',name:'Placeholder',category:'Character',colors:'Green / Yellow',cost:2,power:3000,counter:1000,attributes:[],types:[],effect:'',trigger:'',rarity:'C',image:''}
 ];
+state.catalog.find(c=>c.id==='OP05-002').image='https://example.com/betty.png';
+state.catalog.find(c=>c.id==='OP14-048').image='https://example.com/shiryu.png';
+state.catalog.find(c=>c.id==='OP11-052').image='https://example.com/lola.png';
 state.loaded=true;
 state.data.locations=[{id:'box-1',name:'Box 1',kind:'Box'},{id:'box-2',name:'Box 2',kind:'Box'}];
 state.data.entries=[
@@ -62,6 +65,17 @@ assert(html.includes('Box 1')&&html.includes('Box 2'));
 assert(html.includes('Missing physical cards'));
 assert(ux.deckCostCurve(deck).includes('DON!! cost curve'));
 assert(ux.deckCostCurve(deck).includes('4</strong>'));
+const snapshot=JSON.stringify(state.data);
+const completion=ux.completionHtml(deck,true);
+assert(completion.includes('https://example.com/betty.png'),'missing Leader has artwork');
+assert(completion.includes('https://example.com/shiryu.png'),'missing character has artwork');
+assert(completion.includes('data-action="card-detail" data-id="OP14-048"'));
+const missing=ux.intelMissingHtml(deck);
+assert(missing.includes('https://example.com/shiryu.png'));
+assert(missing.includes('1× Shiryu'));
+assert(ux.deckCardPreview('OP14-048_p9').includes('Art unavailable'));
+assert(!ux.deckCardPreview('OP14-048_p9').includes('shiryu.png'));
+assert.equal(JSON.stringify(state.data),snapshot);
 assert(ux.decksView().includes('deck-studio-layout'));
 assert(ux.decksView().includes('deck-availability'));
 assert(ux.catalogView().includes('data-filter-color="Red"'));
