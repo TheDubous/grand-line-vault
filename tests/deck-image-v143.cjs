@@ -80,6 +80,16 @@ global.Image=class{set src(_url){queueMicrotask(()=>this.onerror?.());}};
  assert.ok(section.y-leaderCode.y>=75,'Section heading must not overlap Leader card code');
  assert.ok(mainCardCode.y>section.y+100,'Cards must start below the section heading');
  // The pictured Koby issue was in FULL export mode: explicitly test MAIN DECK too.
+ const beforeOwned=paintedLabels.length;
+ const ownedLeader=JPG.buildModel(deck,[...inventory,{cardId:'OP05-002_p1',qty:1}],catalog,'missing');
+ assert.equal(ownedLeader.missingTotal,2);
+ const compact=await JPG.renderJpeg(ownedLeader);
+ const compactLabels=paintedLabels.slice(beforeOwned);
+ assert.equal(compact.missingArt,2,'owned Leader must not be loaded or counted as missing art');
+ assert.ok(compact.height<result.height,'missing-only layout is compact when the Leader is owned');
+ assert.ok(!compactLabels.some(item=>item.text==='OP05-002'||item.text==='LEADER'),'owned Leader must not appear in shopping JPG');
+ assert.ok(compactLabels.some(item=>item.text==='MISSING CARDS'));
+ assert.ok(!compactLabels.some(item=>item.text==='OP05-015'),'fully owned main-deck card must not appear');
  const beforeFull=paintedLabels.length;
  await JPG.renderJpeg(full);
  const fullLabels=paintedLabels.slice(beforeFull);
