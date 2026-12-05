@@ -1,9 +1,9 @@
-/* Grand Line Vault v1.5.6.1 — scanner feedback and exact artwork picker; iPhone scanning, verified variants and navigation fixes.
+/* Grand Line Vault v1.5.6.2 — scanner feedback and exact artwork picker; iPhone scanning, verified variants and navigation fixes.
    Existing collections migrated by 01-CREATE-AND-MIGRATE.sql. */
 (() => {
   'use strict';
 
-  const APP_VERSION = '1.5.6.1';
+  const APP_VERSION = '1.5.6.2';
   const KEY = 'grand-line-vault-v1';
   const SOURCE = 'https://cdn.jsdelivr.net/gh/michalkiral/optcg-data-limitless@main/data/index/cards_by_id.json';
   const SOURCE_BACKUP = 'https://raw.githubusercontent.com/michalkiral/optcg-data-limitless/main/data/index/cards_by_id.json';
@@ -989,7 +989,7 @@ function scanVariantControls(id,options){
       '<p><strong>Estimated completion: '+escapeHtml(price)+'</strong> '+(p.unpriced?' · '+p.unpriced+' needed copies without prices (partial estimate)':'')+'</p>'+
       '<p class="hint">14-day median of standard printings, including any needed Leader. Reservation conflicts can be resolved by releasing other decks instead of buying copies. '+(dated?'Source date '+escapeHtml(dated)+'.':'Load prices in Cardmarket prices for estimates.')+' Unfilled slots and shipping excluded.</p>'+
       (items?'<div class="table-wrap"><table class="data-table"><thead><tr><th>Card</th><th>Need</th><th>Own</th><th>Free</th><th>Short</th><th>EUR</th></tr></thead><tbody>'+items+'</tbody></table></div>':'<p class="hint">No shortage among the selected cards.</p>')+
-      '<div class="actions"><button type="button" class="button btn-outline small" data-view="pricing">Cardmarket prices</button>'+(allowExport&&p.shortage?'<button type="button" class="button btn-outline small" data-action="deck-wanted-export">↓ Wanted list</button>':'')+'</div></section>';
+      '<div class="actions"><button type="button" class="button btn-outline small" data-view="pricing">Cardmarket prices</button>'+(allowExport&&p.shortage?'<button type="button" class="button btn-outline small" data-action="deck-wanted-export">↓ Wanted list</button>':'')+(allowExport?'<button type="button" class="button btn-outline small" data-action="deck-missing-jpg">↓ Missing cards JPG ('+p.missing+')</button>':'')+'</div></section>';
   }
   const deckTotal = d => (d?.cards||[]).reduce((n,c)=>n+c.qty,0);
   const ownedBaseQty = id => state.data.entries.reduce((n,e)=>n+(baseCardId(e.cardId)===baseCardId(id)?e.qty:0),0);
@@ -1259,7 +1259,7 @@ function scanVariantControls(id,options){
     const invalidColors=d?.leaderId?d.cards.filter(c=>{const card=baseCatalogCard(c.cardId);return card&&!validForLeader(card,d.leaderId);}).length:0;
     const sets=[...new Set(state.catalog.map(c=>setFrom(c.id)))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
     const colors=['Red','Green','Blue','Purple','Black','Yellow'];
-    const deckPanel=d?`<section class="panel deck-workspace"><div class="deck-toolbar"><label class="deck-select-label">Current deck<select class="select" id="activeDeck">${state.data.decks.map(x=>`<option value="${escapeHtml(x.id)}" ${selectedOption(x.id,d.id)}>${escapeHtml(x.name)}</option>`).join('')}</select></label><div class="actions"><button class="button btn-outline small" data-action="rename-deck">Rename</button><button class="button btn-outline small" data-action="import-deck">↑ Import plan</button><button class="button btn-outline small" data-action="clone-deck">Duplicate</button><button class="button btn-outline small" data-action="export-deck">↓ OPTCGSim</button><button class="button btn-outline small" data-action="deck-image-export">↓ Deck JPG</button><button class="button btn-outline small" data-action="export-deck-json">↓ Plan JSON</button><button class="button btn-outline small" data-action="deck-prepare">▣ Prepare deck</button><button class="button btn-danger small" data-action="delete-deck">Delete</button></div></div>
+    const deckPanel=d?`<section class="panel deck-workspace"><div class="deck-toolbar"><label class="deck-select-label">Current deck<select class="select" id="activeDeck">${state.data.decks.map(x=>`<option value="${escapeHtml(x.id)}" ${selectedOption(x.id,d.id)}>${escapeHtml(x.name)}</option>`).join('')}</select></label><div class="actions"><button class="button btn-outline small" data-action="rename-deck">Rename</button><button class="button btn-outline small" data-action="import-deck">↑ Import plan</button><button class="button btn-outline small" data-action="clone-deck">Duplicate</button><button class="button btn-outline small" data-action="export-deck">↓ OPTCGSim</button><button class="button btn-outline small" data-action="deck-image-export">↓ Deck JPG</button><button type="button" class="button btn-outline small" data-action="deck-missing-jpg">↓ Missing cards JPG</button><button class="button btn-outline small" data-action="export-deck-json">↓ Plan JSON</button><button class="button btn-outline small" data-action="deck-prepare">▣ Prepare deck</button><button class="button btn-danger small" data-action="delete-deck">Delete</button></div></div>
       <div class="deck-overview"><div class="deck-leader">${leader?`<img class="preview-trigger" data-card-preview="${escapeHtml(leader.id)}" data-action="card-detail" data-id="${escapeHtml(leader.id)}" role="button" tabindex="0" src="${escapeHtml(leader.image||imageUrl(leader.id))}" alt=""/>`:''}<div><small>LEADER</small><strong>${escapeHtml(leader?.name||'Choose a Leader below')}</strong><span>${escapeHtml(d.leaderId||'Not selected')}</span></div></div><div class="deck-stat"><strong>${sum}/50</strong><small>main deck cards</small></div><div class="deck-stat"><strong>${missing}</strong><small>missing copies</small></div></div>
       ${sum===50&&leader&&!invalidColors?`<div class="deck-valid">✓ Deck has 50 cards and a Leader (check current restrictions before tournaments)</div>`:`<div class="deck-draft">Draft deck · ${leader?'':'Leader needed · '}${sum<50?`${50-sum} cards to fill`:sum>50?`${sum-50} cards over 50`:'50 cards'}${invalidColors?` · ${invalidColors} color-incompatible card types`:''} · Check official bans/restrictions separately</div>`}
       <label class="reservation-switch"><input type="checkbox" id="reserveDeck" ${d.reserved?'checked':''}><strong>Reserve physical copies for this deck</strong><small>Virtual plans do not reserve cards unless enabled. See conflicts below.</small></label>
@@ -1318,17 +1318,17 @@ function scanVariantControls(id,options){
     if(deckImageUrl){URL.revokeObjectURL(deckImageUrl);deckImageUrl='';}
     deckImageFilename='';
   }
-  function openDeckImageDialog(){
+  function openDeckImageDialog(initialMode='full'){
     const deck=selectedDeck();if(!deck)return;
     if(!window.DeckImageExport){toast('JPG exporter is unavailable. Reload the latest app version.',true);return;}
-    releaseDeckImage();deckImageMode='full';
+    releaseDeckImage();deckImageMode=initialMode==='missing'?'missing':'full';
     modal('<h2>Share deck as JPG</h2><p class="subhead">A clean card image with quantities and card codes. Incomplete decks are welcome.</p>'+
       '<div class="deck-image-options" role="group" aria-label="Choose JPG content">'+
-      '<button class="button btn-primary small" type="button" data-action="deck-image-full" aria-pressed="true">Entire deck</button>'+
-      '<button class="button btn-outline small" type="button" data-action="deck-image-missing" aria-pressed="false">Missing physical copies</button></div>'+
+      '<button class="button '+(deckImageMode==='full'?'btn-primary':'btn-outline')+' small" type="button" data-action="deck-image-full" aria-pressed="'+String(deckImageMode==='full')+'">Entire deck</button>'+
+      '<button class="button '+(deckImageMode==='missing'?'btn-primary':'btn-outline')+' small" type="button" data-action="deck-image-missing" aria-pressed="'+String(deckImageMode==='missing')+'">Missing physical copies</button></div>'+
       '<div class="deck-image-preview-wrap"><p id="deckImageStatus" role="status">Creating JPG preview…</p>'+
       '<img id="deckImagePreview" alt="JPG preview of the deck cards" hidden/></div>'+
-      '<p class="hint">Missing copies are compared with the shared physical inventory, including alternate artwork. Unfilled draft slots have no known card IDs and are shown separately. No collection data is changed.</p>'+
+      '<p class="hint">Missing copies are compared with the shared physical inventory, including alternate artwork. Copies reserved in other decks are not included in this shopping JPG because you already own them. Unfilled draft slots have no known card IDs and are shown separately. No collection data is changed.</p>'+
       '<div class="modal-actions"><button class="button btn-ghost" type="button" data-action="close-modal">Close</button>'+
       '<button class="button btn-outline" type="button" data-action="deck-image-open" id="deckImageOpen" disabled>Open JPG</button>'+
       '<button class="button btn-primary" type="button" data-action="deck-image-download" id="deckImageDownload" disabled>Download JPG</button></div>',true);
@@ -2377,7 +2377,8 @@ function scanVariantControls(id,options){
     if(action==='import-deck'){importDeckDialog();return;}
     if(action==='export-deck-json'){exportDeckJson();return;}
     if(action==='deck-wanted-export'){const d=selectedDeck();if(d){const plan=deckPlan(d);if(plan.shortage)downloadText('wanted-'+d.leaderId+'.txt',planner().wantedText(plan));}return;}
-    if(action==='deck-image-export'){openDeckImageDialog();return;}
+    if(action==='deck-image-export'){openDeckImageDialog('full');return;}
+    if(action==='deck-missing-jpg'){openDeckImageDialog('missing');return;}
     if(action==='deck-image-full'){setDeckImageMode('full');return;}
     if(action==='deck-image-missing'){setDeckImageMode('missing');return;}
     if(action==='deck-image-download'){downloadDeckImage();return;}
