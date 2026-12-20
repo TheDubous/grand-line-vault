@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generatedAt": "2026-12-19T10:42:44.022Z",
+  "generatedAt": "2026-12-20T10:45:55.193Z",
   "source": "Limitless tournament API + approved curated references",
   "note": "Historical lists retained. Identical builds grouped with all distinct source appearances. Current legality not certified.",
   "processedEvents": [
@@ -460,243 +460,36 @@
     "69fc5548e23aab068aadd0aa",
     "69e67c2778b359b789d68195",
     "6a045fe613f957d6d4b47341",
-    "6a01dbec13f957d6d4b45a98"
+    "6a01dbec13f957d6d4b45a98",
+    "6b1444097af758ea4ced1026",
+    "69fc543ae23aab068aadd0a8",
+    "6a02f5c613f957d6d4b46866",
+    "6a02500bdfbdf089cbbd8573",
+    "6a024f91dfbdf089cbbd8566",
+    "69fc51d9e23aab068aadd0a1",
+    "69f7065a4f71d664893eb3f0",
+    "6a00c8d513f957d6d4b450b6",
+    "69fd1ee54f71d664893efad3",
+    "69fb32954f71d664893ee4f2",
+    "69f0db38e23aab068aad4432",
+    "69fd9ea92b59cd9b66b26be9",
+    "69fce5034f71d664893ef7e9",
+    "69fd9e3e2b59cd9b66b26be6",
+    "69fbcd374f71d664893eecb9",
+    "69fbcf47e23aab068aadcd73",
+    "69f705f94f71d664893eb3ed",
+    "69fc3dd54f71d664893ef03d",
+    "69f9e5814f71d664893ed783",
+    "69f30b874f71d664893e7b28",
+    "69e67ade78b359b789d6818c",
+    "69f9db9c4f71d664893ed765",
+    "69f8d28a4f71d664893ec83f",
+    "69f30b1a4f71d664893e7b27",
+    "69f9f5ea4f71d664893ed7ee",
+    "69f8ff43e23aab068aadadd2",
+    "69f8dcc14f71d664893ec8d0"
   ],
   "pendingEvents": [
-    {
-      "game": "OP",
-      "name": "ChinoizeCup #56 Tuesday",
-      "date": "2026-05-12T18:00:00.000Z",
-      "format": null,
-      "id": "69fc543ae23aab068aadd0a8",
-      "players": 62,
-      "organizerId": 2339
-    },
-    {
-      "game": "OP",
-      "name": "OP #313",
-      "date": "2026-05-12T16:00:00.000Z",
-      "format": null,
-      "id": "6a02f5c613f957d6d4b46866",
-      "players": 16,
-      "organizerId": 622
-    },
-    {
-      "game": "OP",
-      "name": "Op",
-      "date": "2026-05-12T15:45:00.000Z",
-      "format": null,
-      "id": "6a02500bdfbdf089cbbd8573",
-      "players": 21,
-      "organizerId": 1093
-    },
-    {
-      "game": "OP",
-      "name": "ClubTV #18 Simulador",
-      "date": "2026-05-11T23:00:00.000Z",
-      "format": null,
-      "id": "6a024f91dfbdf089cbbd8566",
-      "players": 6,
-      "organizerId": 1686
-    },
-    {
-      "game": "OP",
-      "name": "ChinoizeCup #55 Monday",
-      "date": "2026-05-11T18:00:00.000Z",
-      "format": null,
-      "id": "69fc51d9e23aab068aadd0a1",
-      "players": 64,
-      "organizerId": 2339
-    },
-    {
-      "game": "OP",
-      "name": "[GER] Dressrosa Tournament - EXTRA Battle!",
-      "date": "2026-05-11T17:00:00.000Z",
-      "format": "EXTRA",
-      "id": "69f7065a4f71d664893eb3f0",
-      "players": 17,
-      "organizerId": 1815
-    },
-    {
-      "game": "OP",
-      "name": "one piece banfield inauguracion",
-      "date": "2026-05-10T18:15:00.000Z",
-      "format": null,
-      "id": "6a00c8d513f957d6d4b450b6",
-      "players": 7,
-      "organizerId": 506
-    },
-    {
-      "game": "OP",
-      "name": "LIGA ONE PIECE 2026 PHOENIX REBORN 14°",
-      "date": "2026-05-09T21:00:00.000Z",
-      "format": null,
-      "id": "69fd1ee54f71d664893efad3",
-      "players": 6,
-      "organizerId": 281
-    },
-    {
-      "game": "OP",
-      "name": "Macaúba TCG - Eterno 1º edição",
-      "date": "2026-05-09T18:08:00.000Z",
-      "format": "EXTRA",
-      "id": "69fb32954f71d664893ee4f2",
-      "players": 13,
-      "organizerId": 2569
-    },
-    {
-      "game": "OP",
-      "name": "#OP15-9",
-      "date": "2026-05-09T14:00:00.000Z",
-      "format": null,
-      "id": "69f0db38e23aab068aad4432",
-      "players": 18,
-      "organizerId": 1237
-    },
-    {
-      "game": "OP",
-      "name": "OP #312",
-      "date": "2026-05-08T16:00:00.000Z",
-      "format": null,
-      "id": "69fd9ea92b59cd9b66b26be9",
-      "players": 11,
-      "organizerId": 622
-    },
-    {
-      "game": "OP",
-      "name": "One piece",
-      "date": "2026-05-08T15:00:00.000Z",
-      "format": null,
-      "id": "69fce5034f71d664893ef7e9",
-      "players": 29,
-      "organizerId": 1093
-    },
-    {
-      "game": "OP",
-      "name": "OP #311",
-      "date": "2026-05-08T13:00:00.000Z",
-      "format": null,
-      "id": "69fd9e3e2b59cd9b66b26be6",
-      "players": 8,
-      "organizerId": 622
-    },
-    {
-      "game": "OP",
-      "name": "LIGA ONE PIECE 2026 PHOENIX BELGRANO PIRATES PARTY",
-      "date": "2026-05-07T22:00:00.000Z",
-      "format": null,
-      "id": "69fbcd374f71d664893eecb9",
-      "players": 4,
-      "organizerId": 281
-    },
-    {
-      "game": "OP",
-      "name": "PHOENIX LA PLATA ONE PIECE 3°",
-      "date": "2026-05-07T22:00:00.000Z",
-      "format": null,
-      "id": "69fbcf47e23aab068aadcd73",
-      "players": 18,
-      "organizerId": 281
-    },
-    {
-      "game": "OP",
-      "name": "[GER] Dressrosa Tournament - EXTRA Battle!",
-      "date": "2026-05-07T17:00:00.000Z",
-      "format": "EXTRA",
-      "id": "69f705f94f71d664893eb3ed",
-      "players": 18,
-      "organizerId": 1815
-    },
-    {
-      "game": "OP",
-      "name": "Blist x Oracle Grandline Showdown",
-      "date": "2026-05-07T17:00:00.000Z",
-      "format": null,
-      "id": "69fc3dd54f71d664893ef03d",
-      "players": 7,
-      "organizerId": 2159
-    },
-    {
-      "game": "OP",
-      "name": "AOC One piece MAY",
-      "date": "2026-05-07T15:00:00.000Z",
-      "format": null,
-      "id": "69f9e5814f71d664893ed783",
-      "players": 19,
-      "organizerId": 2394
-    },
-    {
-      "game": "OP",
-      "name": "ChinoizeCup #54 Wednesday",
-      "date": "2026-05-06T18:00:00.000Z",
-      "format": null,
-      "id": "69f30b874f71d664893e7b28",
-      "players": 64,
-      "organizerId": 2339
-    },
-    {
-      "game": "OP",
-      "name": "Adventure on Kami's Island Vol-4",
-      "date": "2026-05-06T17:00:00.000Z",
-      "format": null,
-      "id": "69e67ade78b359b789d6818c",
-      "players": 15,
-      "organizerId": 1380
-    },
-    {
-      "game": "OP",
-      "name": "Neues Turnier",
-      "date": "2026-05-06T16:30:00.000Z",
-      "format": null,
-      "id": "69f9db9c4f71d664893ed765",
-      "players": 8,
-      "organizerId": 1543
-    },
-    {
-      "game": "OP",
-      "name": "Liga Phoenix 2026 -  ONE PIECE - MANA 17°",
-      "date": "2026-05-05T22:00:00.000Z",
-      "format": null,
-      "id": "69f8d28a4f71d664893ec83f",
-      "players": 14,
-      "organizerId": 281
-    },
-    {
-      "game": "OP",
-      "name": "ChinoizeCup #53 Tuesday",
-      "date": "2026-05-05T18:00:00.000Z",
-      "format": null,
-      "id": "69f30b1a4f71d664893e7b27",
-      "players": 64,
-      "organizerId": 2339
-    },
-    {
-      "game": "OP",
-      "name": "OP #310",
-      "date": "2026-05-05T16:00:00.000Z",
-      "format": null,
-      "id": "69f9f5ea4f71d664893ed7ee",
-      "players": 14,
-      "organizerId": 622
-    },
-    {
-      "game": "OP",
-      "name": "One piece",
-      "date": "2026-05-05T15:45:00.000Z",
-      "format": null,
-      "id": "69f8ff43e23aab068aadadd2",
-      "players": 24,
-      "organizerId": 1093
-    },
-    {
-      "game": "OP",
-      "name": "ClubTV #17 Simulador",
-      "date": "2026-05-04T23:00:00.000Z",
-      "format": null,
-      "id": "69f8dcc14f71d664893ec8d0",
-      "players": 11,
-      "organizerId": 1686
-    },
     {
       "game": "OP",
       "name": "ChinoizeCup #52 Monday",
@@ -813,15 +606,6 @@
       "id": "69eef65bf9b24b9bd5b02a20",
       "players": 20,
       "organizerId": 2394
-    },
-    {
-      "game": "OP",
-      "name": "Macaúba TCG - 39° Edição",
-      "date": "2026-12-05T17:15:00.000Z",
-      "format": null,
-      "id": "6b1444097af758ea4ced1026",
-      "players": 18,
-      "organizerId": 2569
     },
     {
       "game": "OP",
@@ -19569,9 +19353,1359 @@
       "id": "65cb27d37190c005ddb03550",
       "players": 64,
       "organizerId": 1018
+    },
+    {
+      "game": "OP",
+      "name": "Kaizoku Cup #1",
+      "date": "2024-02-14T19:30:00.000Z",
+      "format": null,
+      "id": "65c2ee317190c005ddaff3e4",
+      "players": 18,
+      "organizerId": 1401
+    },
+    {
+      "game": "OP",
+      "name": "Semanal Online Homelands - One Piece",
+      "date": "2024-02-14T18:30:00.000Z",
+      "format": null,
+      "id": "65cb49d27190c005ddb03577",
+      "players": 14,
+      "organizerId": 537
+    },
+    {
+      "game": "OP",
+      "name": "Trimestrall 14/02",
+      "date": "2024-02-13T21:00:00.000Z",
+      "format": null,
+      "id": "65c37d677190c005ddaff5cf",
+      "players": 9,
+      "organizerId": 1310
+    },
+    {
+      "game": "OP",
+      "name": "Horizon Tournament #07",
+      "date": "2024-02-13T20:00:00.000Z",
+      "format": null,
+      "id": "65c9e8fa7190c005ddb02bfb",
+      "players": 16,
+      "organizerId": 1346
+    },
+    {
+      "game": "OP",
+      "name": "OP #75",
+      "date": "2024-02-13T15:00:00.000Z",
+      "format": null,
+      "id": "65cb4e747190c005ddb03580",
+      "players": 15,
+      "organizerId": 622
+    },
+    {
+      "game": "OP",
+      "name": "Colosseum Weekly Cup #67",
+      "date": "2024-02-12T19:55:00.000Z",
+      "format": null,
+      "id": "65c606d47190c005ddb00cc6",
+      "players": 63,
+      "organizerId": 1018
+    },
+    {
+      "game": "OP",
+      "name": "Horizon Tournament #06",
+      "date": "2024-02-11T19:30:00.000Z",
+      "format": null,
+      "id": "65c4c5167190c005ddb002b5",
+      "players": 15,
+      "organizerId": 1346
+    },
+    {
+      "game": "OP",
+      "name": "One Piece Locals",
+      "date": "2024-02-10T14:00:00.000Z",
+      "format": null,
+      "id": "65c780857190c005ddb017ee",
+      "players": 4,
+      "organizerId": 1237
+    },
+    {
+      "game": "OP",
+      "name": "OP #74",
+      "date": "2024-02-09T15:30:00.000Z",
+      "format": null,
+      "id": "65c5f5eb7190c005ddb00c86",
+      "players": 14,
+      "organizerId": 622
+    },
+    {
+      "game": "OP",
+      "name": "One Piece Locals 2.8.24",
+      "date": "2024-02-09T00:45:00.000Z",
+      "format": null,
+      "id": "65c557577190c005ddb006a7",
+      "players": 21,
+      "organizerId": 1375
+    },
+    {
+      "game": "OP",
+      "name": "OP UTA Tournament 2.8.24",
+      "date": "2024-02-09T00:30:00.000Z",
+      "format": null,
+      "id": "65c55a757190c005ddb006c6",
+      "players": 8,
+      "organizerId": 1375
+    },
+    {
+      "game": "OP",
+      "name": "Weekly Tournament #3 BOX",
+      "date": "2024-02-08T20:00:00.000Z",
+      "format": null,
+      "id": "65ba6f90f6974305e4ccb812",
+      "players": 18,
+      "organizerId": 1317
+    },
+    {
+      "game": "OP",
+      "name": "Colosseum Weekly Cup #66",
+      "date": "2024-02-08T19:55:00.000Z",
+      "format": null,
+      "id": "65c1eb5f7190c005ddafec95",
+      "players": 64,
+      "organizerId": 1018
+    },
+    {
+      "game": "OP",
+      "name": "Semanal Online Homelands - One Piece",
+      "date": "2024-02-07T18:30:00.000Z",
+      "format": null,
+      "id": "65c218217190c005ddafecd5",
+      "players": 21,
+      "organizerId": 537
+    },
+    {
+      "game": "OP",
+      "name": "One Piece Locals 2/6/2024",
+      "date": "2024-02-07T00:55:00.000Z",
+      "format": null,
+      "id": "65c29a4e7190c005ddafef56",
+      "players": 23,
+      "organizerId": 1375
+    },
+    {
+      "game": "OP",
+      "name": "One Piece Uta Deck Battle 2/6/2024",
+      "date": "2024-02-07T00:40:00.000Z",
+      "format": null,
+      "id": "65c03a837190c005ddafe033",
+      "players": 16,
+      "organizerId": 1375
+    },
+    {
+      "game": "OP",
+      "name": "Horizon Tournament #05",
+      "date": "2024-02-06T20:00:00.000Z",
+      "format": null,
+      "id": "65bf55fa7190c005ddafd855",
+      "players": 16,
+      "organizerId": 1346
+    },
+    {
+      "game": "OP",
+      "name": "OP #73",
+      "date": "2024-02-06T15:00:00.000Z",
+      "format": null,
+      "id": "65c155527190c005ddafe626",
+      "players": 15,
+      "organizerId": 622
+    },
+    {
+      "game": "OP",
+      "name": "OP Hall 06/02",
+      "date": "2024-02-06T15:00:00.000Z",
+      "format": null,
+      "id": "65c23b8f7190c005ddafed1a",
+      "players": 10,
+      "organizerId": 1310
+    },
+    {
+      "game": "OP",
+      "name": "Colosseum Weekly Cup #65",
+      "date": "2024-02-05T19:55:00.000Z",
+      "format": null,
+      "id": "65bcb6cb7190c005ddafc5de",
+      "players": 64,
+      "organizerId": 1018
+    },
+    {
+      "game": "OP",
+      "name": "PauperWave Op #2",
+      "date": "2024-02-04T13:40:00.000Z",
+      "format": null,
+      "id": "65be17867190c005ddafd079",
+      "players": 8,
+      "organizerId": 101
+    },
+    {
+      "game": "OP",
+      "name": "ELHA Gaming One Piece Weekly Cup #3",
+      "date": "2024-02-04T13:00:00.000Z",
+      "format": null,
+      "id": "65ad966df6974305e4cc4c2e",
+      "players": 8,
+      "organizerId": 1298
+    },
+    {
+      "game": "OP",
+      "name": "One Piece Uta Sealed",
+      "date": "2024-02-03T19:00:00.000Z",
+      "format": null,
+      "id": "65be6f137190c005ddafd29b",
+      "players": 8,
+      "organizerId": 1375
+    },
+    {
+      "game": "OP",
+      "name": "03/02",
+      "date": "2024-02-03T18:52:00.000Z",
+      "format": null,
+      "id": "65be8b4c7190c005ddafd447",
+      "players": 11,
+      "organizerId": 1310
+    },
+    {
+      "game": "OP",
+      "name": "Howayte One Piece Locals",
+      "date": "2024-02-03T13:00:00.000Z",
+      "format": null,
+      "id": "65be28fe7190c005ddafd0a4",
+      "players": 7,
+      "organizerId": 1237
+    },
+    {
+      "game": "OP",
+      "name": "One Piece Friday Night Tournament",
+      "date": "2024-02-02T23:00:00.000Z",
+      "format": null,
+      "id": "65bbbd61f6974305e4ccc5bc",
+      "players": 6,
+      "organizerId": 380
+    },
+    {
+      "game": "OP",
+      "name": "OP#72",
+      "date": "2024-02-02T09:00:00.000Z",
+      "format": null,
+      "id": "65bd0bd67190c005ddafc72d",
+      "players": 13,
+      "organizerId": 622
+    },
+    {
+      "game": "OP",
+      "name": "One Piece Locals 2.1.24",
+      "date": "2024-02-02T00:30:00.000Z",
+      "format": null,
+      "id": "65bbeeb6f6974305e4ccc853",
+      "players": 20,
+      "organizerId": 1375
+    },
+    {
+      "game": "OP",
+      "name": "Weekly Tournament #2",
+      "date": "2024-02-01T21:00:00.000Z",
+      "format": null,
+      "id": "65b562d2f6974305e4cc906d",
+      "players": 11,
+      "organizerId": 1317
+    },
+    {
+      "game": "OP",
+      "name": "Horizon Tournament #04",
+      "date": "2024-02-01T20:00:00.000Z",
+      "format": null,
+      "id": "65b9e6e6f6974305e4ccb63e",
+      "players": 13,
+      "organizerId": 1346
+    },
+    {
+      "game": "OP",
+      "name": "Colosseum Weekly Cup #64",
+      "date": "2024-02-01T19:55:00.000Z",
+      "format": null,
+      "id": "65b8b89df6974305e4ccac5a",
+      "players": 64,
+      "organizerId": 1018
+    },
+    {
+      "game": "OP",
+      "name": "Noheroes Local",
+      "date": "2024-02-01T17:00:00.000Z",
+      "format": null,
+      "id": "65b13b06f6974305e4cc63de",
+      "players": 100,
+      "organizerId": 1293
+    },
+    {
+      "game": "OP",
+      "name": "Semanal Online Homelands - One Piece",
+      "date": "2024-01-31T18:30:00.000Z",
+      "format": null,
+      "id": "65b39ad0f6974305e4cc7b84",
+      "players": 21,
+      "organizerId": 537
+    },
+    {
+      "game": "OP",
+      "name": "One Piece 1/30/2024",
+      "date": "2024-01-31T00:45:00.000Z",
+      "format": null,
+      "id": "65b97fa9f6974305e4ccb189",
+      "players": 25,
+      "organizerId": 1375
+    },
+    {
+      "game": "OP",
+      "name": "Horizon Tournament #03",
+      "date": "2024-01-30T20:00:00.000Z",
+      "format": null,
+      "id": "65b95916f6974305e4ccafde",
+      "players": 12,
+      "organizerId": 1346
+    },
+    {
+      "game": "OP",
+      "name": "OP #71",
+      "date": "2024-01-30T15:00:00.000Z",
+      "format": null,
+      "id": "65b78896f6974305e4cca077",
+      "players": 12,
+      "organizerId": 622
+    },
+    {
+      "game": "OP",
+      "name": "Colosseum Weekly Cup #63",
+      "date": "2024-01-29T19:55:00.000Z",
+      "format": null,
+      "id": "65b39444f6974305e4cc7b6e",
+      "players": 64,
+      "organizerId": 1018
+    },
+    {
+      "game": "OP",
+      "name": "Casual Mondays #3",
+      "date": "2024-01-29T17:30:00.000Z",
+      "format": null,
+      "id": "65afbfc1f6974305e4cc59d1",
+      "players": 16,
+      "organizerId": 1320
+    },
+    {
+      "game": "OP",
+      "name": "1/28/24 OP tourney",
+      "date": "2024-01-29T01:00:00.000Z",
+      "format": null,
+      "id": "65b6eb1cf6974305e4cc9d8d",
+      "players": 5,
+      "organizerId": 931
+    },
+    {
+      "game": "OP",
+      "name": "One Piece Weekend Tournament",
+      "date": "2024-01-27T20:30:00.000Z",
+      "format": null,
+      "id": "65afea62f6974305e4cc5a98",
+      "players": 8,
+      "organizerId": 380
+    },
+    {
+      "game": "OP",
+      "name": "OP #70",
+      "date": "2024-01-27T17:00:00.000Z",
+      "format": null,
+      "id": "65b53850f6974305e4cc8d38",
+      "players": 9,
+      "organizerId": 622
+    },
+    {
+      "game": "OP",
+      "name": "The King of Pirates #3",
+      "date": "2024-01-27T16:30:00.000Z",
+      "format": null,
+      "id": "65afa010f6974305e4cc5964",
+      "players": 18,
+      "organizerId": 1320
+    },
+    {
+      "game": "OP",
+      "name": "One Piece Friday Night Tournament",
+      "date": "2024-01-26T23:30:00.000Z",
+      "format": null,
+      "id": "65afe9d5f6974305e4cc5a95",
+      "players": 8,
+      "organizerId": 380
+    },
+    {
+      "game": "OP",
+      "name": "Pirate Bay League - 1st edition",
+      "date": "2024-01-26T22:00:00.000Z",
+      "format": null,
+      "id": "65b41e06f6974305e4cc7fee",
+      "players": 5,
+      "organizerId": 967
+    },
+    {
+      "game": "OP",
+      "name": "OP #69",
+      "date": "2024-01-26T15:00:00.000Z",
+      "format": null,
+      "id": "65b2c725f6974305e4cc7498",
+      "players": 16,
+      "organizerId": 622
+    },
+    {
+      "game": "OP",
+      "name": "One Piece Locals 1/25/2024",
+      "date": "2024-01-26T00:45:00.000Z",
+      "format": null,
+      "id": "65b2e03cf6974305e4cc7566",
+      "players": 17,
+      "organizerId": 1375
+    },
+    {
+      "game": "OP",
+      "name": "Horizon Tournament #02",
+      "date": "2024-01-25T20:00:00.000Z",
+      "format": null,
+      "id": "65b0239ef6974305e4cc5c4a",
+      "players": 10,
+      "organizerId": 1346
+    },
+    {
+      "game": "OP",
+      "name": "Colosseum Weekly Cup #62",
+      "date": "2024-01-25T19:55:00.000Z",
+      "format": null,
+      "id": "65afb986f6974305e4cc59c4",
+      "players": 64,
+      "organizerId": 1018
+    },
+    {
+      "game": "OP",
+      "name": "One Piece Weekend Showdown",
+      "date": "2024-01-24T23:30:00.000Z",
+      "format": null,
+      "id": "65afe9b3f6974305e4cc5a94",
+      "players": 16,
+      "organizerId": 380
+    },
+    {
+      "game": "OP",
+      "name": "Semanal Online Homelands - One Piece",
+      "date": "2024-01-24T18:30:00.000Z",
+      "format": null,
+      "id": "65b0059df6974305e4cc5b5f",
+      "players": 19,
+      "organizerId": 537
+    },
+    {
+      "game": "OP",
+      "name": "Trimestrhall 23/01",
+      "date": "2024-01-23T22:35:00.000Z",
+      "format": null,
+      "id": "65afc025f6974305e4cc59d2",
+      "players": 10,
+      "organizerId": 1310
+    },
+    {
+      "game": "OP",
+      "name": "OP #68",
+      "date": "2024-01-23T15:00:00.000Z",
+      "format": null,
+      "id": "65ade4a9f6974305e4cc4e12",
+      "players": 12,
+      "organizerId": 622
+    },
+    {
+      "game": "OP",
+      "name": "Colosseum Weekly Cup #61",
+      "date": "2024-01-22T20:00:00.000Z",
+      "format": null,
+      "id": "65aa36a8f6974305e4cc2e44",
+      "players": 48,
+      "organizerId": 1018
+    },
+    {
+      "game": "OP",
+      "name": "OP Tournament 1-21-24",
+      "date": "2024-01-22T01:30:00.000Z",
+      "format": null,
+      "id": "65ad78c6f6974305e4cc4ab4",
+      "players": 13,
+      "organizerId": 931
+    },
+    {
+      "game": "OP",
+      "name": "OP #67",
+      "date": "2024-01-21T14:30:00.000Z",
+      "format": null,
+      "id": "65aaf8d6f6974305e4cc3471",
+      "players": 7,
+      "organizerId": 622
+    },
+    {
+      "game": "OP",
+      "name": "ELHA Gaming One Piece Weekly Cup #2",
+      "date": "2024-01-21T13:00:00.000Z",
+      "format": null,
+      "id": "65a3fae9f6974305e4cbeb88",
+      "players": 21,
+      "organizerId": 1298
+    },
+    {
+      "game": "OP",
+      "name": "Mensual Online Homelands - One Piece",
+      "date": "2024-01-21T09:10:00.000Z",
+      "format": null,
+      "id": "65a6c2b1f6974305e4cc086d",
+      "players": 12,
+      "organizerId": 537
+    },
+    {
+      "game": "OP",
+      "name": "1/20/24 One Piece Tourney 2",
+      "date": "2024-01-21T02:20:00.000Z",
+      "format": null,
+      "id": "65ac7e00f6974305e4cc42ee",
+      "players": 12,
+      "organizerId": 931
+    },
+    {
+      "game": "OP",
+      "name": "Saturday Show Down",
+      "date": "2024-01-20T16:30:00.000Z",
+      "format": null,
+      "id": "65aaa520f6974305e4cc3035",
+      "players": 4,
+      "organizerId": 380
+    },
+    {
+      "game": "OP",
+      "name": "One Piece Friday Night Tournament",
+      "date": "2024-01-19T23:30:00.000Z",
+      "format": null,
+      "id": "65aaa4d7f6974305e4cc3030",
+      "players": 4,
+      "organizerId": 380
+    },
+    {
+      "game": "OP",
+      "name": "OP #65",
+      "date": "2024-01-19T16:45:00.000Z",
+      "format": null,
+      "id": "65aaa31df6974305e4cc3020",
+      "players": 6,
+      "organizerId": 622
+    },
+    {
+      "game": "OP",
+      "name": "OP #64",
+      "date": "2024-01-19T15:00:00.000Z",
+      "format": null,
+      "id": "65a9c39af6974305e4cc2ada",
+      "players": 5,
+      "organizerId": 622
+    },
+    {
+      "game": "OP",
+      "name": "OP #66",
+      "date": "2024-01-19T09:00:00.000Z",
+      "format": null,
+      "id": "65aac948f6974305e4cc3204",
+      "players": 6,
+      "organizerId": 622
+    },
+    {
+      "game": "OP",
+      "name": "Colosseum Weekly Cup #60",
+      "date": "2024-01-18T19:55:00.000Z",
+      "format": null,
+      "id": "65a5c692f6974305e4cc005e",
+      "players": 42,
+      "organizerId": 1018
+    },
+    {
+      "game": "OP",
+      "name": "Semanal Online Homelands - One Piece",
+      "date": "2024-01-17T18:30:00.000Z",
+      "format": null,
+      "id": "65a64bc4f6974305e4cc0613",
+      "players": 17,
+      "organizerId": 537
+    },
+    {
+      "game": "OP",
+      "name": "One Piece Locals 1.16.2024",
+      "date": "2024-01-17T00:40:00.000Z",
+      "format": null,
+      "id": "65a6d156f6974305e4cc09b7",
+      "players": 28,
+      "organizerId": 1375
+    },
+    {
+      "game": "OP",
+      "name": "One Piece",
+      "date": "2024-01-16T22:30:00.000Z",
+      "format": null,
+      "id": "65a6ff63f6974305e4cc0d32",
+      "players": 17,
+      "organizerId": 438
+    },
+    {
+      "game": "OP",
+      "name": "Horizon Tournament #01",
+      "date": "2024-01-16T20:00:00.000Z",
+      "format": null,
+      "id": "65a4daccf6974305e4cbf7f9",
+      "players": 6,
+      "organizerId": 1346
+    },
+    {
+      "game": "OP",
+      "name": "OP #63",
+      "date": "2024-01-16T15:15:00.000Z",
+      "format": null,
+      "id": "65a57588f6974305e4cbfa77",
+      "players": 14,
+      "organizerId": 622
+    },
+    {
+      "game": "OP",
+      "name": "One Piece Locals 1.15.2024",
+      "date": "2024-01-16T00:55:00.000Z",
+      "format": null,
+      "id": "65a58a7cf6974305e4cbfbc4",
+      "players": 14,
+      "organizerId": 1375
+    },
+    {
+      "game": "OP",
+      "name": "Colosseum Weekly Cup #59",
+      "date": "2024-01-15T19:55:00.000Z",
+      "format": null,
+      "id": "65a0f56af6974305e4cbc97a",
+      "players": 64,
+      "organizerId": 1018
+    },
+    {
+      "game": "OP",
+      "name": "Casual Mondays #2",
+      "date": "2024-01-15T17:30:00.000Z",
+      "format": null,
+      "id": "659dae67f6974305e4cbae7f",
+      "players": 14,
+      "organizerId": 1320
+    },
+    {
+      "game": "OP",
+      "name": "One Piece Tourney 5:30 PM 1/14/2024",
+      "date": "2024-01-15T02:05:00.000Z",
+      "format": null,
+      "id": "65a34e1ff6974305e4cbe4e1",
+      "players": 11,
+      "organizerId": 931
+    },
+    {
+      "game": "OP",
+      "name": "Pumaflosse Cup No.2",
+      "date": "2024-01-14T19:00:00.000Z",
+      "format": null,
+      "id": "659b26d5f6974305e4cb9b99",
+      "players": 26,
+      "organizerId": 1321
+    },
+    {
+      "game": "OP",
+      "name": "Pauperwave Op",
+      "date": "2024-01-14T13:53:00.000Z",
+      "format": null,
+      "id": "65a2d5bff6974305e4cbde54",
+      "players": 10,
+      "organizerId": 101
+    },
+    {
+      "game": "OP",
+      "name": "OPE Chopper Cup January 14th @ Edgeley Park",
+      "date": "2024-01-14T13:00:00.000Z",
+      "format": null,
+      "id": "659a73c1f6974305e4cb91e9",
+      "players": 64,
+      "organizerId": 561
+    },
+    {
+      "game": "OP",
+      "name": "ELHA Gaming One Piece Weekly Cup #1",
+      "date": "2024-01-14T13:00:00.000Z",
+      "format": null,
+      "id": "659c54d2f6974305e4cba1f2",
+      "players": 28,
+      "organizerId": 1298
+    },
+    {
+      "game": "OP",
+      "name": "OPE Jozu Cup January 14th @ Edgeley Park",
+      "date": "2024-01-14T09:00:00.000Z",
+      "format": null,
+      "id": "659a7352f6974305e4cb91e8",
+      "players": 64,
+      "organizerId": 561
+    },
+    {
+      "game": "OP",
+      "name": "Hall 13/01",
+      "date": "2024-01-13T18:04:00.000Z",
+      "format": null,
+      "id": "65a2d09bf6974305e4cbde0f",
+      "players": 13,
+      "organizerId": 1310
+    },
+    {
+      "game": "OP",
+      "name": "The King of Pirates #2",
+      "date": "2024-01-13T17:00:00.000Z",
+      "format": null,
+      "id": "659aebb0f6974305e4cb98a9",
+      "players": 17,
+      "organizerId": 1320
+    },
+    {
+      "game": "OP",
+      "name": "Howayte One Piece Locals",
+      "date": "2024-01-13T13:30:00.000Z",
+      "format": null,
+      "id": "65a28c40f6974305e4cbda9a",
+      "players": 7,
+      "organizerId": 1237
+    },
+    {
+      "game": "OP",
+      "name": "ThreeriversCollectibles One Piece Throwdown",
+      "date": "2024-01-13T02:49:00.000Z",
+      "format": null,
+      "id": "65a1f76af6974305e4cbd544",
+      "players": 5,
+      "organizerId": 557
+    },
+    {
+      "game": "OP",
+      "name": "Eternatus Card House Liga Semanal (One Piece TCG)",
+      "date": "2024-01-11T22:30:00.000Z",
+      "format": null,
+      "id": "659fe0f9f6974305e4cbbfce",
+      "players": 10,
+      "organizerId": 1270
+    },
+    {
+      "game": "OP",
+      "name": "Weekly Tournament #1",
+      "date": "2024-01-11T21:00:00.000Z",
+      "format": null,
+      "id": "659dd2a2f6974305e4cbb057",
+      "players": 9,
+      "organizerId": 1317
+    },
+    {
+      "game": "OP",
+      "name": "Colosseum Weekly Cup #58",
+      "date": "2024-01-11T19:55:00.000Z",
+      "format": null,
+      "id": "659d0c8af6974305e4cbaaf1",
+      "players": 48,
+      "organizerId": 1018
+    },
+    {
+      "game": "OP",
+      "name": "OP #62",
+      "date": "2024-01-11T15:00:00.000Z",
+      "format": null,
+      "id": "6599e851f6974305e4cb8b2b",
+      "players": 15,
+      "organizerId": 622
+    },
+    {
+      "game": "OP",
+      "name": "Semanal Online Homelands - One Piece",
+      "date": "2024-01-10T18:20:00.000Z",
+      "format": null,
+      "id": "659d8bedf6974305e4cbad0e",
+      "players": 19,
+      "organizerId": 537
+    },
+    {
+      "game": "OP",
+      "name": "One Piece",
+      "date": "2024-01-09T22:30:00.000Z",
+      "format": null,
+      "id": "659dc7bbf6974305e4cbaf34",
+      "players": 19,
+      "organizerId": 438
+    },
+    {
+      "game": "OP",
+      "name": "Horizon Tournament #00",
+      "date": "2024-01-09T20:00:00.000Z",
+      "format": null,
+      "id": "659737fbf6974305e4cb6e96",
+      "players": 11,
+      "organizerId": 1346
+    },
+    {
+      "game": "OP",
+      "name": "OP #61",
+      "date": "2024-01-09T15:00:00.000Z",
+      "format": null,
+      "id": "6599e81af6974305e4cb8b29",
+      "players": 11,
+      "organizerId": 622
+    },
+    {
+      "game": "OP",
+      "name": "Colosseum Weekly Cup #57",
+      "date": "2024-01-08T20:00:00.000Z",
+      "format": null,
+      "id": "65968ab2f6974305e4cb69c3",
+      "players": 64,
+      "organizerId": 1018
+    },
+    {
+      "game": "OP",
+      "name": "Casual Mondays",
+      "date": "2024-01-08T17:00:00.000Z",
+      "format": null,
+      "id": "65955d70f6974305e4cb5e2f",
+      "players": 19,
+      "organizerId": 1320
+    },
+    {
+      "game": "OP",
+      "name": "Pumaflosse Cup No.1",
+      "date": "2024-01-07T19:00:00.000Z",
+      "format": null,
+      "id": "65933b83f6974305e4cb47d6",
+      "players": 53,
+      "organizerId": 1321
+    },
+    {
+      "game": "OP",
+      "name": "The King of Pirates",
+      "date": "2024-01-06T15:30:00.000Z",
+      "format": null,
+      "id": "65941ad8f6974305e4cb4f62",
+      "players": 34,
+      "organizerId": 1320
+    },
+    {
+      "game": "OP",
+      "name": "Howayte One Piece Locals",
+      "date": "2024-01-06T13:00:00.000Z",
+      "format": null,
+      "id": "65992ed7f6974305e4cb8183",
+      "players": 7,
+      "organizerId": 1237
+    },
+    {
+      "game": "OP",
+      "name": "OP #60",
+      "date": "2024-01-05T14:30:00.000Z",
+      "format": null,
+      "id": "65978916f6974305e4cb7457",
+      "players": 13,
+      "organizerId": 622
+    },
+    {
+      "game": "OP",
+      "name": "Colosseum Weekly Cup #56",
+      "date": "2024-01-04T19:55:00.000Z",
+      "format": null,
+      "id": "659170f8f6974305e4cb38f8",
+      "players": 64,
+      "organizerId": 1018
+    },
+    {
+      "game": "OP",
+      "name": "Semanal Online Homelands - One Piece",
+      "date": "2024-01-03T18:20:00.000Z",
+      "format": null,
+      "id": "658e9875f6974305e4cb14ec",
+      "players": 18,
+      "organizerId": 537
+    },
+    {
+      "game": "OP",
+      "name": "One Piece",
+      "date": "2024-01-02T22:30:00.000Z",
+      "format": null,
+      "id": "65948a24f6974305e4cb54a3",
+      "players": 16,
+      "organizerId": 438
+    },
+    {
+      "game": "OP",
+      "name": "OP #59",
+      "date": "2024-01-02T15:00:00.000Z",
+      "format": null,
+      "id": "65937c42f6974305e4cb4c14",
+      "players": 15,
+      "organizerId": 622
+    },
+    {
+      "game": "OP",
+      "name": "ThreeriversCollectibles One Piece Throwdown",
+      "date": "2023-12-30T02:05:00.000Z",
+      "format": null,
+      "id": "658f7905f6974305e4cb1fe6",
+      "players": 5,
+      "organizerId": 557
+    },
+    {
+      "game": "OP",
+      "name": "Esquenta Copa TV",
+      "date": "2023-12-29T23:30:00.000Z",
+      "format": null,
+      "id": "65878600f6974305e4cae5f4",
+      "players": 17,
+      "organizerId": 961
+    },
+    {
+      "game": "OP",
+      "name": "One Piece Friday Night Tournament",
+      "date": "2023-12-29T23:00:00.000Z",
+      "format": null,
+      "id": "658e3678f6974305e4cb1325",
+      "players": 13,
+      "organizerId": 380
+    },
+    {
+      "game": "OP",
+      "name": "OP #58",
+      "date": "2023-12-29T15:00:00.000Z",
+      "format": null,
+      "id": "658ddfdbf6974305e4cb0e47",
+      "players": 16,
+      "organizerId": 622
+    },
+    {
+      "game": "OP",
+      "name": "Howayte One Piece Locals",
+      "date": "2023-12-28T16:30:00.000Z",
+      "format": null,
+      "id": "658c5c87f6974305e4cafb6b",
+      "players": 6,
+      "organizerId": 1237
+    },
+    {
+      "game": "OP",
+      "name": "One Piece Mid Week Tournament",
+      "date": "2023-12-27T23:30:00.000Z",
+      "format": null,
+      "id": "65875ea0f6974305e4cae55b",
+      "players": 17,
+      "organizerId": 380
+    },
+    {
+      "game": "OP",
+      "name": "Semanal Online Homelands - One Piece",
+      "date": "2023-12-27T18:20:00.000Z",
+      "format": null,
+      "id": "658aa780f6974305e4caf1c3",
+      "players": 11,
+      "organizerId": 537
+    },
+    {
+      "game": "OP",
+      "name": "One Piece",
+      "date": "2023-12-26T22:30:00.000Z",
+      "format": null,
+      "id": "658b4f6ff6974305e4caf60c",
+      "players": 13,
+      "organizerId": 438
+    },
+    {
+      "game": "OP",
+      "name": "One Piece #57",
+      "date": "2023-12-26T14:30:00.000Z",
+      "format": null,
+      "id": "6589ed81f6974305e4caede7",
+      "players": 19,
+      "organizerId": 622
+    },
+    {
+      "game": "OP",
+      "name": "Torneio",
+      "date": "2023-12-23T23:40:00.000Z",
+      "format": null,
+      "id": "6587622cf6974305e4cae56a",
+      "players": 8,
+      "organizerId": 961
+    },
+    {
+      "game": "OP",
+      "name": "One Piece Weekend Showdown",
+      "date": "2023-12-23T16:30:00.000Z",
+      "format": null,
+      "id": "65820c9a656057285e0d5eb0",
+      "players": 9,
+      "organizerId": 380
+    },
+    {
+      "game": "OP",
+      "name": "Howayte One Piece Locals",
+      "date": "2023-12-23T13:10:00.000Z",
+      "format": null,
+      "id": "6586d7f5f6974305e4cadece",
+      "players": 11,
+      "organizerId": 1237
+    },
+    {
+      "game": "OP",
+      "name": "Super Hall",
+      "date": "2023-12-23T13:00:00.000Z",
+      "format": null,
+      "id": "6586ddecf6974305e4cadeff",
+      "players": 14,
+      "organizerId": 1310
+    },
+    {
+      "game": "OP",
+      "name": "ThreeriversCollectibles One Piece 1st anniversary",
+      "date": "2023-12-23T02:00:00.000Z",
+      "format": null,
+      "id": "65863dcbf6974305e4cadab5",
+      "players": 4,
+      "organizerId": 557
+    },
+    {
+      "game": "OP",
+      "name": "One Piece Friday Night Tournament",
+      "date": "2023-12-22T23:30:00.000Z",
+      "format": null,
+      "id": "65820c4b656057285e0d5eae",
+      "players": 11,
+      "organizerId": 380
+    },
+    {
+      "game": "OP",
+      "name": "One Piece #56",
+      "date": "2023-12-22T14:30:00.000Z",
+      "format": null,
+      "id": "6584cd49656057285e0d6ee8",
+      "players": 13,
+      "organizerId": 622
+    },
+    {
+      "game": "OP",
+      "name": "Colosseum Weekly Cup #55",
+      "date": "2023-12-21T20:00:00.000Z",
+      "format": null,
+      "id": "6580dd5c9d9cfe6271ae21fc",
+      "players": 64,
+      "organizerId": 1018
+    },
+    {
+      "game": "OP",
+      "name": "Eternatus Card House Liga Semanal (One Piece TCG)",
+      "date": "2023-12-20T23:00:00.000Z",
+      "format": null,
+      "id": "6583671c656057285e0d6464",
+      "players": 7,
+      "organizerId": 1270
+    },
+    {
+      "game": "OP",
+      "name": "Semanal Online Homelands - One Piece",
+      "date": "2023-12-20T18:20:00.000Z",
+      "format": null,
+      "id": "658168689d9cfe6271ae2643",
+      "players": 14,
+      "organizerId": 537
+    },
+    {
+      "game": "OP",
+      "name": "One Piece #55",
+      "date": "2023-12-19T14:30:00.000Z",
+      "format": null,
+      "id": "6580be6f9d9cfe6271ae206a",
+      "players": 13,
+      "organizerId": 622
+    },
+    {
+      "game": "OP",
+      "name": "Colosseum Weekly Cup #54",
+      "date": "2023-12-18T19:55:00.000Z",
+      "format": null,
+      "id": "657c853a9d9cfe6271ae0041",
+      "players": 64,
+      "organizerId": 1018
+    },
+    {
+      "game": "OP",
+      "name": "Treasure Cup",
+      "date": "2023-12-16T09:00:00.000Z",
+      "format": null,
+      "id": "656e328b9d21f360f712d259",
+      "players": 438,
+      "organizerId": 1235
+    },
+    {
+      "game": "OP",
+      "name": "One Piece #54",
+      "date": "2023-12-15T14:30:00.000Z",
+      "format": null,
+      "id": "657b4e0d9d9cfe6271adf99c",
+      "players": 14,
+      "organizerId": 622
+    },
+    {
+      "game": "OP",
+      "name": "Colosseum Weekly Cup #53",
+      "date": "2023-12-14T19:55:00.000Z",
+      "format": null,
+      "id": "6578f1d39d9cfe6271adeabc",
+      "players": 53,
+      "organizerId": 1018
+    },
+    {
+      "game": "OP",
+      "name": "Semanal Online Homelands - One Piece",
+      "date": "2023-12-13T18:20:00.000Z",
+      "format": null,
+      "id": "6578459a9d9cfe6271ade6ff",
+      "players": 11,
+      "organizerId": 537
+    },
+    {
+      "game": "OP",
+      "name": "One piece tournament 22",
+      "date": "2023-12-12T16:00:00.000Z",
+      "format": null,
+      "id": "65787fa59d9cfe6271ade787",
+      "players": 10,
+      "organizerId": 1093
+    },
+    {
+      "game": "OP",
+      "name": "OP #53",
+      "date": "2023-12-12T14:30:00.000Z",
+      "format": null,
+      "id": "65777e4f9d9cfe6271adde08",
+      "players": 13,
+      "organizerId": 622
+    },
+    {
+      "game": "OP",
+      "name": "Colosseum Weekly Cup #52",
+      "date": "2023-12-11T19:55:00.000Z",
+      "format": null,
+      "id": "657487cf9d9cfe6271adc88b",
+      "players": 62,
+      "organizerId": 1018
+    },
+    {
+      "game": "OP",
+      "name": "OP #52",
+      "date": "2023-12-09T13:30:00.000Z",
+      "format": null,
+      "id": "6574511d9d9cfe6271adc6ee",
+      "players": 13,
+      "organizerId": 622
+    },
+    {
+      "game": "OP",
+      "name": "One Piece Locals",
+      "date": "2023-12-09T12:30:00.000Z",
+      "format": null,
+      "id": "657457619d9cfe6271adc705",
+      "players": 21,
+      "organizerId": 1237
+    },
+    {
+      "game": "OP",
+      "name": "One Piece",
+      "date": "2023-12-08T22:30:00.000Z",
+      "format": null,
+      "id": "657395239d9cfe6271adc179",
+      "players": 22,
+      "organizerId": 438
+    },
+    {
+      "game": "OP",
+      "name": "One piece tournament 21",
+      "date": "2023-12-08T15:00:00.000Z",
+      "format": null,
+      "id": "657206809d9cfe6271adb712",
+      "players": 10,
+      "organizerId": 1093
+    },
+    {
+      "game": "OP",
+      "name": "OP #51 Pre-Release Event",
+      "date": "2023-12-08T14:30:00.000Z",
+      "format": null,
+      "id": "6570e2269d9cfe6271adaec8",
+      "players": 35,
+      "organizerId": 622
+    },
+    {
+      "game": "OP",
+      "name": "Colosseum Weekly Cup #51",
+      "date": "2023-12-07T20:00:00.000Z",
+      "format": null,
+      "id": "65703dce9d9cfe6271ada9cc",
+      "players": 46,
+      "organizerId": 1018
+    },
+    {
+      "game": "OP",
+      "name": "Semanal Online Homelands - One Piece",
+      "date": "2023-12-06T18:20:00.000Z",
+      "format": null,
+      "id": "6569cc10a5f82e05ee56fb35",
+      "players": 10,
+      "organizerId": 537
+    },
+    {
+      "game": "OP",
+      "name": "OP #50",
+      "date": "2023-12-05T15:00:00.000Z",
+      "format": null,
+      "id": "656e39f79d21f360f712d2b8",
+      "players": 14,
+      "organizerId": 622
+    },
+    {
+      "game": "OP",
+      "name": "Colosseum Weekly Cup #50",
+      "date": "2023-12-04T20:00:00.000Z",
+      "format": null,
+      "id": "65699c07a5f82e05ee56facb",
+      "players": 58,
+      "organizerId": 1018
+    },
+    {
+      "game": "OP",
+      "name": "One Piece Store Tournament 5:00 PM 12/3/23",
+      "date": "2023-12-04T01:00:00.000Z",
+      "format": null,
+      "id": "656d0b1d9d21f360f712cb8b",
+      "players": 11,
+      "organizerId": 931
+    },
+    {
+      "game": "OP",
+      "name": "OP #49",
+      "date": "2023-12-03T14:30:00.000Z",
+      "format": null,
+      "id": "656c4c9d9d21f360f712c375",
+      "players": 10,
+      "organizerId": 622
+    },
+    {
+      "game": "OP",
+      "name": "One Piece Saturday Tournament",
+      "date": "2023-12-02T20:00:00.000Z",
+      "format": null,
+      "id": "6567a6cda5f82e05ee56e943",
+      "players": 5,
+      "organizerId": 380
+    },
+    {
+      "game": "OP",
+      "name": "ONE PIECE OPEN 4",
+      "date": "2023-12-02T19:30:00.000Z",
+      "format": null,
+      "id": "6562327ba5f82e05ee56bfc5",
+      "players": 63,
+      "organizerId": 281
+    },
+    {
+      "game": "OP",
+      "name": "Howayte One Piece Locals",
+      "date": "2023-12-02T13:15:00.000Z",
+      "format": null,
+      "id": "656b2b6d9d21f360f712b586",
+      "players": 4,
+      "organizerId": 1237
+    },
+    {
+      "game": "OP",
+      "name": "One Piece Friday Night Tournament",
+      "date": "2023-12-01T23:30:00.000Z",
+      "format": null,
+      "id": "6567a7caa5f82e05ee56e945",
+      "players": 10,
+      "organizerId": 380
+    },
+    {
+      "game": "OP",
+      "name": "One piece 1",
+      "date": "2023-12-01T15:15:00.000Z",
+      "format": null,
+      "id": "654a6ee9d2fa022f6c0696b1",
+      "players": 7,
+      "organizerId": 1093
+    },
+    {
+      "game": "OP",
+      "name": "OP #48",
+      "date": "2023-12-01T14:30:00.000Z",
+      "format": null,
+      "id": "65682c85a5f82e05ee56f166",
+      "players": 15,
+      "organizerId": 622
+    },
+    {
+      "game": "OP",
+      "name": "Colosseum Weekly Cup #49",
+      "date": "2023-11-30T19:55:00.000Z",
+      "format": null,
+      "id": "6565ac3da5f82e05ee56dae1",
+      "players": 46,
+      "organizerId": 1018
+    },
+    {
+      "game": "OP",
+      "name": "Liga One Piece #Etapa 6",
+      "date": "2023-11-29T23:05:00.000Z",
+      "format": null,
+      "id": "6567c3bba5f82e05ee56ea3b",
+      "players": 6,
+      "organizerId": 132
+    },
+    {
+      "game": "OP",
+      "name": "Semanal Online Homelands - One Piece",
+      "date": "2023-11-29T18:20:00.000Z",
+      "format": null,
+      "id": "65639988a5f82e05ee56ca80",
+      "players": 10,
+      "organizerId": 537
+    },
+    {
+      "game": "OP",
+      "name": "One Piece",
+      "date": "2023-11-28T22:30:00.000Z",
+      "format": null,
+      "id": "6566671da5f82e05ee56de74",
+      "players": 10,
+      "organizerId": 438
+    },
+    {
+      "game": "OP",
+      "name": "One piece Special tournament",
+      "date": "2023-11-28T15:40:00.000Z",
+      "format": null,
+      "id": "65660893a5f82e05ee56dc29",
+      "players": 5,
+      "organizerId": 1093
     }
   ],
-  "nextHistoryPage": 53,
+  "nextHistoryPage": 56,
   "decks": [
     {
       "id": "6b069e27e0b5cca158bbd0e2:bijoux",
@@ -29189,6 +30323,17 @@
           "format": "unknown",
           "player": "jorge arraigada",
           "players": 18
+        },
+        {
+          "id": "69f8d28a4f71d664893ec83f:julip",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69f8d28a4f71d664893ec83f/player/julip/decklist",
+          "event": "Liga Phoenix 2026 -  ONE PIECE - MANA 17°",
+          "eventDate": "2026-05-05T22:00:00.000Z",
+          "placing": 9,
+          "format": "unknown",
+          "player": "Julián Piergiacomi",
+          "players": 14
         }
       ]
     },
@@ -50952,6 +52097,17 @@
           "event": "Liga Phoenix 2026 -  ONE PIECE - MANA 18°",
           "eventDate": "2026-05-12T21:39:00.000Z",
           "placing": 14,
+          "format": "unknown",
+          "player": "Facundo Gabarrot",
+          "players": 18
+        },
+        {
+          "id": "69fbcf47e23aab068aadcd73:gaba04",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69fbcf47e23aab068aadcd73/player/gaba04/decklist",
+          "event": "PHOENIX LA PLATA ONE PIECE 3°",
+          "eventDate": "2026-05-07T22:00:00.000Z",
+          "placing": 11,
           "format": "unknown",
           "player": "Facundo Gabarrot",
           "players": 18
@@ -124827,6 +125983,17 @@
           "format": "unknown",
           "player": "Belen Pieroni",
           "players": 15
+        },
+        {
+          "id": "69fbcf47e23aab068aadcd73:meisho",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69fbcf47e23aab068aadcd73/player/meisho/decklist",
+          "event": "PHOENIX LA PLATA ONE PIECE 3°",
+          "eventDate": "2026-05-07T22:00:00.000Z",
+          "placing": 13,
+          "format": "unknown",
+          "player": "Belen Pieroni",
+          "players": 18
         }
       ]
     },
@@ -131591,6 +132758,28 @@
           "format": "unknown",
           "player": "Dylan Cadena",
           "players": 18
+        },
+        {
+          "id": "69fbcf47e23aab068aadcd73:jorgearraigada",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69fbcf47e23aab068aadcd73/player/jorgearraigada/decklist",
+          "event": "PHOENIX LA PLATA ONE PIECE 3°",
+          "eventDate": "2026-05-07T22:00:00.000Z",
+          "placing": 16,
+          "format": "unknown",
+          "player": "jorge arraigada",
+          "players": 18
+        },
+        {
+          "id": "69f8d28a4f71d664893ec83f:jorgearraigada",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69f8d28a4f71d664893ec83f/player/jorgearraigada/decklist",
+          "event": "Liga Phoenix 2026 -  ONE PIECE - MANA 17°",
+          "eventDate": "2026-05-05T22:00:00.000Z",
+          "placing": 14,
+          "format": "unknown",
+          "player": "jorge arraigada",
+          "players": 14
         }
       ]
     },
@@ -131700,6 +132889,17 @@
           "format": "unknown",
           "player": "José Cuevas [Blare.TCG]",
           "players": 13
+        },
+        {
+          "id": "69f8d28a4f71d664893ec83f:el_tom",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69f8d28a4f71d664893ec83f/player/el_tom/decklist",
+          "event": "Liga Phoenix 2026 -  ONE PIECE - MANA 17°",
+          "eventDate": "2026-05-05T22:00:00.000Z",
+          "placing": 13,
+          "format": "unknown",
+          "player": "Tomás Larrondo",
+          "players": 14
         }
       ]
     },
@@ -132372,6 +133572,28 @@
           "format": "unknown",
           "player": "José Cuevas [Blare.TCG]",
           "players": 18
+        },
+        {
+          "id": "69fbcf47e23aab068aadcd73:joekisstsune",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69fbcf47e23aab068aadcd73/player/joekisstsune/decklist",
+          "event": "PHOENIX LA PLATA ONE PIECE 3°",
+          "eventDate": "2026-05-07T22:00:00.000Z",
+          "placing": 6,
+          "format": "unknown",
+          "player": "José Cuevas [Blare.TCG]",
+          "players": 18
+        },
+        {
+          "id": "69f8d28a4f71d664893ec83f:joekisstsune",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69f8d28a4f71d664893ec83f/player/joekisstsune/decklist",
+          "event": "Liga Phoenix 2026 -  ONE PIECE - MANA 17°",
+          "eventDate": "2026-05-05T22:00:00.000Z",
+          "placing": 3,
+          "format": "unknown",
+          "player": "José Cuevas [Blare.TCG]",
+          "players": 14
         }
       ]
     },
@@ -134458,6 +135680,17 @@
           "format": "unknown",
           "player": "Ivo Balduzzi",
           "players": 12
+        },
+        {
+          "id": "69fbcf47e23aab068aadcd73:ivobalduzzi",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69fbcf47e23aab068aadcd73/player/ivobalduzzi/decklist",
+          "event": "PHOENIX LA PLATA ONE PIECE 3°",
+          "eventDate": "2026-05-07T22:00:00.000Z",
+          "placing": 8,
+          "format": "unknown",
+          "player": "Ivo Balduzzi",
+          "players": 18
         }
       ]
     },
@@ -150465,11 +151698,15 @@
           "qty": 4
         },
         {
+          "cardId": "OP15-113",
+          "qty": 4
+        },
+        {
           "cardId": "ST29-009",
           "qty": 4
         },
         {
-          "cardId": "OP15-113",
+          "cardId": "EB04-058",
           "qty": 4
         },
         {
@@ -150486,10 +151723,6 @@
         },
         {
           "cardId": "OP15-119",
-          "qty": 4
-        },
-        {
-          "cardId": "EB04-058",
           "qty": 4
         },
         {
@@ -150531,6 +151764,17 @@
           "format": "unknown",
           "player": "Pio Cattoni [Bokogod]",
           "players": 12
+        },
+        {
+          "id": "69fbcf47e23aab068aadcd73:antinomy22",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69fbcf47e23aab068aadcd73/player/antinomy22/decklist",
+          "event": "PHOENIX LA PLATA ONE PIECE 3°",
+          "eventDate": "2026-05-07T22:00:00.000Z",
+          "placing": 2,
+          "format": "unknown",
+          "player": "Pio Cattoni [Bokogod]",
+          "players": 18
         }
       ]
     },
@@ -160529,6 +161773,17 @@
           "format": "unknown",
           "player": "Ian Busse Chius",
           "players": 17
+        },
+        {
+          "id": "69fbcf47e23aab068aadcd73:sourcandy",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69fbcf47e23aab068aadcd73/player/sourcandy/decklist",
+          "event": "PHOENIX LA PLATA ONE PIECE 3°",
+          "eventDate": "2026-05-07T22:00:00.000Z",
+          "placing": 5,
+          "format": "unknown",
+          "player": "Ian Busse Chius",
+          "players": 18
         }
       ]
     },
@@ -163360,6 +164615,28 @@
           "format": "unknown",
           "player": "Agustin Garcia",
           "players": 18
+        },
+        {
+          "id": "69f8d28a4f71d664893ec83f:cristianhg96",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69f8d28a4f71d664893ec83f/player/cristianhg96/decklist",
+          "event": "Liga Phoenix 2026 -  ONE PIECE - MANA 17°",
+          "eventDate": "2026-05-05T22:00:00.000Z",
+          "placing": 5,
+          "format": "unknown",
+          "player": "Cristian Grossi [SouthBlue]",
+          "players": 14
+        },
+        {
+          "id": "69f8d28a4f71d664893ec83f:bimbotostado",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69f8d28a4f71d664893ec83f/player/bimbotostado/decklist",
+          "event": "Liga Phoenix 2026 -  ONE PIECE - MANA 17°",
+          "eventDate": "2026-05-05T22:00:00.000Z",
+          "placing": 10,
+          "format": "unknown",
+          "player": "Agustin Garcia",
+          "players": 14
         }
       ]
     },
@@ -163766,6 +165043,17 @@
           "format": "unknown",
           "player": "Gonzalo Bilbao",
           "players": 18
+        },
+        {
+          "id": "69f8d28a4f71d664893ec83f:gonza7a0",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69f8d28a4f71d664893ec83f/player/gonza7a0/decklist",
+          "event": "Liga Phoenix 2026 -  ONE PIECE - MANA 17°",
+          "eventDate": "2026-05-05T22:00:00.000Z",
+          "placing": 4,
+          "format": "unknown",
+          "player": "Gonzalo Bilbao",
+          "players": 14
         }
       ]
     },
@@ -165579,6 +166867,28 @@
           "format": "unknown",
           "player": "Alejandro Fernandez",
           "players": 18
+        },
+        {
+          "id": "69fbcf47e23aab068aadcd73:aelxer",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69fbcf47e23aab068aadcd73/player/aelxer/decklist",
+          "event": "PHOENIX LA PLATA ONE PIECE 3°",
+          "eventDate": "2026-05-07T22:00:00.000Z",
+          "placing": 4,
+          "format": "unknown",
+          "player": "Alejandro Fernandez",
+          "players": 18
+        },
+        {
+          "id": "69f8d28a4f71d664893ec83f:aelxer",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69f8d28a4f71d664893ec83f/player/aelxer/decklist",
+          "event": "Liga Phoenix 2026 -  ONE PIECE - MANA 17°",
+          "eventDate": "2026-05-05T22:00:00.000Z",
+          "placing": 1,
+          "format": "unknown",
+          "player": "Alejandro Fernandez",
+          "players": 14
         }
       ]
     },
@@ -167737,6 +169047,17 @@
           "format": "EXTRA",
           "player": "Henri21",
           "players": 15
+        },
+        {
+          "id": "69f7065a4f71d664893eb3f0:henri21",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69f7065a4f71d664893eb3f0/player/henri21/decklist",
+          "event": "[GER] Dressrosa Tournament - EXTRA Battle!",
+          "eventDate": "2026-05-11T17:00:00.000Z",
+          "placing": 5,
+          "format": "EXTRA",
+          "player": "Henri21",
+          "players": 17
         }
       ]
     },
@@ -167933,6 +169254,17 @@
           "format": "EXTRA",
           "player": "Lykoi763",
           "players": 15
+        },
+        {
+          "id": "69f7065a4f71d664893eb3f0:lykoi763",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69f7065a4f71d664893eb3f0/player/lykoi763/decklist",
+          "event": "[GER] Dressrosa Tournament - EXTRA Battle!",
+          "eventDate": "2026-05-11T17:00:00.000Z",
+          "placing": 4,
+          "format": "EXTRA",
+          "player": "Lykoi763",
+          "players": 17
         }
       ]
     },
@@ -169003,6 +170335,17 @@
           "format": "unknown",
           "player": "Kalil Lanfredi",
           "players": 18
+        },
+        {
+          "id": "69fbcf47e23aab068aadcd73:kalil",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69fbcf47e23aab068aadcd73/player/kalil/decklist",
+          "event": "PHOENIX LA PLATA ONE PIECE 3°",
+          "eventDate": "2026-05-07T22:00:00.000Z",
+          "placing": 9,
+          "format": "unknown",
+          "player": "Kalil Lanfredi",
+          "players": 18
         }
       ]
     },
@@ -169207,6 +170550,17 @@
           "format": "unknown",
           "player": "Julián Cassano ghio",
           "players": 18
+        },
+        {
+          "id": "69f8d28a4f71d664893ec83f:tcgmana92",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69f8d28a4f71d664893ec83f/player/tcgmana92/decklist",
+          "event": "Liga Phoenix 2026 -  ONE PIECE - MANA 17°",
+          "eventDate": "2026-05-05T22:00:00.000Z",
+          "placing": 2,
+          "format": "unknown",
+          "player": "Julián Cassano ghio",
+          "players": 14
         }
       ]
     },
@@ -169301,6 +170655,5706 @@
           "format": "unknown",
           "player": "Javier Ludueña",
           "players": 18
+        },
+        {
+          "id": "69f8d28a4f71d664893ec83f:squaresoft",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69f8d28a4f71d664893ec83f/player/squaresoft/decklist",
+          "event": "Liga Phoenix 2026 -  ONE PIECE - MANA 17°",
+          "eventDate": "2026-05-05T22:00:00.000Z",
+          "placing": 12,
+          "format": "unknown",
+          "player": "Kevin Marques",
+          "players": 14
+        }
+      ]
+    },
+    {
+      "id": "6a024f91dfbdf089cbbd8566:alisonpl",
+      "leaderId": "OP15-039",
+      "cards": [
+        {
+          "cardId": "OP15-040",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-052",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-053",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-042",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-047",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-051",
+          "qty": 4
+        },
+        {
+          "cardId": "OP10-045",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-046",
+          "qty": 4
+        },
+        {
+          "cardId": "OP10-059",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-057",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-055",
+          "qty": 2
+        },
+        {
+          "cardId": "OP10-060",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-056",
+          "qty": 4
+        }
+      ],
+      "name": "Rebecca",
+      "player": "Alisonpl",
+      "placing": 5,
+      "event": "ClubTV #18 Simulador",
+      "eventDate": "2026-05-11T23:00:00.000Z",
+      "players": 6,
+      "source": "Limitless TCG",
+      "sourceType": "tournament",
+      "url": "https://play.limitlesstcg.com/tournament/6a024f91dfbdf089cbbd8566/player/alisonpl/decklist",
+      "format": "unknown",
+      "legality": "not-verified",
+      "collectedAt": "2026-12-20T10:45:55.193Z",
+      "formats": [
+        "unknown"
+      ],
+      "appearances": [
+        {
+          "id": "6a024f91dfbdf089cbbd8566:alisonpl",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/6a024f91dfbdf089cbbd8566/player/alisonpl/decklist",
+          "event": "ClubTV #18 Simulador",
+          "eventDate": "2026-05-11T23:00:00.000Z",
+          "placing": 5,
+          "format": "unknown",
+          "player": "Alisonpl",
+          "players": 6
+        },
+        {
+          "id": "69f8dcc14f71d664893ec8d0:alisonpl",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69f8dcc14f71d664893ec8d0/player/alisonpl/decklist",
+          "event": "ClubTV #17 Simulador",
+          "eventDate": "2026-05-04T23:00:00.000Z",
+          "placing": 4,
+          "format": "unknown",
+          "player": "Alisonpl",
+          "players": 11
+        }
+      ]
+    },
+    {
+      "id": "6a024f91dfbdf089cbbd8566:brunoxyrx",
+      "leaderId": "OP15-002",
+      "cards": [
+        {
+          "cardId": "OP15-040",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-052",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-053",
+          "qty": 4
+        },
+        {
+          "cardId": "OP05-015",
+          "qty": 3
+        },
+        {
+          "cardId": "OP10-045",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-046",
+          "qty": 4
+        },
+        {
+          "cardId": "OP09-118",
+          "qty": 1
+        },
+        {
+          "cardId": "OP13-042",
+          "qty": 1
+        },
+        {
+          "cardId": "OP05-019",
+          "qty": 2
+        },
+        {
+          "cardId": "OP15-021",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-054",
+          "qty": 4
+        },
+        {
+          "cardId": "OP10-060",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-020",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-056",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-057",
+          "qty": 3
+        }
+      ],
+      "name": "Lucy",
+      "player": "brunoxyrx",
+      "placing": 2,
+      "event": "ClubTV #18 Simulador",
+      "eventDate": "2026-05-11T23:00:00.000Z",
+      "players": 6,
+      "source": "Limitless TCG",
+      "sourceType": "tournament",
+      "url": "https://play.limitlesstcg.com/tournament/6a024f91dfbdf089cbbd8566/player/brunoxyrx/decklist",
+      "format": "unknown",
+      "legality": "not-verified",
+      "collectedAt": "2026-12-20T10:45:55.193Z",
+      "formats": [
+        "unknown",
+        "EXTRA"
+      ],
+      "appearances": [
+        {
+          "id": "6a024f91dfbdf089cbbd8566:brunoxyrx",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/6a024f91dfbdf089cbbd8566/player/brunoxyrx/decklist",
+          "event": "ClubTV #18 Simulador",
+          "eventDate": "2026-05-11T23:00:00.000Z",
+          "placing": 2,
+          "format": "unknown",
+          "player": "brunoxyrx",
+          "players": 6
+        },
+        {
+          "id": "69f7065a4f71d664893eb3f0:sternkreis997",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69f7065a4f71d664893eb3f0/player/sternkreis997/decklist",
+          "event": "[GER] Dressrosa Tournament - EXTRA Battle!",
+          "eventDate": "2026-05-11T17:00:00.000Z",
+          "placing": 8,
+          "format": "EXTRA",
+          "player": "SternKreis997",
+          "players": 17
+        }
+      ]
+    },
+    {
+      "id": "6a024f91dfbdf089cbbd8566:froggnah",
+      "leaderId": "OP11-062",
+      "cards": [
+        {
+          "cardId": "OP11-070",
+          "qty": 4
+        },
+        {
+          "cardId": "OP08-062",
+          "qty": 3
+        },
+        {
+          "cardId": "OP11-074",
+          "qty": 4
+        },
+        {
+          "cardId": "ST18-001",
+          "qty": 4
+        },
+        {
+          "cardId": "EB03-035",
+          "qty": 4
+        },
+        {
+          "cardId": "OP11-071",
+          "qty": 4
+        },
+        {
+          "cardId": "EB02-035",
+          "qty": 3
+        },
+        {
+          "cardId": "EB03-034",
+          "qty": 4
+        },
+        {
+          "cardId": "PRB02-010",
+          "qty": 4
+        },
+        {
+          "cardId": "OP11-067",
+          "qty": 4
+        },
+        {
+          "cardId": "OP11-073",
+          "qty": 2
+        },
+        {
+          "cardId": "OP13-076",
+          "qty": 2
+        },
+        {
+          "cardId": "OP07-077",
+          "qty": 4
+        },
+        {
+          "cardId": "OP11-079",
+          "qty": 2
+        },
+        {
+          "cardId": "OP07-076",
+          "qty": 2
+        }
+      ],
+      "name": "Charlotte Katakuri",
+      "player": "Luís Miguel S",
+      "placing": 6,
+      "event": "ClubTV #18 Simulador",
+      "eventDate": "2026-05-11T23:00:00.000Z",
+      "players": 6,
+      "source": "Limitless TCG",
+      "sourceType": "tournament",
+      "url": "https://play.limitlesstcg.com/tournament/6a024f91dfbdf089cbbd8566/player/froggnah/decklist",
+      "format": "unknown",
+      "legality": "not-verified",
+      "collectedAt": "2026-12-20T10:45:55.193Z",
+      "formats": [
+        "unknown"
+      ],
+      "appearances": [
+        {
+          "id": "6a024f91dfbdf089cbbd8566:froggnah",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/6a024f91dfbdf089cbbd8566/player/froggnah/decklist",
+          "event": "ClubTV #18 Simulador",
+          "eventDate": "2026-05-11T23:00:00.000Z",
+          "placing": 6,
+          "format": "unknown",
+          "player": "Luís Miguel S",
+          "players": 6
+        }
+      ]
+    },
+    {
+      "id": "6a024f91dfbdf089cbbd8566:luccario2000",
+      "leaderId": "OP09-081",
+      "cards": [
+        {
+          "cardId": "OP09-089",
+          "qty": 4
+        },
+        {
+          "cardId": "OP09-095",
+          "qty": 4
+        },
+        {
+          "cardId": "OP11-083",
+          "qty": 4
+        },
+        {
+          "cardId": "OP09-090",
+          "qty": 3
+        },
+        {
+          "cardId": "OP09-086",
+          "qty": 4
+        },
+        {
+          "cardId": "OP10-086",
+          "qty": 3
+        },
+        {
+          "cardId": "PRB02-015",
+          "qty": 1
+        },
+        {
+          "cardId": "OP10-082",
+          "qty": 4
+        },
+        {
+          "cardId": "OP09-083",
+          "qty": 3
+        },
+        {
+          "cardId": "OP09-084",
+          "qty": 2
+        },
+        {
+          "cardId": "ST27-003",
+          "qty": 3
+        },
+        {
+          "cardId": "OP09-093",
+          "qty": 3
+        },
+        {
+          "cardId": "P-100",
+          "qty": 1
+        },
+        {
+          "cardId": "OP09-096",
+          "qty": 4
+        },
+        {
+          "cardId": "OP09-098",
+          "qty": 3
+        },
+        {
+          "cardId": "OP09-099",
+          "qty": 4
+        }
+      ],
+      "name": "Marshall.D.Teach",
+      "player": "Luccario2000",
+      "placing": 3,
+      "event": "ClubTV #18 Simulador",
+      "eventDate": "2026-05-11T23:00:00.000Z",
+      "players": 6,
+      "source": "Limitless TCG",
+      "sourceType": "tournament",
+      "url": "https://play.limitlesstcg.com/tournament/6a024f91dfbdf089cbbd8566/player/luccario2000/decklist",
+      "format": "unknown",
+      "legality": "not-verified",
+      "collectedAt": "2026-12-20T10:45:55.193Z",
+      "formats": [
+        "unknown"
+      ],
+      "appearances": [
+        {
+          "id": "6a024f91dfbdf089cbbd8566:luccario2000",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/6a024f91dfbdf089cbbd8566/player/luccario2000/decklist",
+          "event": "ClubTV #18 Simulador",
+          "eventDate": "2026-05-11T23:00:00.000Z",
+          "placing": 3,
+          "format": "unknown",
+          "player": "Luccario2000",
+          "players": 6
+        }
+      ]
+    },
+    {
+      "id": "6a024f91dfbdf089cbbd8566:neneto",
+      "leaderId": "OP10-099",
+      "cards": [
+        {
+          "cardId": "OP10-111",
+          "qty": 4
+        },
+        {
+          "cardId": "OP10-108",
+          "qty": 2
+        },
+        {
+          "cardId": "OP11-101",
+          "qty": 4
+        },
+        {
+          "cardId": "OP11-106",
+          "qty": 4
+        },
+        {
+          "cardId": "OP10-114",
+          "qty": 4
+        },
+        {
+          "cardId": "OP06-104",
+          "qty": 4
+        },
+        {
+          "cardId": "OP10-109",
+          "qty": 4
+        },
+        {
+          "cardId": "P-088",
+          "qty": 4
+        },
+        {
+          "cardId": "EB04-058",
+          "qty": 4
+        },
+        {
+          "cardId": "OP09-107",
+          "qty": 4
+        },
+        {
+          "cardId": "OP10-119",
+          "qty": 4
+        },
+        {
+          "cardId": "OP10-112",
+          "qty": 4
+        },
+        {
+          "cardId": "OP06-115",
+          "qty": 2
+        },
+        {
+          "cardId": "OP05-114",
+          "qty": 2
+        }
+      ],
+      "name": "Eustass\"Captain\"Kid",
+      "player": "Neneto",
+      "placing": 4,
+      "event": "ClubTV #18 Simulador",
+      "eventDate": "2026-05-11T23:00:00.000Z",
+      "players": 6,
+      "source": "Limitless TCG",
+      "sourceType": "tournament",
+      "url": "https://play.limitlesstcg.com/tournament/6a024f91dfbdf089cbbd8566/player/neneto/decklist",
+      "format": "unknown",
+      "legality": "not-verified",
+      "collectedAt": "2026-12-20T10:45:55.193Z",
+      "formats": [
+        "unknown"
+      ],
+      "appearances": [
+        {
+          "id": "6a024f91dfbdf089cbbd8566:neneto",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/6a024f91dfbdf089cbbd8566/player/neneto/decklist",
+          "event": "ClubTV #18 Simulador",
+          "eventDate": "2026-05-11T23:00:00.000Z",
+          "placing": 4,
+          "format": "unknown",
+          "player": "Neneto",
+          "players": 6
+        }
+      ]
+    },
+    {
+      "id": "6a024f91dfbdf089cbbd8566:outrotaz",
+      "leaderId": "OP14-020",
+      "cards": [
+        {
+          "cardId": "EB01-015",
+          "qty": 4
+        },
+        {
+          "cardId": "OP12-034",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-035",
+          "qty": 4
+        },
+        {
+          "cardId": "ST02-007",
+          "qty": 3
+        },
+        {
+          "cardId": "ST24-002",
+          "qty": 4
+        },
+        {
+          "cardId": "OP10-030",
+          "qty": 3
+        },
+        {
+          "cardId": "OP12-118",
+          "qty": 3
+        },
+        {
+          "cardId": "OP14-033",
+          "qty": 3
+        },
+        {
+          "cardId": "OP07-026",
+          "qty": 2
+        },
+        {
+          "cardId": "OP13-031",
+          "qty": 3
+        },
+        {
+          "cardId": "OP14-119",
+          "qty": 2
+        },
+        {
+          "cardId": "ST24-004",
+          "qty": 3
+        },
+        {
+          "cardId": "OP13-040",
+          "qty": 4
+        },
+        {
+          "cardId": "OP06-038",
+          "qty": 3
+        },
+        {
+          "cardId": "OP12-037",
+          "qty": 2
+        },
+        {
+          "cardId": "OP08-036",
+          "qty": 3
+        }
+      ],
+      "name": "Dracule Mihawk",
+      "player": "OutroTaz",
+      "placing": 1,
+      "event": "ClubTV #18 Simulador",
+      "eventDate": "2026-05-11T23:00:00.000Z",
+      "players": 6,
+      "source": "Limitless TCG",
+      "sourceType": "tournament",
+      "url": "https://play.limitlesstcg.com/tournament/6a024f91dfbdf089cbbd8566/player/outrotaz/decklist",
+      "format": "unknown",
+      "legality": "not-verified",
+      "collectedAt": "2026-12-20T10:45:55.193Z",
+      "formats": [
+        "unknown"
+      ],
+      "appearances": [
+        {
+          "id": "6a024f91dfbdf089cbbd8566:outrotaz",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/6a024f91dfbdf089cbbd8566/player/outrotaz/decklist",
+          "event": "ClubTV #18 Simulador",
+          "eventDate": "2026-05-11T23:00:00.000Z",
+          "placing": 1,
+          "format": "unknown",
+          "player": "OutroTaz",
+          "players": 6
+        }
+      ]
+    },
+    {
+      "id": "69f7065a4f71d664893eb3f0:dreytexx",
+      "leaderId": "OP13-002",
+      "cards": [
+        {
+          "cardId": "OP13-016",
+          "qty": 4
+        },
+        {
+          "cardId": "OP13-043",
+          "qty": 4
+        },
+        {
+          "cardId": "ST22-002",
+          "qty": 4
+        },
+        {
+          "cardId": "OP13-047",
+          "qty": 2
+        },
+        {
+          "cardId": "OP08-040",
+          "qty": 3
+        },
+        {
+          "cardId": "PRB02-008",
+          "qty": 3
+        },
+        {
+          "cardId": "OP10-011",
+          "qty": 2
+        },
+        {
+          "cardId": "OP13-054",
+          "qty": 4
+        },
+        {
+          "cardId": "ST23-001",
+          "qty": 4
+        },
+        {
+          "cardId": "OP07-051",
+          "qty": 4
+        },
+        {
+          "cardId": "OP08-047",
+          "qty": 3
+        },
+        {
+          "cardId": "OP13-042",
+          "qty": 4
+        },
+        {
+          "cardId": "OP09-118",
+          "qty": 1
+        },
+        {
+          "cardId": "OP01-029",
+          "qty": 2
+        },
+        {
+          "cardId": "OP04-056",
+          "qty": 2
+        },
+        {
+          "cardId": "ST22-015",
+          "qty": 4
+        }
+      ],
+      "name": "Portgas.D.Ace",
+      "player": "DreyTeXx",
+      "placing": 12,
+      "event": "[GER] Dressrosa Tournament - EXTRA Battle!",
+      "eventDate": "2026-05-11T17:00:00.000Z",
+      "players": 17,
+      "source": "Limitless TCG",
+      "sourceType": "tournament",
+      "url": "https://play.limitlesstcg.com/tournament/69f7065a4f71d664893eb3f0/player/dreytexx/decklist",
+      "format": "EXTRA",
+      "legality": "not-verified",
+      "collectedAt": "2026-12-20T10:45:55.193Z",
+      "formats": [
+        "EXTRA"
+      ],
+      "appearances": [
+        {
+          "id": "69f7065a4f71d664893eb3f0:dreytexx",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69f7065a4f71d664893eb3f0/player/dreytexx/decklist",
+          "event": "[GER] Dressrosa Tournament - EXTRA Battle!",
+          "eventDate": "2026-05-11T17:00:00.000Z",
+          "placing": 12,
+          "format": "EXTRA",
+          "player": "DreyTeXx",
+          "players": 17
+        },
+        {
+          "id": "69f705f94f71d664893eb3ed:dreytexx",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69f705f94f71d664893eb3ed/player/dreytexx/decklist",
+          "event": "[GER] Dressrosa Tournament - EXTRA Battle!",
+          "eventDate": "2026-05-07T17:00:00.000Z",
+          "placing": 12,
+          "format": "EXTRA",
+          "player": "DreyTeXx",
+          "players": 18
+        }
+      ]
+    },
+    {
+      "id": "69f7065a4f71d664893eb3f0:gazelle",
+      "leaderId": "OP11-041",
+      "cards": [
+        {
+          "cardId": "OP14-102",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-052",
+          "qty": 3
+        },
+        {
+          "cardId": "P-096",
+          "qty": 3
+        },
+        {
+          "cardId": "OP11-106",
+          "qty": 3
+        },
+        {
+          "cardId": "OP12-112",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-111",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-113",
+          "qty": 4
+        },
+        {
+          "cardId": "OP06-104",
+          "qty": 2
+        },
+        {
+          "cardId": "OP14-110",
+          "qty": 2
+        },
+        {
+          "cardId": "EB03-053",
+          "qty": 4
+        },
+        {
+          "cardId": "EB03-024",
+          "qty": 3
+        },
+        {
+          "cardId": "EB04-058",
+          "qty": 3
+        },
+        {
+          "cardId": "EB03-055",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-104",
+          "qty": 4
+        },
+        {
+          "cardId": "OP13-042",
+          "qty": 3
+        }
+      ],
+      "name": "Nami",
+      "player": "GAZELLE",
+      "placing": 1,
+      "event": "[GER] Dressrosa Tournament - EXTRA Battle!",
+      "eventDate": "2026-05-11T17:00:00.000Z",
+      "players": 17,
+      "source": "Limitless TCG",
+      "sourceType": "tournament",
+      "url": "https://play.limitlesstcg.com/tournament/69f7065a4f71d664893eb3f0/player/gazelle/decklist",
+      "format": "EXTRA",
+      "legality": "not-verified",
+      "collectedAt": "2026-12-20T10:45:55.193Z",
+      "formats": [
+        "EXTRA"
+      ],
+      "appearances": [
+        {
+          "id": "69f7065a4f71d664893eb3f0:gazelle",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69f7065a4f71d664893eb3f0/player/gazelle/decklist",
+          "event": "[GER] Dressrosa Tournament - EXTRA Battle!",
+          "eventDate": "2026-05-11T17:00:00.000Z",
+          "placing": 1,
+          "format": "EXTRA",
+          "player": "GAZELLE",
+          "players": 17
+        }
+      ]
+    },
+    {
+      "id": "69f7065a4f71d664893eb3f0:koei",
+      "leaderId": "OP07-019",
+      "cards": [
+        {
+          "cardId": "EB01-015",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-035",
+          "qty": 4
+        },
+        {
+          "cardId": "ST02-007",
+          "qty": 4
+        },
+        {
+          "cardId": "ST24-002",
+          "qty": 3
+        },
+        {
+          "cardId": "EB04-018",
+          "qty": 2
+        },
+        {
+          "cardId": "EB01-012",
+          "qty": 4
+        },
+        {
+          "cardId": "EB03-017",
+          "qty": 4
+        },
+        {
+          "cardId": "OP08-023",
+          "qty": 4
+        },
+        {
+          "cardId": "OP12-118",
+          "qty": 4
+        },
+        {
+          "cardId": "OP10-030",
+          "qty": 2
+        },
+        {
+          "cardId": "OP13-031",
+          "qty": 3
+        },
+        {
+          "cardId": "OP06-035",
+          "qty": 1
+        },
+        {
+          "cardId": "OP12-030",
+          "qty": 2
+        },
+        {
+          "cardId": "ST16-004",
+          "qty": 3
+        },
+        {
+          "cardId": "OP04-031",
+          "qty": 3
+        },
+        {
+          "cardId": "OP13-040",
+          "qty": 3
+        }
+      ],
+      "name": "Jewelry Bonney",
+      "player": "Koei",
+      "placing": 10,
+      "event": "[GER] Dressrosa Tournament - EXTRA Battle!",
+      "eventDate": "2026-05-11T17:00:00.000Z",
+      "players": 17,
+      "source": "Limitless TCG",
+      "sourceType": "tournament",
+      "url": "https://play.limitlesstcg.com/tournament/69f7065a4f71d664893eb3f0/player/koei/decklist",
+      "format": "EXTRA",
+      "legality": "not-verified",
+      "collectedAt": "2026-12-20T10:45:55.193Z",
+      "formats": [
+        "EXTRA"
+      ],
+      "appearances": [
+        {
+          "id": "69f7065a4f71d664893eb3f0:koei",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69f7065a4f71d664893eb3f0/player/koei/decklist",
+          "event": "[GER] Dressrosa Tournament - EXTRA Battle!",
+          "eventDate": "2026-05-11T17:00:00.000Z",
+          "placing": 10,
+          "format": "EXTRA",
+          "player": "Koei",
+          "players": 17
+        }
+      ]
+    },
+    {
+      "id": "69f7065a4f71d664893eb3f0:mabruneo",
+      "leaderId": "OP12-061",
+      "cards": [
+        {
+          "cardId": "OP09-069",
+          "qty": 4
+        },
+        {
+          "cardId": "OP10-065",
+          "qty": 4
+        },
+        {
+          "cardId": "OP12-108",
+          "qty": 4
+        },
+        {
+          "cardId": "ST18-001",
+          "qty": 2
+        },
+        {
+          "cardId": "P-093",
+          "qty": 4
+        },
+        {
+          "cardId": "P-088",
+          "qty": 4
+        },
+        {
+          "cardId": "OP12-112",
+          "qty": 3
+        },
+        {
+          "cardId": "ST10-010",
+          "qty": 2
+        },
+        {
+          "cardId": "OP15-113",
+          "qty": 2
+        },
+        {
+          "cardId": "EB04-058",
+          "qty": 2
+        },
+        {
+          "cardId": "EB04-038",
+          "qty": 4
+        },
+        {
+          "cardId": "OP12-073",
+          "qty": 2
+        },
+        {
+          "cardId": "OP10-119",
+          "qty": 1
+        },
+        {
+          "cardId": "EB03-062",
+          "qty": 3
+        },
+        {
+          "cardId": "OP14-069",
+          "qty": 1
+        },
+        {
+          "cardId": "OP12-115",
+          "qty": 3
+        },
+        {
+          "cardId": "OP05-077",
+          "qty": 2
+        },
+        {
+          "cardId": "OP07-076",
+          "qty": 2
+        },
+        {
+          "cardId": "OP12-077",
+          "qty": 1
+        }
+      ],
+      "name": "Donquixote Rosinante",
+      "player": "Mabruneo",
+      "placing": 3,
+      "event": "[GER] Dressrosa Tournament - EXTRA Battle!",
+      "eventDate": "2026-05-11T17:00:00.000Z",
+      "players": 17,
+      "source": "Limitless TCG",
+      "sourceType": "tournament",
+      "url": "https://play.limitlesstcg.com/tournament/69f7065a4f71d664893eb3f0/player/mabruneo/decklist",
+      "format": "EXTRA",
+      "legality": "not-verified",
+      "collectedAt": "2026-12-20T10:45:55.193Z",
+      "formats": [
+        "EXTRA"
+      ],
+      "appearances": [
+        {
+          "id": "69f7065a4f71d664893eb3f0:mabruneo",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69f7065a4f71d664893eb3f0/player/mabruneo/decklist",
+          "event": "[GER] Dressrosa Tournament - EXTRA Battle!",
+          "eventDate": "2026-05-11T17:00:00.000Z",
+          "placing": 3,
+          "format": "EXTRA",
+          "player": "Mabruneo",
+          "players": 17
+        }
+      ]
+    },
+    {
+      "id": "69f7065a4f71d664893eb3f0:mikefox",
+      "leaderId": "OP14-060",
+      "cards": [
+        {
+          "cardId": "OP10-065",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-067",
+          "qty": 4
+        },
+        {
+          "cardId": "ST18-001",
+          "qty": 3
+        },
+        {
+          "cardId": "OP10-062",
+          "qty": 2
+        },
+        {
+          "cardId": "OP14-063",
+          "qty": 3
+        },
+        {
+          "cardId": "OP14-072",
+          "qty": 3
+        },
+        {
+          "cardId": "OP14-061",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-068",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-074",
+          "qty": 4
+        },
+        {
+          "cardId": "OP10-072",
+          "qty": 2
+        },
+        {
+          "cardId": "OP14-071",
+          "qty": 2
+        },
+        {
+          "cardId": "OP10-071",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-069",
+          "qty": 4
+        },
+        {
+          "cardId": "OP13-076",
+          "qty": 3
+        },
+        {
+          "cardId": "OP07-076",
+          "qty": 4
+        }
+      ],
+      "name": "Donquixote Doflamingo",
+      "player": "MikeFox",
+      "placing": 9,
+      "event": "[GER] Dressrosa Tournament - EXTRA Battle!",
+      "eventDate": "2026-05-11T17:00:00.000Z",
+      "players": 17,
+      "source": "Limitless TCG",
+      "sourceType": "tournament",
+      "url": "https://play.limitlesstcg.com/tournament/69f7065a4f71d664893eb3f0/player/mikefox/decklist",
+      "format": "EXTRA",
+      "legality": "not-verified",
+      "collectedAt": "2026-12-20T10:45:55.193Z",
+      "formats": [
+        "EXTRA"
+      ],
+      "appearances": [
+        {
+          "id": "69f7065a4f71d664893eb3f0:mikefox",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69f7065a4f71d664893eb3f0/player/mikefox/decklist",
+          "event": "[GER] Dressrosa Tournament - EXTRA Battle!",
+          "eventDate": "2026-05-11T17:00:00.000Z",
+          "placing": 9,
+          "format": "EXTRA",
+          "player": "MikeFox",
+          "players": 17
+        }
+      ]
+    },
+    {
+      "id": "69f7065a4f71d664893eb3f0:mrupperhand",
+      "leaderId": "OP11-041",
+      "cards": [
+        {
+          "cardId": "OP14-102",
+          "qty": 4
+        },
+        {
+          "cardId": "P-096",
+          "qty": 4
+        },
+        {
+          "cardId": "OP11-106",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-047",
+          "qty": 1
+        },
+        {
+          "cardId": "OP14-111",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-110",
+          "qty": 3
+        },
+        {
+          "cardId": "OP06-104",
+          "qty": 2
+        },
+        {
+          "cardId": "OP12-112",
+          "qty": 2
+        },
+        {
+          "cardId": "OP15-113",
+          "qty": 2
+        },
+        {
+          "cardId": "EB03-053",
+          "qty": 4
+        },
+        {
+          "cardId": "EB04-058",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-108",
+          "qty": 2
+        },
+        {
+          "cardId": "EB03-055",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-104",
+          "qty": 4
+        },
+        {
+          "cardId": "OP13-042",
+          "qty": 3
+        },
+        {
+          "cardId": "OP04-056",
+          "qty": 3
+        }
+      ],
+      "name": "Nami",
+      "player": "MrUpperhand",
+      "placing": 7,
+      "event": "[GER] Dressrosa Tournament - EXTRA Battle!",
+      "eventDate": "2026-05-11T17:00:00.000Z",
+      "players": 17,
+      "source": "Limitless TCG",
+      "sourceType": "tournament",
+      "url": "https://play.limitlesstcg.com/tournament/69f7065a4f71d664893eb3f0/player/mrupperhand/decklist",
+      "format": "EXTRA",
+      "legality": "not-verified",
+      "collectedAt": "2026-12-20T10:45:55.193Z",
+      "formats": [
+        "EXTRA"
+      ],
+      "appearances": [
+        {
+          "id": "69f7065a4f71d664893eb3f0:mrupperhand",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69f7065a4f71d664893eb3f0/player/mrupperhand/decklist",
+          "event": "[GER] Dressrosa Tournament - EXTRA Battle!",
+          "eventDate": "2026-05-11T17:00:00.000Z",
+          "placing": 7,
+          "format": "EXTRA",
+          "player": "MrUpperhand",
+          "players": 17
+        },
+        {
+          "id": "69f705f94f71d664893eb3ed:mrupperhand",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69f705f94f71d664893eb3ed/player/mrupperhand/decklist",
+          "event": "[GER] Dressrosa Tournament - EXTRA Battle!",
+          "eventDate": "2026-05-07T17:00:00.000Z",
+          "placing": 7,
+          "format": "EXTRA",
+          "player": "MrUpperhand",
+          "players": 18
+        }
+      ]
+    },
+    {
+      "id": "69f7065a4f71d664893eb3f0:noahred7",
+      "leaderId": "OP15-058",
+      "cards": [
+        {
+          "cardId": "OP12-071",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-061",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-067",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-071",
+          "qty": 1
+        },
+        {
+          "cardId": "OP12-063",
+          "qty": 3
+        },
+        {
+          "cardId": "OP09-072",
+          "qty": 2
+        },
+        {
+          "cardId": "OP10-067",
+          "qty": 2
+        },
+        {
+          "cardId": "OP15-118",
+          "qty": 4
+        },
+        {
+          "cardId": "OP07-064",
+          "qty": 3
+        },
+        {
+          "cardId": "OP15-060",
+          "qty": 1
+        },
+        {
+          "cardId": "OP15-075",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-076",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-077",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-078",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-074",
+          "qty": 3
+        },
+        {
+          "cardId": "OP13-076",
+          "qty": 1
+        },
+        {
+          "cardId": "OP05-077",
+          "qty": 2
+        }
+      ],
+      "name": "Enel",
+      "player": "NoahRed7",
+      "placing": 2,
+      "event": "[GER] Dressrosa Tournament - EXTRA Battle!",
+      "eventDate": "2026-05-11T17:00:00.000Z",
+      "players": 17,
+      "source": "Limitless TCG",
+      "sourceType": "tournament",
+      "url": "https://play.limitlesstcg.com/tournament/69f7065a4f71d664893eb3f0/player/noahred7/decklist",
+      "format": "EXTRA",
+      "legality": "not-verified",
+      "collectedAt": "2026-12-20T10:45:55.193Z",
+      "formats": [
+        "EXTRA"
+      ],
+      "appearances": [
+        {
+          "id": "69f7065a4f71d664893eb3f0:noahred7",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69f7065a4f71d664893eb3f0/player/noahred7/decklist",
+          "event": "[GER] Dressrosa Tournament - EXTRA Battle!",
+          "eventDate": "2026-05-11T17:00:00.000Z",
+          "placing": 2,
+          "format": "EXTRA",
+          "player": "NoahRed7",
+          "players": 17
+        }
+      ]
+    },
+    {
+      "id": "69f7065a4f71d664893eb3f0:saiya_gin",
+      "leaderId": "OP13-004",
+      "cards": [
+        {
+          "cardId": "OP12-086",
+          "qty": 4
+        },
+        {
+          "cardId": "OP05-015",
+          "qty": 4
+        },
+        {
+          "cardId": "OP13-016",
+          "qty": 3
+        },
+        {
+          "cardId": "OP15-090",
+          "qty": 2
+        },
+        {
+          "cardId": "OP05-006",
+          "qty": 4
+        },
+        {
+          "cardId": "P-105",
+          "qty": 3
+        },
+        {
+          "cardId": "OP12-089",
+          "qty": 3
+        },
+        {
+          "cardId": "OP12-093",
+          "qty": 2
+        },
+        {
+          "cardId": "EB03-042",
+          "qty": 1
+        },
+        {
+          "cardId": "OP04-083",
+          "qty": 1
+        },
+        {
+          "cardId": "OP13-120",
+          "qty": 4
+        },
+        {
+          "cardId": "PRB02-014",
+          "qty": 3
+        },
+        {
+          "cardId": "EB04-007",
+          "qty": 2
+        },
+        {
+          "cardId": "OP12-094",
+          "qty": 3
+        },
+        {
+          "cardId": "OP15-008",
+          "qty": 3
+        },
+        {
+          "cardId": "OP12-098",
+          "qty": 3
+        },
+        {
+          "cardId": "OP14-096",
+          "qty": 1
+        },
+        {
+          "cardId": "OP05-019",
+          "qty": 1
+        },
+        {
+          "cardId": "OP05-021",
+          "qty": 3
+        }
+      ],
+      "name": "Sabo",
+      "player": "Saiya_Gin",
+      "placing": 11,
+      "event": "[GER] Dressrosa Tournament - EXTRA Battle!",
+      "eventDate": "2026-05-11T17:00:00.000Z",
+      "players": 17,
+      "source": "Limitless TCG",
+      "sourceType": "tournament",
+      "url": "https://play.limitlesstcg.com/tournament/69f7065a4f71d664893eb3f0/player/saiya_gin/decklist",
+      "format": "EXTRA",
+      "legality": "not-verified",
+      "collectedAt": "2026-12-20T10:45:55.193Z",
+      "formats": [
+        "EXTRA"
+      ],
+      "appearances": [
+        {
+          "id": "69f7065a4f71d664893eb3f0:saiya_gin",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69f7065a4f71d664893eb3f0/player/saiya_gin/decklist",
+          "event": "[GER] Dressrosa Tournament - EXTRA Battle!",
+          "eventDate": "2026-05-11T17:00:00.000Z",
+          "placing": 11,
+          "format": "EXTRA",
+          "player": "Saiya_Gin",
+          "players": 17
+        }
+      ]
+    },
+    {
+      "id": "69f7065a4f71d664893eb3f0:trex94",
+      "leaderId": "ST29-001",
+      "cards": [
+        {
+          "cardId": "OP07-099",
+          "qty": 4
+        },
+        {
+          "cardId": "ST29-004",
+          "qty": 4
+        },
+        {
+          "cardId": "ST29-009",
+          "qty": 4
+        },
+        {
+          "cardId": "OP06-104",
+          "qty": 1
+        },
+        {
+          "cardId": "EB03-053",
+          "qty": 4
+        },
+        {
+          "cardId": "EB04-058",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-119",
+          "qty": 1
+        },
+        {
+          "cardId": "ST29-005",
+          "qty": 4
+        },
+        {
+          "cardId": "OP09-107",
+          "qty": 3
+        },
+        {
+          "cardId": "EB03-055",
+          "qty": 4
+        },
+        {
+          "cardId": "OP13-108",
+          "qty": 4
+        },
+        {
+          "cardId": "OP06-115",
+          "qty": 4
+        },
+        {
+          "cardId": "ST29-016",
+          "qty": 3
+        },
+        {
+          "cardId": "OP14-118",
+          "qty": 2
+        },
+        {
+          "cardId": "ST13-017",
+          "qty": 4
+        }
+      ],
+      "name": "Monkey.D.Luffy",
+      "player": "TRex94",
+      "placing": 6,
+      "event": "[GER] Dressrosa Tournament - EXTRA Battle!",
+      "eventDate": "2026-05-11T17:00:00.000Z",
+      "players": 17,
+      "source": "Limitless TCG",
+      "sourceType": "tournament",
+      "url": "https://play.limitlesstcg.com/tournament/69f7065a4f71d664893eb3f0/player/trex94/decklist",
+      "format": "EXTRA",
+      "legality": "not-verified",
+      "collectedAt": "2026-12-20T10:45:55.193Z",
+      "formats": [
+        "EXTRA"
+      ],
+      "appearances": [
+        {
+          "id": "69f7065a4f71d664893eb3f0:trex94",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69f7065a4f71d664893eb3f0/player/trex94/decklist",
+          "event": "[GER] Dressrosa Tournament - EXTRA Battle!",
+          "eventDate": "2026-05-11T17:00:00.000Z",
+          "placing": 6,
+          "format": "EXTRA",
+          "player": "TRex94",
+          "players": 17
+        }
+      ]
+    },
+    {
+      "id": "69fbcf47e23aab068aadcd73:andys",
+      "leaderId": "OP15-002",
+      "cards": [
+        {
+          "cardId": "OP05-015",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-040",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-053",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-052",
+          "qty": 3
+        },
+        {
+          "cardId": "OP10-045",
+          "qty": 4
+        },
+        {
+          "cardId": "OP10-049",
+          "qty": 3
+        },
+        {
+          "cardId": "OP15-046",
+          "qty": 4
+        },
+        {
+          "cardId": "OP09-118",
+          "qty": 1
+        },
+        {
+          "cardId": "OP05-019",
+          "qty": 3
+        },
+        {
+          "cardId": "OP15-021",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-054",
+          "qty": 4
+        },
+        {
+          "cardId": "OP10-060",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-020",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-056",
+          "qty": 2
+        },
+        {
+          "cardId": "OP15-057",
+          "qty": 2
+        }
+      ],
+      "name": "Lucy",
+      "player": "Andres Siri",
+      "placing": 15,
+      "event": "PHOENIX LA PLATA ONE PIECE 3°",
+      "eventDate": "2026-05-07T22:00:00.000Z",
+      "players": 18,
+      "source": "Limitless TCG",
+      "sourceType": "tournament",
+      "url": "https://play.limitlesstcg.com/tournament/69fbcf47e23aab068aadcd73/player/andys/decklist",
+      "format": "unknown",
+      "legality": "not-verified",
+      "collectedAt": "2026-12-20T10:45:55.193Z",
+      "formats": [
+        "unknown"
+      ],
+      "appearances": [
+        {
+          "id": "69fbcf47e23aab068aadcd73:andys",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69fbcf47e23aab068aadcd73/player/andys/decklist",
+          "event": "PHOENIX LA PLATA ONE PIECE 3°",
+          "eventDate": "2026-05-07T22:00:00.000Z",
+          "placing": 15,
+          "format": "unknown",
+          "player": "Andres Siri",
+          "players": 18
+        }
+      ]
+    },
+    {
+      "id": "69fbcf47e23aab068aadcd73:cristianhg96",
+      "leaderId": "OP11-041",
+      "cards": [
+        {
+          "cardId": "OP14-102",
+          "qty": 4
+        },
+        {
+          "cardId": "P-096",
+          "qty": 4
+        },
+        {
+          "cardId": "OP11-106",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-047",
+          "qty": 1
+        },
+        {
+          "cardId": "OP06-104",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-110",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-111",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-113",
+          "qty": 2
+        },
+        {
+          "cardId": "EB03-053",
+          "qty": 4
+        },
+        {
+          "cardId": "EB04-058",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-119",
+          "qty": 1
+        },
+        {
+          "cardId": "EB03-055",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-104",
+          "qty": 4
+        },
+        {
+          "cardId": "OP13-042",
+          "qty": 3
+        },
+        {
+          "cardId": "EB03-060",
+          "qty": 3
+        }
+      ],
+      "name": "Nami",
+      "player": "Cristian Grossi [SouthBlue]",
+      "placing": 1,
+      "event": "PHOENIX LA PLATA ONE PIECE 3°",
+      "eventDate": "2026-05-07T22:00:00.000Z",
+      "players": 18,
+      "source": "Limitless TCG",
+      "sourceType": "tournament",
+      "url": "https://play.limitlesstcg.com/tournament/69fbcf47e23aab068aadcd73/player/cristianhg96/decklist",
+      "format": "unknown",
+      "legality": "not-verified",
+      "collectedAt": "2026-12-20T10:45:55.193Z",
+      "formats": [
+        "unknown"
+      ],
+      "appearances": [
+        {
+          "id": "69fbcf47e23aab068aadcd73:cristianhg96",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69fbcf47e23aab068aadcd73/player/cristianhg96/decklist",
+          "event": "PHOENIX LA PLATA ONE PIECE 3°",
+          "eventDate": "2026-05-07T22:00:00.000Z",
+          "placing": 1,
+          "format": "unknown",
+          "player": "Cristian Grossi [SouthBlue]",
+          "players": 18
+        }
+      ]
+    },
+    {
+      "id": "69fbcf47e23aab068aadcd73:el_tom",
+      "leaderId": "OP15-002",
+      "cards": [
+        {
+          "cardId": "OP15-040",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-052",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-053",
+          "qty": 4
+        },
+        {
+          "cardId": "OP10-045",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-046",
+          "qty": 4
+        },
+        {
+          "cardId": "OP09-118",
+          "qty": 1
+        },
+        {
+          "cardId": "OP10-059",
+          "qty": 4
+        },
+        {
+          "cardId": "OP05-019",
+          "qty": 3
+        },
+        {
+          "cardId": "OP15-054",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-021",
+          "qty": 4
+        },
+        {
+          "cardId": "OP10-060",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-056",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-020",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-057",
+          "qty": 2
+        }
+      ],
+      "name": "Lucy",
+      "player": "Tomás Larrondo",
+      "placing": 14,
+      "event": "PHOENIX LA PLATA ONE PIECE 3°",
+      "eventDate": "2026-05-07T22:00:00.000Z",
+      "players": 18,
+      "source": "Limitless TCG",
+      "sourceType": "tournament",
+      "url": "https://play.limitlesstcg.com/tournament/69fbcf47e23aab068aadcd73/player/el_tom/decklist",
+      "format": "unknown",
+      "legality": "not-verified",
+      "collectedAt": "2026-12-20T10:45:55.193Z",
+      "formats": [
+        "unknown"
+      ],
+      "appearances": [
+        {
+          "id": "69fbcf47e23aab068aadcd73:el_tom",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69fbcf47e23aab068aadcd73/player/el_tom/decklist",
+          "event": "PHOENIX LA PLATA ONE PIECE 3°",
+          "eventDate": "2026-05-07T22:00:00.000Z",
+          "placing": 14,
+          "format": "unknown",
+          "player": "Tomás Larrondo",
+          "players": 18
+        }
+      ]
+    },
+    {
+      "id": "69fbcf47e23aab068aadcd73:gonza7a0",
+      "leaderId": "OP07-019",
+      "cards": [
+        {
+          "cardId": "EB01-015",
+          "qty": 4
+        },
+        {
+          "cardId": "ST02-007",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-035",
+          "qty": 4
+        },
+        {
+          "cardId": "ST24-002",
+          "qty": 4
+        },
+        {
+          "cardId": "OP10-032",
+          "qty": 3
+        },
+        {
+          "cardId": "EB01-012",
+          "qty": 4
+        },
+        {
+          "cardId": "OP08-023",
+          "qty": 4
+        },
+        {
+          "cardId": "OP12-118",
+          "qty": 4
+        },
+        {
+          "cardId": "OP10-030",
+          "qty": 3
+        },
+        {
+          "cardId": "EB03-017",
+          "qty": 1
+        },
+        {
+          "cardId": "OP14-033",
+          "qty": 1
+        },
+        {
+          "cardId": "OP13-031",
+          "qty": 4
+        },
+        {
+          "cardId": "OP12-030",
+          "qty": 2
+        },
+        {
+          "cardId": "ST16-004",
+          "qty": 2
+        },
+        {
+          "cardId": "ST24-004",
+          "qty": 2
+        },
+        {
+          "cardId": "OP13-040",
+          "qty": 4
+        }
+      ],
+      "name": "Jewelry Bonney",
+      "player": "Gonzalo Bilbao",
+      "placing": 12,
+      "event": "PHOENIX LA PLATA ONE PIECE 3°",
+      "eventDate": "2026-05-07T22:00:00.000Z",
+      "players": 18,
+      "source": "Limitless TCG",
+      "sourceType": "tournament",
+      "url": "https://play.limitlesstcg.com/tournament/69fbcf47e23aab068aadcd73/player/gonza7a0/decklist",
+      "format": "unknown",
+      "legality": "not-verified",
+      "collectedAt": "2026-12-20T10:45:55.193Z",
+      "formats": [
+        "unknown"
+      ],
+      "appearances": [
+        {
+          "id": "69fbcf47e23aab068aadcd73:gonza7a0",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69fbcf47e23aab068aadcd73/player/gonza7a0/decklist",
+          "event": "PHOENIX LA PLATA ONE PIECE 3°",
+          "eventDate": "2026-05-07T22:00:00.000Z",
+          "placing": 12,
+          "format": "unknown",
+          "player": "Gonzalo Bilbao",
+          "players": 18
+        }
+      ]
+    },
+    {
+      "id": "69fbcf47e23aab068aadcd73:julip",
+      "leaderId": "OP15-002",
+      "cards": [
+        {
+          "cardId": "OP15-040",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-052",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-053",
+          "qty": 4
+        },
+        {
+          "cardId": "OP10-045",
+          "qty": 4
+        },
+        {
+          "cardId": "OP10-049",
+          "qty": 2
+        },
+        {
+          "cardId": "OP07-051",
+          "qty": 2
+        },
+        {
+          "cardId": "OP15-046",
+          "qty": 4
+        },
+        {
+          "cardId": "OP09-118",
+          "qty": 1
+        },
+        {
+          "cardId": "OP10-059",
+          "qty": 3
+        },
+        {
+          "cardId": "OP05-019",
+          "qty": 2
+        },
+        {
+          "cardId": "OP15-054",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-021",
+          "qty": 4
+        },
+        {
+          "cardId": "OP10-060",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-020",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-056",
+          "qty": 2
+        },
+        {
+          "cardId": "OP15-057",
+          "qty": 2
+        }
+      ],
+      "name": "Lucy",
+      "player": "Julián Piergiacomi",
+      "placing": 17,
+      "event": "PHOENIX LA PLATA ONE PIECE 3°",
+      "eventDate": "2026-05-07T22:00:00.000Z",
+      "players": 18,
+      "source": "Limitless TCG",
+      "sourceType": "tournament",
+      "url": "https://play.limitlesstcg.com/tournament/69fbcf47e23aab068aadcd73/player/julip/decklist",
+      "format": "unknown",
+      "legality": "not-verified",
+      "collectedAt": "2026-12-20T10:45:55.193Z",
+      "formats": [
+        "unknown"
+      ],
+      "appearances": [
+        {
+          "id": "69fbcf47e23aab068aadcd73:julip",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69fbcf47e23aab068aadcd73/player/julip/decklist",
+          "event": "PHOENIX LA PLATA ONE PIECE 3°",
+          "eventDate": "2026-05-07T22:00:00.000Z",
+          "placing": 17,
+          "format": "unknown",
+          "player": "Julián Piergiacomi",
+          "players": 18
+        }
+      ]
+    },
+    {
+      "id": "69fbcf47e23aab068aadcd73:laaz_j",
+      "leaderId": "OP09-081",
+      "cards": [
+        {
+          "cardId": "OP09-089",
+          "qty": 4
+        },
+        {
+          "cardId": "OP09-095",
+          "qty": 4
+        },
+        {
+          "cardId": "OP11-083",
+          "qty": 4
+        },
+        {
+          "cardId": "OP09-090",
+          "qty": 4
+        },
+        {
+          "cardId": "OP09-086",
+          "qty": 3
+        },
+        {
+          "cardId": "OP10-086",
+          "qty": 2
+        },
+        {
+          "cardId": "OP09-083",
+          "qty": 4
+        },
+        {
+          "cardId": "OP10-082",
+          "qty": 4
+        },
+        {
+          "cardId": "OP09-084",
+          "qty": 2
+        },
+        {
+          "cardId": "ST27-003",
+          "qty": 2
+        },
+        {
+          "cardId": "OP09-093",
+          "qty": 3
+        },
+        {
+          "cardId": "OP09-096",
+          "qty": 4
+        },
+        {
+          "cardId": "OP07-096",
+          "qty": 3
+        },
+        {
+          "cardId": "OP09-098",
+          "qty": 3
+        },
+        {
+          "cardId": "OP09-099",
+          "qty": 4
+        }
+      ],
+      "name": "Marshall.D.Teach",
+      "player": "Jose Laaz",
+      "placing": 10,
+      "event": "PHOENIX LA PLATA ONE PIECE 3°",
+      "eventDate": "2026-05-07T22:00:00.000Z",
+      "players": 18,
+      "source": "Limitless TCG",
+      "sourceType": "tournament",
+      "url": "https://play.limitlesstcg.com/tournament/69fbcf47e23aab068aadcd73/player/laaz_j/decklist",
+      "format": "unknown",
+      "legality": "not-verified",
+      "collectedAt": "2026-12-20T10:45:55.193Z",
+      "formats": [
+        "unknown"
+      ],
+      "appearances": [
+        {
+          "id": "69fbcf47e23aab068aadcd73:laaz_j",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69fbcf47e23aab068aadcd73/player/laaz_j/decklist",
+          "event": "PHOENIX LA PLATA ONE PIECE 3°",
+          "eventDate": "2026-05-07T22:00:00.000Z",
+          "placing": 10,
+          "format": "unknown",
+          "player": "Jose Laaz",
+          "players": 18
+        }
+      ]
+    },
+    {
+      "id": "69fbcf47e23aab068aadcd73:niicov",
+      "leaderId": "OP15-039",
+      "cards": [
+        {
+          "cardId": "OP15-053",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-052",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-040",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-051",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-047",
+          "qty": 4
+        },
+        {
+          "cardId": "OP10-054",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-042",
+          "qty": 4
+        },
+        {
+          "cardId": "OP10-049",
+          "qty": 4
+        },
+        {
+          "cardId": "OP10-045",
+          "qty": 4
+        },
+        {
+          "cardId": "OP08-047",
+          "qty": 3
+        },
+        {
+          "cardId": "ST22-005",
+          "qty": 2
+        },
+        {
+          "cardId": "OP14-049",
+          "qty": 4
+        },
+        {
+          "cardId": "OP11-118",
+          "qty": 2
+        },
+        {
+          "cardId": "OP10-059",
+          "qty": 3
+        }
+      ],
+      "name": "Rebecca",
+      "player": "Nicolas Vadell",
+      "placing": 3,
+      "event": "PHOENIX LA PLATA ONE PIECE 3°",
+      "eventDate": "2026-05-07T22:00:00.000Z",
+      "players": 18,
+      "source": "Limitless TCG",
+      "sourceType": "tournament",
+      "url": "https://play.limitlesstcg.com/tournament/69fbcf47e23aab068aadcd73/player/niicov/decklist",
+      "format": "unknown",
+      "legality": "not-verified",
+      "collectedAt": "2026-12-20T10:45:55.193Z",
+      "formats": [
+        "unknown"
+      ],
+      "appearances": [
+        {
+          "id": "69fbcf47e23aab068aadcd73:niicov",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69fbcf47e23aab068aadcd73/player/niicov/decklist",
+          "event": "PHOENIX LA PLATA ONE PIECE 3°",
+          "eventDate": "2026-05-07T22:00:00.000Z",
+          "placing": 3,
+          "format": "unknown",
+          "player": "Nicolas Vadell",
+          "players": 18
+        }
+      ]
+    },
+    {
+      "id": "69fbcf47e23aab068aadcd73:pato812",
+      "leaderId": "OP13-001",
+      "cards": [
+        {
+          "cardId": "EB04-002",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-035",
+          "qty": 4
+        },
+        {
+          "cardId": "OP13-016",
+          "qty": 3
+        },
+        {
+          "cardId": "OP01-016",
+          "qty": 2
+        },
+        {
+          "cardId": "EB02-017",
+          "qty": 2
+        },
+        {
+          "cardId": "ST21-003",
+          "qty": 2
+        },
+        {
+          "cardId": "ST21-010",
+          "qty": 2
+        },
+        {
+          "cardId": "OP14-022",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-031",
+          "qty": 4
+        },
+        {
+          "cardId": "OP13-027",
+          "qty": 4
+        },
+        {
+          "cardId": "OP13-118",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-032",
+          "qty": 2
+        },
+        {
+          "cardId": "EB04-007",
+          "qty": 2
+        },
+        {
+          "cardId": "OP06-118",
+          "qty": 2
+        },
+        {
+          "cardId": "OP13-040",
+          "qty": 2
+        },
+        {
+          "cardId": "OP05-038",
+          "qty": 2
+        },
+        {
+          "cardId": "OP08-036",
+          "qty": 4
+        },
+        {
+          "cardId": "EB02-021",
+          "qty": 1
+        }
+      ],
+      "name": "Monkey.D.Luffy",
+      "player": "Patricio Girondo",
+      "placing": 18,
+      "event": "PHOENIX LA PLATA ONE PIECE 3°",
+      "eventDate": "2026-05-07T22:00:00.000Z",
+      "players": 18,
+      "source": "Limitless TCG",
+      "sourceType": "tournament",
+      "url": "https://play.limitlesstcg.com/tournament/69fbcf47e23aab068aadcd73/player/pato812/decklist",
+      "format": "unknown",
+      "legality": "not-verified",
+      "collectedAt": "2026-12-20T10:45:55.193Z",
+      "formats": [
+        "unknown"
+      ],
+      "appearances": [
+        {
+          "id": "69fbcf47e23aab068aadcd73:pato812",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69fbcf47e23aab068aadcd73/player/pato812/decklist",
+          "event": "PHOENIX LA PLATA ONE PIECE 3°",
+          "eventDate": "2026-05-07T22:00:00.000Z",
+          "placing": 18,
+          "format": "unknown",
+          "player": "Patricio Girondo",
+          "players": 18
+        }
+      ]
+    },
+    {
+      "id": "69fbcf47e23aab068aadcd73:xavi14",
+      "leaderId": "OP15-058",
+      "cards": [
+        {
+          "cardId": "OP15-061",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-066",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-067",
+          "qty": 4
+        },
+        {
+          "cardId": "OP12-071",
+          "qty": 3
+        },
+        {
+          "cardId": "OP12-063",
+          "qty": 4
+        },
+        {
+          "cardId": "OP10-067",
+          "qty": 3
+        },
+        {
+          "cardId": "OP15-118",
+          "qty": 4
+        },
+        {
+          "cardId": "OP07-064",
+          "qty": 3
+        },
+        {
+          "cardId": "OP15-075",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-076",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-077",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-078",
+          "qty": 4
+        },
+        {
+          "cardId": "OP13-076",
+          "qty": 2
+        },
+        {
+          "cardId": "OP05-077",
+          "qty": 3
+        }
+      ],
+      "name": "Enel",
+      "player": "Javier Ludueña",
+      "placing": 7,
+      "event": "PHOENIX LA PLATA ONE PIECE 3°",
+      "eventDate": "2026-05-07T22:00:00.000Z",
+      "players": 18,
+      "source": "Limitless TCG",
+      "sourceType": "tournament",
+      "url": "https://play.limitlesstcg.com/tournament/69fbcf47e23aab068aadcd73/player/xavi14/decklist",
+      "format": "unknown",
+      "legality": "not-verified",
+      "collectedAt": "2026-12-20T10:45:55.193Z",
+      "formats": [
+        "unknown"
+      ],
+      "appearances": [
+        {
+          "id": "69fbcf47e23aab068aadcd73:xavi14",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69fbcf47e23aab068aadcd73/player/xavi14/decklist",
+          "event": "PHOENIX LA PLATA ONE PIECE 3°",
+          "eventDate": "2026-05-07T22:00:00.000Z",
+          "placing": 7,
+          "format": "unknown",
+          "player": "Javier Ludueña",
+          "players": 18
+        }
+      ]
+    },
+    {
+      "id": "69f705f94f71d664893eb3ed:abrarkrasnici",
+      "leaderId": "OP11-041",
+      "cards": [
+        {
+          "cardId": "OP14-102",
+          "qty": 4
+        },
+        {
+          "cardId": "OP11-106",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-047",
+          "qty": 1
+        },
+        {
+          "cardId": "OP14-110",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-111",
+          "qty": 4
+        },
+        {
+          "cardId": "OP06-104",
+          "qty": 2
+        },
+        {
+          "cardId": "OP12-112",
+          "qty": 2
+        },
+        {
+          "cardId": "OP15-113",
+          "qty": 2
+        },
+        {
+          "cardId": "EB03-053",
+          "qty": 4
+        },
+        {
+          "cardId": "EB04-058",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-108",
+          "qty": 3
+        },
+        {
+          "cardId": "EB03-055",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-104",
+          "qty": 4
+        },
+        {
+          "cardId": "OP13-042",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-116",
+          "qty": 2
+        },
+        {
+          "cardId": "OP04-056",
+          "qty": 2
+        }
+      ],
+      "name": "Nami",
+      "player": "AbrarKrasnici",
+      "placing": 13,
+      "event": "[GER] Dressrosa Tournament - EXTRA Battle!",
+      "eventDate": "2026-05-07T17:00:00.000Z",
+      "players": 18,
+      "source": "Limitless TCG",
+      "sourceType": "tournament",
+      "url": "https://play.limitlesstcg.com/tournament/69f705f94f71d664893eb3ed/player/abrarkrasnici/decklist",
+      "format": "EXTRA",
+      "legality": "not-verified",
+      "collectedAt": "2026-12-20T10:45:55.193Z",
+      "formats": [
+        "EXTRA"
+      ],
+      "appearances": [
+        {
+          "id": "69f705f94f71d664893eb3ed:abrarkrasnici",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69f705f94f71d664893eb3ed/player/abrarkrasnici/decklist",
+          "event": "[GER] Dressrosa Tournament - EXTRA Battle!",
+          "eventDate": "2026-05-07T17:00:00.000Z",
+          "placing": 13,
+          "format": "EXTRA",
+          "player": "AbrarKrasnici",
+          "players": 18
+        }
+      ]
+    },
+    {
+      "id": "69f705f94f71d664893eb3ed:beton1996",
+      "leaderId": "OP15-058",
+      "cards": [
+        {
+          "cardId": "OP12-071",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-061",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-067",
+          "qty": 4
+        },
+        {
+          "cardId": "OP12-063",
+          "qty": 4
+        },
+        {
+          "cardId": "OP09-072",
+          "qty": 2
+        },
+        {
+          "cardId": "ST10-010",
+          "qty": 1
+        },
+        {
+          "cardId": "OP10-067",
+          "qty": 2
+        },
+        {
+          "cardId": "OP15-118",
+          "qty": 4
+        },
+        {
+          "cardId": "OP07-064",
+          "qty": 2
+        },
+        {
+          "cardId": "OP15-060",
+          "qty": 1
+        },
+        {
+          "cardId": "OP15-075",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-076",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-077",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-078",
+          "qty": 4
+        },
+        {
+          "cardId": "OP13-076",
+          "qty": 2
+        },
+        {
+          "cardId": "OP15-074",
+          "qty": 1
+        },
+        {
+          "cardId": "OP05-077",
+          "qty": 3
+        }
+      ],
+      "name": "Enel",
+      "player": "Beton1996",
+      "placing": 1,
+      "event": "[GER] Dressrosa Tournament - EXTRA Battle!",
+      "eventDate": "2026-05-07T17:00:00.000Z",
+      "players": 18,
+      "source": "Limitless TCG",
+      "sourceType": "tournament",
+      "url": "https://play.limitlesstcg.com/tournament/69f705f94f71d664893eb3ed/player/beton1996/decklist",
+      "format": "EXTRA",
+      "legality": "not-verified",
+      "collectedAt": "2026-12-20T10:45:55.193Z",
+      "formats": [
+        "EXTRA"
+      ],
+      "appearances": [
+        {
+          "id": "69f705f94f71d664893eb3ed:beton1996",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69f705f94f71d664893eb3ed/player/beton1996/decklist",
+          "event": "[GER] Dressrosa Tournament - EXTRA Battle!",
+          "eventDate": "2026-05-07T17:00:00.000Z",
+          "placing": 1,
+          "format": "EXTRA",
+          "player": "Beton1996",
+          "players": 18
+        }
+      ]
+    },
+    {
+      "id": "69f705f94f71d664893eb3ed:blue_tcg",
+      "leaderId": "OP11-041",
+      "cards": [
+        {
+          "cardId": "OP14-102",
+          "qty": 4
+        },
+        {
+          "cardId": "P-096",
+          "qty": 4
+        },
+        {
+          "cardId": "OP11-106",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-047",
+          "qty": 1
+        },
+        {
+          "cardId": "OP14-110",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-111",
+          "qty": 4
+        },
+        {
+          "cardId": "OP06-104",
+          "qty": 3
+        },
+        {
+          "cardId": "OP15-113",
+          "qty": 2
+        },
+        {
+          "cardId": "EB03-053",
+          "qty": 4
+        },
+        {
+          "cardId": "EB04-058",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-119",
+          "qty": 1
+        },
+        {
+          "cardId": "EB03-055",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-104",
+          "qty": 4
+        },
+        {
+          "cardId": "OP13-042",
+          "qty": 3
+        },
+        {
+          "cardId": "EB03-060",
+          "qty": 4
+        }
+      ],
+      "name": "Nami",
+      "player": "Blue_TCG",
+      "placing": 14,
+      "event": "[GER] Dressrosa Tournament - EXTRA Battle!",
+      "eventDate": "2026-05-07T17:00:00.000Z",
+      "players": 18,
+      "source": "Limitless TCG",
+      "sourceType": "tournament",
+      "url": "https://play.limitlesstcg.com/tournament/69f705f94f71d664893eb3ed/player/blue_tcg/decklist",
+      "format": "EXTRA",
+      "legality": "not-verified",
+      "collectedAt": "2026-12-20T10:45:55.193Z",
+      "formats": [
+        "EXTRA"
+      ],
+      "appearances": [
+        {
+          "id": "69f705f94f71d664893eb3ed:blue_tcg",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69f705f94f71d664893eb3ed/player/blue_tcg/decklist",
+          "event": "[GER] Dressrosa Tournament - EXTRA Battle!",
+          "eventDate": "2026-05-07T17:00:00.000Z",
+          "placing": 14,
+          "format": "EXTRA",
+          "player": "Blue_TCG",
+          "players": 18
+        }
+      ]
+    },
+    {
+      "id": "69f705f94f71d664893eb3ed:dennisicebear",
+      "leaderId": "OP07-079",
+      "cards": [
+        {
+          "cardId": "EB04-042",
+          "qty": 4
+        },
+        {
+          "cardId": "OP03-086",
+          "qty": 4
+        },
+        {
+          "cardId": "OP04-092",
+          "qty": 4
+        },
+        {
+          "cardId": "OP05-088",
+          "qty": 2
+        },
+        {
+          "cardId": "EB04-043",
+          "qty": 4
+        },
+        {
+          "cardId": "EB01-043",
+          "qty": 2
+        },
+        {
+          "cardId": "EB04-048",
+          "qty": 4
+        },
+        {
+          "cardId": "OP05-091",
+          "qty": 4
+        },
+        {
+          "cardId": "OP03-090",
+          "qty": 2
+        },
+        {
+          "cardId": "PRB02-014",
+          "qty": 4
+        },
+        {
+          "cardId": "OP04-095",
+          "qty": 4
+        },
+        {
+          "cardId": "OP07-096",
+          "qty": 4
+        },
+        {
+          "cardId": "OP11-097",
+          "qty": 4
+        },
+        {
+          "cardId": "OP03-094",
+          "qty": 4
+        }
+      ],
+      "name": "Rob Lucci",
+      "player": "dennisicebear",
+      "placing": 9,
+      "event": "[GER] Dressrosa Tournament - EXTRA Battle!",
+      "eventDate": "2026-05-07T17:00:00.000Z",
+      "players": 18,
+      "source": "Limitless TCG",
+      "sourceType": "tournament",
+      "url": "https://play.limitlesstcg.com/tournament/69f705f94f71d664893eb3ed/player/dennisicebear/decklist",
+      "format": "EXTRA",
+      "legality": "not-verified",
+      "collectedAt": "2026-12-20T10:45:55.193Z",
+      "formats": [
+        "EXTRA"
+      ],
+      "appearances": [
+        {
+          "id": "69f705f94f71d664893eb3ed:dennisicebear",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69f705f94f71d664893eb3ed/player/dennisicebear/decklist",
+          "event": "[GER] Dressrosa Tournament - EXTRA Battle!",
+          "eventDate": "2026-05-07T17:00:00.000Z",
+          "placing": 9,
+          "format": "EXTRA",
+          "player": "dennisicebear",
+          "players": 18
+        }
+      ]
+    },
+    {
+      "id": "69f705f94f71d664893eb3ed:kampsi",
+      "leaderId": "OP14-041",
+      "cards": [
+        {
+          "cardId": "OP14-103",
+          "qty": 4
+        },
+        {
+          "cardId": "OP06-106",
+          "qty": 3
+        },
+        {
+          "cardId": "OP14-113",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-114",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-113",
+          "qty": 4
+        },
+        {
+          "cardId": "ST17-004",
+          "qty": 3
+        },
+        {
+          "cardId": "EB04-058",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-105",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-107",
+          "qty": 4
+        },
+        {
+          "cardId": "OP12-119",
+          "qty": 2
+        },
+        {
+          "cardId": "OP14-108",
+          "qty": 2
+        },
+        {
+          "cardId": "OP14-104",
+          "qty": 3
+        },
+        {
+          "cardId": "OP14-112",
+          "qty": 4
+        },
+        {
+          "cardId": "OP07-056",
+          "qty": 2
+        },
+        {
+          "cardId": "OP07-057",
+          "qty": 2
+        },
+        {
+          "cardId": "OP04-056",
+          "qty": 1
+        }
+      ],
+      "name": "Boa Hancock",
+      "player": "Kampsi",
+      "placing": 10,
+      "event": "[GER] Dressrosa Tournament - EXTRA Battle!",
+      "eventDate": "2026-05-07T17:00:00.000Z",
+      "players": 18,
+      "source": "Limitless TCG",
+      "sourceType": "tournament",
+      "url": "https://play.limitlesstcg.com/tournament/69f705f94f71d664893eb3ed/player/kampsi/decklist",
+      "format": "EXTRA",
+      "legality": "not-verified",
+      "collectedAt": "2026-12-20T10:45:55.193Z",
+      "formats": [
+        "EXTRA"
+      ],
+      "appearances": [
+        {
+          "id": "69f705f94f71d664893eb3ed:kampsi",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69f705f94f71d664893eb3ed/player/kampsi/decklist",
+          "event": "[GER] Dressrosa Tournament - EXTRA Battle!",
+          "eventDate": "2026-05-07T17:00:00.000Z",
+          "placing": 10,
+          "format": "EXTRA",
+          "player": "Kampsi",
+          "players": 18
+        }
+      ]
+    },
+    {
+      "id": "69f705f94f71d664893eb3ed:lykoi763",
+      "leaderId": "OP14-020",
+      "cards": [
+        {
+          "cardId": "EB01-015",
+          "qty": 4
+        },
+        {
+          "cardId": "OP12-034",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-035",
+          "qty": 4
+        },
+        {
+          "cardId": "ST02-007",
+          "qty": 2
+        },
+        {
+          "cardId": "ST24-002",
+          "qty": 4
+        },
+        {
+          "cardId": "PRB02-006",
+          "qty": 2
+        },
+        {
+          "cardId": "OP07-026",
+          "qty": 3
+        },
+        {
+          "cardId": "OP12-118",
+          "qty": 3
+        },
+        {
+          "cardId": "OP14-033",
+          "qty": 3
+        },
+        {
+          "cardId": "OP10-030",
+          "qty": 2
+        },
+        {
+          "cardId": "OP13-031",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-119",
+          "qty": 3
+        },
+        {
+          "cardId": "ST24-004",
+          "qty": 3
+        },
+        {
+          "cardId": "OP13-040",
+          "qty": 4
+        },
+        {
+          "cardId": "OP12-037",
+          "qty": 2
+        },
+        {
+          "cardId": "OP08-036",
+          "qty": 2
+        },
+        {
+          "cardId": "OP14-039",
+          "qty": 1
+        }
+      ],
+      "name": "Dracule Mihawk",
+      "player": "Lykoi763",
+      "placing": 4,
+      "event": "[GER] Dressrosa Tournament - EXTRA Battle!",
+      "eventDate": "2026-05-07T17:00:00.000Z",
+      "players": 18,
+      "source": "Limitless TCG",
+      "sourceType": "tournament",
+      "url": "https://play.limitlesstcg.com/tournament/69f705f94f71d664893eb3ed/player/lykoi763/decklist",
+      "format": "EXTRA",
+      "legality": "not-verified",
+      "collectedAt": "2026-12-20T10:45:55.193Z",
+      "formats": [
+        "EXTRA"
+      ],
+      "appearances": [
+        {
+          "id": "69f705f94f71d664893eb3ed:lykoi763",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69f705f94f71d664893eb3ed/player/lykoi763/decklist",
+          "event": "[GER] Dressrosa Tournament - EXTRA Battle!",
+          "eventDate": "2026-05-07T17:00:00.000Z",
+          "placing": 4,
+          "format": "EXTRA",
+          "player": "Lykoi763",
+          "players": 18
+        }
+      ]
+    },
+    {
+      "id": "69f705f94f71d664893eb3ed:lynex",
+      "leaderId": "OP15-058",
+      "cards": [
+        {
+          "cardId": "OP12-071",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-061",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-067",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-071",
+          "qty": 3
+        },
+        {
+          "cardId": "OP12-063",
+          "qty": 3
+        },
+        {
+          "cardId": "OP09-072",
+          "qty": 2
+        },
+        {
+          "cardId": "ST10-010",
+          "qty": 1
+        },
+        {
+          "cardId": "OP10-067",
+          "qty": 2
+        },
+        {
+          "cardId": "OP15-118",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-075",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-076",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-077",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-078",
+          "qty": 4
+        },
+        {
+          "cardId": "OP13-076",
+          "qty": 2
+        },
+        {
+          "cardId": "OP15-074",
+          "qty": 2
+        },
+        {
+          "cardId": "OP05-077",
+          "qty": 3
+        }
+      ],
+      "name": "Enel",
+      "player": "Lynex",
+      "placing": 15,
+      "event": "[GER] Dressrosa Tournament - EXTRA Battle!",
+      "eventDate": "2026-05-07T17:00:00.000Z",
+      "players": 18,
+      "source": "Limitless TCG",
+      "sourceType": "tournament",
+      "url": "https://play.limitlesstcg.com/tournament/69f705f94f71d664893eb3ed/player/lynex/decklist",
+      "format": "EXTRA",
+      "legality": "not-verified",
+      "collectedAt": "2026-12-20T10:45:55.193Z",
+      "formats": [
+        "EXTRA"
+      ],
+      "appearances": [
+        {
+          "id": "69f705f94f71d664893eb3ed:lynex",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69f705f94f71d664893eb3ed/player/lynex/decklist",
+          "event": "[GER] Dressrosa Tournament - EXTRA Battle!",
+          "eventDate": "2026-05-07T17:00:00.000Z",
+          "placing": 15,
+          "format": "EXTRA",
+          "player": "Lynex",
+          "players": 18
+        }
+      ]
+    },
+    {
+      "id": "69f705f94f71d664893eb3ed:mabruneo",
+      "leaderId": "OP12-061",
+      "cards": [
+        {
+          "cardId": "OP09-069",
+          "qty": 4
+        },
+        {
+          "cardId": "OP10-065",
+          "qty": 4
+        },
+        {
+          "cardId": "OP12-108",
+          "qty": 4
+        },
+        {
+          "cardId": "OP11-106",
+          "qty": 2
+        },
+        {
+          "cardId": "ST18-001",
+          "qty": 2
+        },
+        {
+          "cardId": "P-093",
+          "qty": 4
+        },
+        {
+          "cardId": "P-088",
+          "qty": 4
+        },
+        {
+          "cardId": "OP12-112",
+          "qty": 3
+        },
+        {
+          "cardId": "ST10-010",
+          "qty": 2
+        },
+        {
+          "cardId": "OP14-061",
+          "qty": 1
+        },
+        {
+          "cardId": "EB04-038",
+          "qty": 4
+        },
+        {
+          "cardId": "OP12-073",
+          "qty": 3
+        },
+        {
+          "cardId": "OP10-119",
+          "qty": 1
+        },
+        {
+          "cardId": "EB03-062",
+          "qty": 3
+        },
+        {
+          "cardId": "OP14-069",
+          "qty": 1
+        },
+        {
+          "cardId": "OP12-115",
+          "qty": 4
+        },
+        {
+          "cardId": "OP05-077",
+          "qty": 2
+        },
+        {
+          "cardId": "OP07-076",
+          "qty": 1
+        },
+        {
+          "cardId": "OP14-078",
+          "qty": 1
+        }
+      ],
+      "name": "Donquixote Rosinante",
+      "player": "Mabruneo",
+      "placing": 2,
+      "event": "[GER] Dressrosa Tournament - EXTRA Battle!",
+      "eventDate": "2026-05-07T17:00:00.000Z",
+      "players": 18,
+      "source": "Limitless TCG",
+      "sourceType": "tournament",
+      "url": "https://play.limitlesstcg.com/tournament/69f705f94f71d664893eb3ed/player/mabruneo/decklist",
+      "format": "EXTRA",
+      "legality": "not-verified",
+      "collectedAt": "2026-12-20T10:45:55.193Z",
+      "formats": [
+        "EXTRA"
+      ],
+      "appearances": [
+        {
+          "id": "69f705f94f71d664893eb3ed:mabruneo",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69f705f94f71d664893eb3ed/player/mabruneo/decklist",
+          "event": "[GER] Dressrosa Tournament - EXTRA Battle!",
+          "eventDate": "2026-05-07T17:00:00.000Z",
+          "placing": 2,
+          "format": "EXTRA",
+          "player": "Mabruneo",
+          "players": 18
+        }
+      ]
+    },
+    {
+      "id": "69f705f94f71d664893eb3ed:mikefox",
+      "leaderId": "OP11-040",
+      "cards": [
+        {
+          "cardId": "OP13-043",
+          "qty": 2
+        },
+        {
+          "cardId": "OP05-067",
+          "qty": 4
+        },
+        {
+          "cardId": "ST18-001",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-047",
+          "qty": 1
+        },
+        {
+          "cardId": "EB01-061",
+          "qty": 4
+        },
+        {
+          "cardId": "OP11-054",
+          "qty": 3
+        },
+        {
+          "cardId": "OP07-064",
+          "qty": 4
+        },
+        {
+          "cardId": "EB03-034",
+          "qty": 3
+        },
+        {
+          "cardId": "P-107",
+          "qty": 4
+        },
+        {
+          "cardId": "OP11-118",
+          "qty": 1
+        },
+        {
+          "cardId": "OP06-119",
+          "qty": 4
+        },
+        {
+          "cardId": "OP01-070",
+          "qty": 3
+        },
+        {
+          "cardId": "OP09-078",
+          "qty": 4
+        },
+        {
+          "cardId": "OP11-080",
+          "qty": 4
+        },
+        {
+          "cardId": "OP01-119",
+          "qty": 2
+        },
+        {
+          "cardId": "OP04-056",
+          "qty": 2
+        },
+        {
+          "cardId": "OP06-058",
+          "qty": 1
+        }
+      ],
+      "name": "Monkey.D.Luffy",
+      "player": "MikeFox",
+      "placing": 6,
+      "event": "[GER] Dressrosa Tournament - EXTRA Battle!",
+      "eventDate": "2026-05-07T17:00:00.000Z",
+      "players": 18,
+      "source": "Limitless TCG",
+      "sourceType": "tournament",
+      "url": "https://play.limitlesstcg.com/tournament/69f705f94f71d664893eb3ed/player/mikefox/decklist",
+      "format": "EXTRA",
+      "legality": "not-verified",
+      "collectedAt": "2026-12-20T10:45:55.193Z",
+      "formats": [
+        "EXTRA"
+      ],
+      "appearances": [
+        {
+          "id": "69f705f94f71d664893eb3ed:mikefox",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69f705f94f71d664893eb3ed/player/mikefox/decklist",
+          "event": "[GER] Dressrosa Tournament - EXTRA Battle!",
+          "eventDate": "2026-05-07T17:00:00.000Z",
+          "placing": 6,
+          "format": "EXTRA",
+          "player": "MikeFox",
+          "players": 18
+        }
+      ]
+    },
+    {
+      "id": "69f705f94f71d664893eb3ed:nero698",
+      "leaderId": "OP12-041",
+      "cards": [
+        {
+          "cardId": "OP13-043",
+          "qty": 2
+        },
+        {
+          "cardId": "OP12-071",
+          "qty": 2
+        },
+        {
+          "cardId": "OP12-070",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-047",
+          "qty": 1
+        },
+        {
+          "cardId": "OP12-063",
+          "qty": 2
+        },
+        {
+          "cardId": "EB03-031",
+          "qty": 3
+        },
+        {
+          "cardId": "OP07-064",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-078",
+          "qty": 3
+        },
+        {
+          "cardId": "OP13-076",
+          "qty": 1
+        },
+        {
+          "cardId": "EB04-029",
+          "qty": 4
+        },
+        {
+          "cardId": "OP09-078",
+          "qty": 4
+        },
+        {
+          "cardId": "OP12-079",
+          "qty": 4
+        },
+        {
+          "cardId": "OP12-059",
+          "qty": 2
+        },
+        {
+          "cardId": "OP11-060",
+          "qty": 1
+        },
+        {
+          "cardId": "OP12-060",
+          "qty": 4
+        },
+        {
+          "cardId": "EB04-041",
+          "qty": 4
+        },
+        {
+          "cardId": "OP11-061",
+          "qty": 2
+        },
+        {
+          "cardId": "OP04-056",
+          "qty": 2
+        },
+        {
+          "cardId": "OP06-058",
+          "qty": 1
+        }
+      ],
+      "name": "Sanji",
+      "player": "Nero698",
+      "placing": 8,
+      "event": "[GER] Dressrosa Tournament - EXTRA Battle!",
+      "eventDate": "2026-05-07T17:00:00.000Z",
+      "players": 18,
+      "source": "Limitless TCG",
+      "sourceType": "tournament",
+      "url": "https://play.limitlesstcg.com/tournament/69f705f94f71d664893eb3ed/player/nero698/decklist",
+      "format": "EXTRA",
+      "legality": "not-verified",
+      "collectedAt": "2026-12-20T10:45:55.193Z",
+      "formats": [
+        "EXTRA"
+      ],
+      "appearances": [
+        {
+          "id": "69f705f94f71d664893eb3ed:nero698",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69f705f94f71d664893eb3ed/player/nero698/decklist",
+          "event": "[GER] Dressrosa Tournament - EXTRA Battle!",
+          "eventDate": "2026-05-07T17:00:00.000Z",
+          "placing": 8,
+          "format": "EXTRA",
+          "player": "Nero698",
+          "players": 18
+        }
+      ]
+    },
+    {
+      "id": "69f705f94f71d664893eb3ed:noahred7",
+      "leaderId": "OP07-019",
+      "cards": [
+        {
+          "cardId": "EB01-015",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-035",
+          "qty": 4
+        },
+        {
+          "cardId": "ST02-007",
+          "qty": 3
+        },
+        {
+          "cardId": "ST24-002",
+          "qty": 3
+        },
+        {
+          "cardId": "OP10-032",
+          "qty": 3
+        },
+        {
+          "cardId": "EB04-018",
+          "qty": 1
+        },
+        {
+          "cardId": "EB01-012",
+          "qty": 4
+        },
+        {
+          "cardId": "OP08-023",
+          "qty": 4
+        },
+        {
+          "cardId": "OP12-118",
+          "qty": 4
+        },
+        {
+          "cardId": "OP10-030",
+          "qty": 2
+        },
+        {
+          "cardId": "OP14-033",
+          "qty": 2
+        },
+        {
+          "cardId": "OP13-031",
+          "qty": 3
+        },
+        {
+          "cardId": "OP06-035",
+          "qty": 1
+        },
+        {
+          "cardId": "OP12-030",
+          "qty": 3
+        },
+        {
+          "cardId": "OP01-051",
+          "qty": 1
+        },
+        {
+          "cardId": "ST16-004",
+          "qty": 1
+        },
+        {
+          "cardId": "OP04-031",
+          "qty": 4
+        },
+        {
+          "cardId": "OP13-040",
+          "qty": 3
+        }
+      ],
+      "name": "Jewelry Bonney",
+      "player": "NoahRed7",
+      "placing": 3,
+      "event": "[GER] Dressrosa Tournament - EXTRA Battle!",
+      "eventDate": "2026-05-07T17:00:00.000Z",
+      "players": 18,
+      "source": "Limitless TCG",
+      "sourceType": "tournament",
+      "url": "https://play.limitlesstcg.com/tournament/69f705f94f71d664893eb3ed/player/noahred7/decklist",
+      "format": "EXTRA",
+      "legality": "not-verified",
+      "collectedAt": "2026-12-20T10:45:55.193Z",
+      "formats": [
+        "EXTRA"
+      ],
+      "appearances": [
+        {
+          "id": "69f705f94f71d664893eb3ed:noahred7",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69f705f94f71d664893eb3ed/player/noahred7/decklist",
+          "event": "[GER] Dressrosa Tournament - EXTRA Battle!",
+          "eventDate": "2026-05-07T17:00:00.000Z",
+          "placing": 3,
+          "format": "EXTRA",
+          "player": "NoahRed7",
+          "players": 18
+        }
+      ]
+    },
+    {
+      "id": "69f705f94f71d664893eb3ed:rhaexo",
+      "leaderId": "OP13-001",
+      "cards": [
+        {
+          "cardId": "EB04-002",
+          "qty": 4
+        },
+        {
+          "cardId": "OP13-016",
+          "qty": 4
+        },
+        {
+          "cardId": "EB02-017",
+          "qty": 2
+        },
+        {
+          "cardId": "ST21-003",
+          "qty": 3
+        },
+        {
+          "cardId": "P-111",
+          "qty": 2
+        },
+        {
+          "cardId": "OP14-034",
+          "qty": 2
+        },
+        {
+          "cardId": "OP14-022",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-031",
+          "qty": 4
+        },
+        {
+          "cardId": "OP13-037",
+          "qty": 2
+        },
+        {
+          "cardId": "OP13-027",
+          "qty": 4
+        },
+        {
+          "cardId": "OP13-118",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-032",
+          "qty": 2
+        },
+        {
+          "cardId": "EB04-007",
+          "qty": 3
+        },
+        {
+          "cardId": "OP06-118",
+          "qty": 2
+        },
+        {
+          "cardId": "OP05-038",
+          "qty": 4
+        },
+        {
+          "cardId": "OP08-036",
+          "qty": 4
+        }
+      ],
+      "name": "Monkey.D.Luffy",
+      "player": "Rhaexo",
+      "placing": 11,
+      "event": "[GER] Dressrosa Tournament - EXTRA Battle!",
+      "eventDate": "2026-05-07T17:00:00.000Z",
+      "players": 18,
+      "source": "Limitless TCG",
+      "sourceType": "tournament",
+      "url": "https://play.limitlesstcg.com/tournament/69f705f94f71d664893eb3ed/player/rhaexo/decklist",
+      "format": "EXTRA",
+      "legality": "not-verified",
+      "collectedAt": "2026-12-20T10:45:55.193Z",
+      "formats": [
+        "EXTRA"
+      ],
+      "appearances": [
+        {
+          "id": "69f705f94f71d664893eb3ed:rhaexo",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69f705f94f71d664893eb3ed/player/rhaexo/decklist",
+          "event": "[GER] Dressrosa Tournament - EXTRA Battle!",
+          "eventDate": "2026-05-07T17:00:00.000Z",
+          "placing": 11,
+          "format": "EXTRA",
+          "player": "Rhaexo",
+          "players": 18
+        }
+      ]
+    },
+    {
+      "id": "69f705f94f71d664893eb3ed:sungodnika1996",
+      "leaderId": "OP11-040",
+      "cards": [
+        {
+          "cardId": "OP13-043",
+          "qty": 4
+        },
+        {
+          "cardId": "ST18-001",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-047",
+          "qty": 1
+        },
+        {
+          "cardId": "OP05-067",
+          "qty": 1
+        },
+        {
+          "cardId": "EB01-061",
+          "qty": 4
+        },
+        {
+          "cardId": "OP11-054",
+          "qty": 4
+        },
+        {
+          "cardId": "EB03-024",
+          "qty": 1
+        },
+        {
+          "cardId": "EB02-061",
+          "qty": 1
+        },
+        {
+          "cardId": "OP07-064",
+          "qty": 1
+        },
+        {
+          "cardId": "P-107",
+          "qty": 4
+        },
+        {
+          "cardId": "OP01-070",
+          "qty": 4
+        },
+        {
+          "cardId": "OP06-119",
+          "qty": 4
+        },
+        {
+          "cardId": "OP13-076",
+          "qty": 2
+        },
+        {
+          "cardId": "OP09-078",
+          "qty": 4
+        },
+        {
+          "cardId": "OP11-080",
+          "qty": 4
+        },
+        {
+          "cardId": "OP01-119",
+          "qty": 2
+        },
+        {
+          "cardId": "OP08-076",
+          "qty": 3
+        },
+        {
+          "cardId": "OP04-056",
+          "qty": 2
+        }
+      ],
+      "name": "Monkey.D.Luffy",
+      "player": "SunGodNika1996",
+      "placing": 5,
+      "event": "[GER] Dressrosa Tournament - EXTRA Battle!",
+      "eventDate": "2026-05-07T17:00:00.000Z",
+      "players": 18,
+      "source": "Limitless TCG",
+      "sourceType": "tournament",
+      "url": "https://play.limitlesstcg.com/tournament/69f705f94f71d664893eb3ed/player/sungodnika1996/decklist",
+      "format": "EXTRA",
+      "legality": "not-verified",
+      "collectedAt": "2026-12-20T10:45:55.193Z",
+      "formats": [
+        "EXTRA"
+      ],
+      "appearances": [
+        {
+          "id": "69f705f94f71d664893eb3ed:sungodnika1996",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69f705f94f71d664893eb3ed/player/sungodnika1996/decklist",
+          "event": "[GER] Dressrosa Tournament - EXTRA Battle!",
+          "eventDate": "2026-05-07T17:00:00.000Z",
+          "placing": 5,
+          "format": "EXTRA",
+          "player": "SunGodNika1996",
+          "players": 18
+        }
+      ]
+    },
+    {
+      "id": "69fc3dd54f71d664893ef03d:jokid15",
+      "leaderId": "OP14-060",
+      "cards": [
+        {
+          "cardId": "OP10-065",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-067",
+          "qty": 4
+        },
+        {
+          "cardId": "ST18-001",
+          "qty": 2
+        },
+        {
+          "cardId": "OP10-062",
+          "qty": 1
+        },
+        {
+          "cardId": "OP14-072",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-068",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-074",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-061",
+          "qty": 3
+        },
+        {
+          "cardId": "OP14-071",
+          "qty": 3
+        },
+        {
+          "cardId": "OP10-072",
+          "qty": 2
+        },
+        {
+          "cardId": "OP12-076",
+          "qty": 2
+        },
+        {
+          "cardId": "OP10-071",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-069",
+          "qty": 4
+        },
+        {
+          "cardId": "OP13-076",
+          "qty": 3
+        },
+        {
+          "cardId": "OP14-076",
+          "qty": 1
+        },
+        {
+          "cardId": "OP07-076",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-078",
+          "qty": 1
+        }
+      ],
+      "name": "Donquixote Doflamingo",
+      "player": "JoKid15",
+      "placing": 6,
+      "event": "Blist x Oracle Grandline Showdown",
+      "eventDate": "2026-05-07T17:00:00.000Z",
+      "players": 7,
+      "source": "Limitless TCG",
+      "sourceType": "tournament",
+      "url": "https://play.limitlesstcg.com/tournament/69fc3dd54f71d664893ef03d/player/jokid15/decklist",
+      "format": "unknown",
+      "legality": "not-verified",
+      "collectedAt": "2026-12-20T10:45:55.193Z",
+      "formats": [
+        "unknown"
+      ],
+      "appearances": [
+        {
+          "id": "69fc3dd54f71d664893ef03d:jokid15",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69fc3dd54f71d664893ef03d/player/jokid15/decklist",
+          "event": "Blist x Oracle Grandline Showdown",
+          "eventDate": "2026-05-07T17:00:00.000Z",
+          "placing": 6,
+          "format": "unknown",
+          "player": "JoKid15",
+          "players": 7
+        }
+      ]
+    },
+    {
+      "id": "69fc3dd54f71d664893ef03d:kehnyn",
+      "leaderId": "OP11-041",
+      "cards": [
+        {
+          "cardId": "OP14-102",
+          "qty": 4
+        },
+        {
+          "cardId": "P-096",
+          "qty": 4
+        },
+        {
+          "cardId": "OP06-106",
+          "qty": 4
+        },
+        {
+          "cardId": "OP11-106",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-047",
+          "qty": 1
+        },
+        {
+          "cardId": "OP14-111",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-110",
+          "qty": 3
+        },
+        {
+          "cardId": "OP06-104",
+          "qty": 2
+        },
+        {
+          "cardId": "OP15-113",
+          "qty": 1
+        },
+        {
+          "cardId": "EB03-053",
+          "qty": 4
+        },
+        {
+          "cardId": "EB04-058",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-119",
+          "qty": 1
+        },
+        {
+          "cardId": "EB03-055",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-104",
+          "qty": 4
+        },
+        {
+          "cardId": "OP13-042",
+          "qty": 3
+        },
+        {
+          "cardId": "EB03-060",
+          "qty": 3
+        }
+      ],
+      "name": "Nami",
+      "player": "Kehnyn",
+      "placing": 3,
+      "event": "Blist x Oracle Grandline Showdown",
+      "eventDate": "2026-05-07T17:00:00.000Z",
+      "players": 7,
+      "source": "Limitless TCG",
+      "sourceType": "tournament",
+      "url": "https://play.limitlesstcg.com/tournament/69fc3dd54f71d664893ef03d/player/kehnyn/decklist",
+      "format": "unknown",
+      "legality": "not-verified",
+      "collectedAt": "2026-12-20T10:45:55.193Z",
+      "formats": [
+        "unknown"
+      ],
+      "appearances": [
+        {
+          "id": "69fc3dd54f71d664893ef03d:kehnyn",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69fc3dd54f71d664893ef03d/player/kehnyn/decklist",
+          "event": "Blist x Oracle Grandline Showdown",
+          "eventDate": "2026-05-07T17:00:00.000Z",
+          "placing": 3,
+          "format": "unknown",
+          "player": "Kehnyn",
+          "players": 7
+        }
+      ]
+    },
+    {
+      "id": "69fc3dd54f71d664893ef03d:kwabz14",
+      "leaderId": "ST13-001",
+      "cards": [
+        {
+          "cardId": "OP13-007",
+          "qty": 4
+        },
+        {
+          "cardId": "OP13-016",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-102",
+          "qty": 4
+        },
+        {
+          "cardId": "ST13-014",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-100",
+          "qty": 4
+        },
+        {
+          "cardId": "OP12-112",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-110",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-111",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-113",
+          "qty": 4
+        },
+        {
+          "cardId": "EB04-058",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-119",
+          "qty": 4
+        },
+        {
+          "cardId": "EB04-007",
+          "qty": 3
+        },
+        {
+          "cardId": "OP14-104",
+          "qty": 3
+        }
+      ],
+      "name": "Sabo",
+      "player": "Kwabz14",
+      "placing": 7,
+      "event": "Blist x Oracle Grandline Showdown",
+      "eventDate": "2026-05-07T17:00:00.000Z",
+      "players": 7,
+      "source": "Limitless TCG",
+      "sourceType": "tournament",
+      "url": "https://play.limitlesstcg.com/tournament/69fc3dd54f71d664893ef03d/player/kwabz14/decklist",
+      "format": "unknown",
+      "legality": "not-verified",
+      "collectedAt": "2026-12-20T10:45:55.193Z",
+      "formats": [
+        "unknown"
+      ],
+      "appearances": [
+        {
+          "id": "69fc3dd54f71d664893ef03d:kwabz14",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69fc3dd54f71d664893ef03d/player/kwabz14/decklist",
+          "event": "Blist x Oracle Grandline Showdown",
+          "eventDate": "2026-05-07T17:00:00.000Z",
+          "placing": 7,
+          "format": "unknown",
+          "player": "Kwabz14",
+          "players": 7
+        }
+      ]
+    },
+    {
+      "id": "69fc3dd54f71d664893ef03d:ludicrosity",
+      "leaderId": "OP11-041",
+      "cards": [
+        {
+          "cardId": "OP14-102",
+          "qty": 4
+        },
+        {
+          "cardId": "P-096",
+          "qty": 4
+        },
+        {
+          "cardId": "OP11-106",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-047",
+          "qty": 2
+        },
+        {
+          "cardId": "OP14-111",
+          "qty": 4
+        },
+        {
+          "cardId": "OP06-104",
+          "qty": 3
+        },
+        {
+          "cardId": "OP14-110",
+          "qty": 3
+        },
+        {
+          "cardId": "OP12-112",
+          "qty": 2
+        },
+        {
+          "cardId": "OP15-113",
+          "qty": 1
+        },
+        {
+          "cardId": "EB03-053",
+          "qty": 4
+        },
+        {
+          "cardId": "EB04-058",
+          "qty": 4
+        },
+        {
+          "cardId": "EB03-055",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-104",
+          "qty": 4
+        },
+        {
+          "cardId": "OP10-112",
+          "qty": 2
+        },
+        {
+          "cardId": "OP13-042",
+          "qty": 2
+        },
+        {
+          "cardId": "EB03-060",
+          "qty": 2
+        },
+        {
+          "cardId": "OP06-058",
+          "qty": 1
+        }
+      ],
+      "name": "Nami",
+      "player": "Ludicrosity",
+      "placing": 4,
+      "event": "Blist x Oracle Grandline Showdown",
+      "eventDate": "2026-05-07T17:00:00.000Z",
+      "players": 7,
+      "source": "Limitless TCG",
+      "sourceType": "tournament",
+      "url": "https://play.limitlesstcg.com/tournament/69fc3dd54f71d664893ef03d/player/ludicrosity/decklist",
+      "format": "unknown",
+      "legality": "not-verified",
+      "collectedAt": "2026-12-20T10:45:55.193Z",
+      "formats": [
+        "unknown"
+      ],
+      "appearances": [
+        {
+          "id": "69fc3dd54f71d664893ef03d:ludicrosity",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69fc3dd54f71d664893ef03d/player/ludicrosity/decklist",
+          "event": "Blist x Oracle Grandline Showdown",
+          "eventDate": "2026-05-07T17:00:00.000Z",
+          "placing": 4,
+          "format": "unknown",
+          "player": "Ludicrosity",
+          "players": 7
+        }
+      ]
+    },
+    {
+      "id": "69fc3dd54f71d664893ef03d:mes",
+      "leaderId": "OP13-002",
+      "cards": [
+        {
+          "cardId": "OP13-016",
+          "qty": 4
+        },
+        {
+          "cardId": "OP13-043",
+          "qty": 4
+        },
+        {
+          "cardId": "ST22-002",
+          "qty": 4
+        },
+        {
+          "cardId": "ST15-004",
+          "qty": 2
+        },
+        {
+          "cardId": "OP13-007",
+          "qty": 1
+        },
+        {
+          "cardId": "PRB02-008",
+          "qty": 4
+        },
+        {
+          "cardId": "OP08-040",
+          "qty": 2
+        },
+        {
+          "cardId": "OP10-045",
+          "qty": 1
+        },
+        {
+          "cardId": "OP13-054",
+          "qty": 4
+        },
+        {
+          "cardId": "ST23-001",
+          "qty": 4
+        },
+        {
+          "cardId": "OP08-047",
+          "qty": 4
+        },
+        {
+          "cardId": "OP13-046",
+          "qty": 1
+        },
+        {
+          "cardId": "EB04-007",
+          "qty": 3
+        },
+        {
+          "cardId": "OP13-042",
+          "qty": 4
+        },
+        {
+          "cardId": "OP09-118",
+          "qty": 2
+        },
+        {
+          "cardId": "OP08-043",
+          "qty": 2
+        },
+        {
+          "cardId": "ST22-015",
+          "qty": 4
+        }
+      ],
+      "name": "Portgas.D.Ace",
+      "player": "MeS",
+      "placing": 5,
+      "event": "Blist x Oracle Grandline Showdown",
+      "eventDate": "2026-05-07T17:00:00.000Z",
+      "players": 7,
+      "source": "Limitless TCG",
+      "sourceType": "tournament",
+      "url": "https://play.limitlesstcg.com/tournament/69fc3dd54f71d664893ef03d/player/mes/decklist",
+      "format": "unknown",
+      "legality": "not-verified",
+      "collectedAt": "2026-12-20T10:45:55.193Z",
+      "formats": [
+        "unknown"
+      ],
+      "appearances": [
+        {
+          "id": "69fc3dd54f71d664893ef03d:mes",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69fc3dd54f71d664893ef03d/player/mes/decklist",
+          "event": "Blist x Oracle Grandline Showdown",
+          "eventDate": "2026-05-07T17:00:00.000Z",
+          "placing": 5,
+          "format": "unknown",
+          "player": "MeS",
+          "players": 7
+        }
+      ]
+    },
+    {
+      "id": "69fc3dd54f71d664893ef03d:mydearbilbo",
+      "leaderId": "OP13-002",
+      "cards": [
+        {
+          "cardId": "OP13-016",
+          "qty": 4
+        },
+        {
+          "cardId": "OP13-043",
+          "qty": 4
+        },
+        {
+          "cardId": "ST22-002",
+          "qty": 4
+        },
+        {
+          "cardId": "OP13-007",
+          "qty": 2
+        },
+        {
+          "cardId": "ST15-004",
+          "qty": 2
+        },
+        {
+          "cardId": "PRB02-008",
+          "qty": 4
+        },
+        {
+          "cardId": "OP08-040",
+          "qty": 2
+        },
+        {
+          "cardId": "OP10-045",
+          "qty": 1
+        },
+        {
+          "cardId": "OP13-054",
+          "qty": 4
+        },
+        {
+          "cardId": "OP08-047",
+          "qty": 4
+        },
+        {
+          "cardId": "ST23-001",
+          "qty": 3
+        },
+        {
+          "cardId": "OP07-051",
+          "qty": 2
+        },
+        {
+          "cardId": "EB04-007",
+          "qty": 4
+        },
+        {
+          "cardId": "OP13-042",
+          "qty": 4
+        },
+        {
+          "cardId": "OP09-118",
+          "qty": 2
+        },
+        {
+          "cardId": "ST22-015",
+          "qty": 4
+        }
+      ],
+      "name": "Portgas.D.Ace",
+      "player": "MyDearBilbo",
+      "placing": 1,
+      "event": "Blist x Oracle Grandline Showdown",
+      "eventDate": "2026-05-07T17:00:00.000Z",
+      "players": 7,
+      "source": "Limitless TCG",
+      "sourceType": "tournament",
+      "url": "https://play.limitlesstcg.com/tournament/69fc3dd54f71d664893ef03d/player/mydearbilbo/decklist",
+      "format": "unknown",
+      "legality": "not-verified",
+      "collectedAt": "2026-12-20T10:45:55.193Z",
+      "formats": [
+        "unknown"
+      ],
+      "appearances": [
+        {
+          "id": "69fc3dd54f71d664893ef03d:mydearbilbo",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69fc3dd54f71d664893ef03d/player/mydearbilbo/decklist",
+          "event": "Blist x Oracle Grandline Showdown",
+          "eventDate": "2026-05-07T17:00:00.000Z",
+          "placing": 1,
+          "format": "unknown",
+          "player": "MyDearBilbo",
+          "players": 7
+        }
+      ]
+    },
+    {
+      "id": "69fc3dd54f71d664893ef03d:petshopslang",
+      "leaderId": "OP09-081",
+      "cards": [
+        {
+          "cardId": "OP09-089",
+          "qty": 4
+        },
+        {
+          "cardId": "OP09-095",
+          "qty": 4
+        },
+        {
+          "cardId": "OP11-083",
+          "qty": 4
+        },
+        {
+          "cardId": "OP09-090",
+          "qty": 4
+        },
+        {
+          "cardId": "OP09-086",
+          "qty": 4
+        },
+        {
+          "cardId": "PRB02-015",
+          "qty": 1
+        },
+        {
+          "cardId": "OP09-083",
+          "qty": 4
+        },
+        {
+          "cardId": "OP10-082",
+          "qty": 4
+        },
+        {
+          "cardId": "OP09-084",
+          "qty": 1
+        },
+        {
+          "cardId": "ST27-003",
+          "qty": 3
+        },
+        {
+          "cardId": "OP09-093",
+          "qty": 3
+        },
+        {
+          "cardId": "OP09-096",
+          "qty": 4
+        },
+        {
+          "cardId": "OP07-096",
+          "qty": 2
+        },
+        {
+          "cardId": "OP09-098",
+          "qty": 4
+        },
+        {
+          "cardId": "OP09-099",
+          "qty": 4
+        }
+      ],
+      "name": "Marshall.D.Teach",
+      "player": "Petshopslang",
+      "placing": 2,
+      "event": "Blist x Oracle Grandline Showdown",
+      "eventDate": "2026-05-07T17:00:00.000Z",
+      "players": 7,
+      "source": "Limitless TCG",
+      "sourceType": "tournament",
+      "url": "https://play.limitlesstcg.com/tournament/69fc3dd54f71d664893ef03d/player/petshopslang/decklist",
+      "format": "unknown",
+      "legality": "not-verified",
+      "collectedAt": "2026-12-20T10:45:55.193Z",
+      "formats": [
+        "unknown"
+      ],
+      "appearances": [
+        {
+          "id": "69fc3dd54f71d664893ef03d:petshopslang",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69fc3dd54f71d664893ef03d/player/petshopslang/decklist",
+          "event": "Blist x Oracle Grandline Showdown",
+          "eventDate": "2026-05-07T17:00:00.000Z",
+          "placing": 2,
+          "format": "unknown",
+          "player": "Petshopslang",
+          "players": 7
+        }
+      ]
+    },
+    {
+      "id": "69f8d28a4f71d664893ec83f:aku01",
+      "leaderId": "OP15-098",
+      "cards": [
+        {
+          "cardId": "OP14-102",
+          "qty": 4
+        },
+        {
+          "cardId": "OP05-106",
+          "qty": 4
+        },
+        {
+          "cardId": "OP11-106",
+          "qty": 4
+        },
+        {
+          "cardId": "EB03-056",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-113",
+          "qty": 4
+        },
+        {
+          "cardId": "ST29-009",
+          "qty": 2
+        },
+        {
+          "cardId": "OP15-102",
+          "qty": 2
+        },
+        {
+          "cardId": "OP12-099",
+          "qty": 4
+        },
+        {
+          "cardId": "EB04-058",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-114",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-119",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-109",
+          "qty": 4
+        },
+        {
+          "cardId": "EB02-052",
+          "qty": 2
+        },
+        {
+          "cardId": "OP15-116",
+          "qty": 4
+        }
+      ],
+      "name": "Monkey.D.Luffy",
+      "player": "Nahuel Del muro",
+      "placing": 6,
+      "event": "Liga Phoenix 2026 -  ONE PIECE - MANA 17°",
+      "eventDate": "2026-05-05T22:00:00.000Z",
+      "players": 14,
+      "source": "Limitless TCG",
+      "sourceType": "tournament",
+      "url": "https://play.limitlesstcg.com/tournament/69f8d28a4f71d664893ec83f/player/aku01/decklist",
+      "format": "unknown",
+      "legality": "not-verified",
+      "collectedAt": "2026-12-20T10:45:55.193Z",
+      "formats": [
+        "unknown"
+      ],
+      "appearances": [
+        {
+          "id": "69f8d28a4f71d664893ec83f:aku01",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69f8d28a4f71d664893ec83f/player/aku01/decklist",
+          "event": "Liga Phoenix 2026 -  ONE PIECE - MANA 17°",
+          "eventDate": "2026-05-05T22:00:00.000Z",
+          "placing": 6,
+          "format": "unknown",
+          "player": "Nahuel Del muro",
+          "players": 14
+        }
+      ]
+    },
+    {
+      "id": "69f8d28a4f71d664893ec83f:andys",
+      "leaderId": "OP15-058",
+      "cards": [
+        {
+          "cardId": "OP12-071",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-061",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-067",
+          "qty": 4
+        },
+        {
+          "cardId": "OP12-063",
+          "qty": 4
+        },
+        {
+          "cardId": "OP09-072",
+          "qty": 2
+        },
+        {
+          "cardId": "ST10-010",
+          "qty": 2
+        },
+        {
+          "cardId": "OP10-067",
+          "qty": 2
+        },
+        {
+          "cardId": "OP15-118",
+          "qty": 4
+        },
+        {
+          "cardId": "P-045",
+          "qty": 2
+        },
+        {
+          "cardId": "OP15-075",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-076",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-077",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-078",
+          "qty": 4
+        },
+        {
+          "cardId": "OP13-076",
+          "qty": 2
+        },
+        {
+          "cardId": "OP15-074",
+          "qty": 1
+        },
+        {
+          "cardId": "OP05-077",
+          "qty": 3
+        }
+      ],
+      "name": "Enel",
+      "player": "Andres Siri",
+      "placing": 8,
+      "event": "Liga Phoenix 2026 -  ONE PIECE - MANA 17°",
+      "eventDate": "2026-05-05T22:00:00.000Z",
+      "players": 14,
+      "source": "Limitless TCG",
+      "sourceType": "tournament",
+      "url": "https://play.limitlesstcg.com/tournament/69f8d28a4f71d664893ec83f/player/andys/decklist",
+      "format": "unknown",
+      "legality": "not-verified",
+      "collectedAt": "2026-12-20T10:45:55.193Z",
+      "formats": [
+        "unknown"
+      ],
+      "appearances": [
+        {
+          "id": "69f8d28a4f71d664893ec83f:andys",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69f8d28a4f71d664893ec83f/player/andys/decklist",
+          "event": "Liga Phoenix 2026 -  ONE PIECE - MANA 17°",
+          "eventDate": "2026-05-05T22:00:00.000Z",
+          "placing": 8,
+          "format": "unknown",
+          "player": "Andres Siri",
+          "players": 14
+        }
+      ]
+    },
+    {
+      "id": "69f8d28a4f71d664893ec83f:mono93",
+      "leaderId": "OP11-001",
+      "cards": [
+        {
+          "cardId": "OP11-004",
+          "qty": 4
+        },
+        {
+          "cardId": "OP13-007",
+          "qty": 4
+        },
+        {
+          "cardId": "OP11-082",
+          "qty": 4
+        },
+        {
+          "cardId": "OP11-096",
+          "qty": 4
+        },
+        {
+          "cardId": "EB03-008",
+          "qty": 4
+        },
+        {
+          "cardId": "EB04-047",
+          "qty": 3
+        },
+        {
+          "cardId": "OP11-008",
+          "qty": 4
+        },
+        {
+          "cardId": "PRB02-001",
+          "qty": 4
+        },
+        {
+          "cardId": "EB03-041",
+          "qty": 4
+        },
+        {
+          "cardId": "EB04-044",
+          "qty": 4
+        },
+        {
+          "cardId": "OP11-092",
+          "qty": 4
+        },
+        {
+          "cardId": "EB04-003",
+          "qty": 2
+        },
+        {
+          "cardId": "OP11-119",
+          "qty": 2
+        },
+        {
+          "cardId": "OP11-099",
+          "qty": 1
+        },
+        {
+          "cardId": "OP13-020",
+          "qty": 1
+        },
+        {
+          "cardId": "OP11-018",
+          "qty": 1
+        }
+      ],
+      "name": "Koby",
+      "player": "Juan Gimenez",
+      "placing": 11,
+      "event": "Liga Phoenix 2026 -  ONE PIECE - MANA 17°",
+      "eventDate": "2026-05-05T22:00:00.000Z",
+      "players": 14,
+      "source": "Limitless TCG",
+      "sourceType": "tournament",
+      "url": "https://play.limitlesstcg.com/tournament/69f8d28a4f71d664893ec83f/player/mono93/decklist",
+      "format": "unknown",
+      "legality": "not-verified",
+      "collectedAt": "2026-12-20T10:45:55.193Z",
+      "formats": [
+        "unknown"
+      ],
+      "appearances": [
+        {
+          "id": "69f8d28a4f71d664893ec83f:mono93",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69f8d28a4f71d664893ec83f/player/mono93/decklist",
+          "event": "Liga Phoenix 2026 -  ONE PIECE - MANA 17°",
+          "eventDate": "2026-05-05T22:00:00.000Z",
+          "placing": 11,
+          "format": "unknown",
+          "player": "Juan Gimenez",
+          "players": 14
+        }
+      ]
+    },
+    {
+      "id": "69f8d28a4f71d664893ec83f:xavi14",
+      "leaderId": "OP15-058",
+      "cards": [
+        {
+          "cardId": "OP12-071",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-061",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-067",
+          "qty": 4
+        },
+        {
+          "cardId": "OP12-063",
+          "qty": 4
+        },
+        {
+          "cardId": "ST10-010",
+          "qty": 2
+        },
+        {
+          "cardId": "OP09-072",
+          "qty": 2
+        },
+        {
+          "cardId": "OP10-067",
+          "qty": 2
+        },
+        {
+          "cardId": "OP15-118",
+          "qty": 3
+        },
+        {
+          "cardId": "P-045",
+          "qty": 2
+        },
+        {
+          "cardId": "OP15-075",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-076",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-077",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-078",
+          "qty": 4
+        },
+        {
+          "cardId": "OP13-076",
+          "qty": 2
+        },
+        {
+          "cardId": "OP15-074",
+          "qty": 2
+        },
+        {
+          "cardId": "OP05-077",
+          "qty": 3
+        }
+      ],
+      "name": "Enel",
+      "player": "Javier Ludueña",
+      "placing": 7,
+      "event": "Liga Phoenix 2026 -  ONE PIECE - MANA 17°",
+      "eventDate": "2026-05-05T22:00:00.000Z",
+      "players": 14,
+      "source": "Limitless TCG",
+      "sourceType": "tournament",
+      "url": "https://play.limitlesstcg.com/tournament/69f8d28a4f71d664893ec83f/player/xavi14/decklist",
+      "format": "unknown",
+      "legality": "not-verified",
+      "collectedAt": "2026-12-20T10:45:55.193Z",
+      "formats": [
+        "unknown"
+      ],
+      "appearances": [
+        {
+          "id": "69f8d28a4f71d664893ec83f:xavi14",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69f8d28a4f71d664893ec83f/player/xavi14/decklist",
+          "event": "Liga Phoenix 2026 -  ONE PIECE - MANA 17°",
+          "eventDate": "2026-05-05T22:00:00.000Z",
+          "placing": 7,
+          "format": "unknown",
+          "player": "Javier Ludueña",
+          "players": 14
+        }
+      ]
+    },
+    {
+      "id": "69f8dcc14f71d664893ec8d0:brunoxyrx",
+      "leaderId": "OP14-080",
+      "cards": [
+        {
+          "cardId": "OP06-091",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-084",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-102",
+          "qty": 4
+        },
+        {
+          "cardId": "OP13-113",
+          "qty": 3
+        },
+        {
+          "cardId": "OP14-100",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-089",
+          "qty": 2
+        },
+        {
+          "cardId": "OP14-109",
+          "qty": 1
+        },
+        {
+          "cardId": "OP14-110",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-111",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-113",
+          "qty": 4
+        },
+        {
+          "cardId": "OP06-090",
+          "qty": 3
+        },
+        {
+          "cardId": "OP15-080",
+          "qty": 1
+        },
+        {
+          "cardId": "PRB02-013",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-104",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-112",
+          "qty": 4
+        }
+      ],
+      "name": "Gecko Moria",
+      "player": "brunoxyrx",
+      "placing": 6,
+      "event": "ClubTV #17 Simulador",
+      "eventDate": "2026-05-04T23:00:00.000Z",
+      "players": 11,
+      "source": "Limitless TCG",
+      "sourceType": "tournament",
+      "url": "https://play.limitlesstcg.com/tournament/69f8dcc14f71d664893ec8d0/player/brunoxyrx/decklist",
+      "format": "unknown",
+      "legality": "not-verified",
+      "collectedAt": "2026-12-20T10:45:55.193Z",
+      "formats": [
+        "unknown"
+      ],
+      "appearances": [
+        {
+          "id": "69f8dcc14f71d664893ec8d0:brunoxyrx",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69f8dcc14f71d664893ec8d0/player/brunoxyrx/decklist",
+          "event": "ClubTV #17 Simulador",
+          "eventDate": "2026-05-04T23:00:00.000Z",
+          "placing": 6,
+          "format": "unknown",
+          "player": "brunoxyrx",
+          "players": 11
+        }
+      ]
+    },
+    {
+      "id": "69f8dcc14f71d664893ec8d0:davicassiano",
+      "leaderId": "OP08-098",
+      "cards": [
+        {
+          "cardId": "OP15-108",
+          "qty": 4
+        },
+        {
+          "cardId": "OP11-106",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-101",
+          "qty": 4
+        },
+        {
+          "cardId": "OP08-110",
+          "qty": 4
+        },
+        {
+          "cardId": "EB03-053",
+          "qty": 4
+        },
+        {
+          "cardId": "EB04-058",
+          "qty": 4
+        },
+        {
+          "cardId": "OP08-109",
+          "qty": 4
+        },
+        {
+          "cardId": "OP12-099",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-114",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-119",
+          "qty": 3
+        },
+        {
+          "cardId": "OP08-099",
+          "qty": 2
+        },
+        {
+          "cardId": "OP08-115",
+          "qty": 4
+        },
+        {
+          "cardId": "OP05-114",
+          "qty": 2
+        },
+        {
+          "cardId": "OP05-117",
+          "qty": 3
+        }
+      ],
+      "name": "Kalgara",
+      "player": "Davicassiano",
+      "placing": 1,
+      "event": "ClubTV #17 Simulador",
+      "eventDate": "2026-05-04T23:00:00.000Z",
+      "players": 11,
+      "source": "Limitless TCG",
+      "sourceType": "tournament",
+      "url": "https://play.limitlesstcg.com/tournament/69f8dcc14f71d664893ec8d0/player/davicassiano/decklist",
+      "format": "unknown",
+      "legality": "not-verified",
+      "collectedAt": "2026-12-20T10:45:55.193Z",
+      "formats": [
+        "unknown"
+      ],
+      "appearances": [
+        {
+          "id": "69f8dcc14f71d664893ec8d0:davicassiano",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69f8dcc14f71d664893ec8d0/player/davicassiano/decklist",
+          "event": "ClubTV #17 Simulador",
+          "eventDate": "2026-05-04T23:00:00.000Z",
+          "placing": 1,
+          "format": "unknown",
+          "player": "Davicassiano",
+          "players": 11
+        }
+      ]
+    },
+    {
+      "id": "69f8dcc14f71d664893ec8d0:fabio210",
+      "leaderId": "OP14-079",
+      "cards": [
+        {
+          "cardId": "OP14-083",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-087",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-088",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-085",
+          "qty": 2
+        },
+        {
+          "cardId": "OP14-091",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-093",
+          "qty": 3
+        },
+        {
+          "cardId": "OP14-094",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-090",
+          "qty": 3
+        },
+        {
+          "cardId": "OP14-084",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-092",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-120",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-096",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-099",
+          "qty": 4
+        },
+        {
+          "cardId": "OP05-094",
+          "qty": 2
+        }
+      ],
+      "name": "Crocodile",
+      "player": "fabio210",
+      "placing": 2,
+      "event": "ClubTV #17 Simulador",
+      "eventDate": "2026-05-04T23:00:00.000Z",
+      "players": 11,
+      "source": "Limitless TCG",
+      "sourceType": "tournament",
+      "url": "https://play.limitlesstcg.com/tournament/69f8dcc14f71d664893ec8d0/player/fabio210/decklist",
+      "format": "unknown",
+      "legality": "not-verified",
+      "collectedAt": "2026-12-20T10:45:55.193Z",
+      "formats": [
+        "unknown"
+      ],
+      "appearances": [
+        {
+          "id": "69f8dcc14f71d664893ec8d0:fabio210",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69f8dcc14f71d664893ec8d0/player/fabio210/decklist",
+          "event": "ClubTV #17 Simulador",
+          "eventDate": "2026-05-04T23:00:00.000Z",
+          "placing": 2,
+          "format": "unknown",
+          "player": "fabio210",
+          "players": 11
+        }
+      ]
+    },
+    {
+      "id": "69f8dcc14f71d664893ec8d0:fairplay",
+      "leaderId": "OP15-058",
+      "cards": [
+        {
+          "cardId": "OP12-071",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-061",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-066",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-067",
+          "qty": 3
+        },
+        {
+          "cardId": "OP12-063",
+          "qty": 4
+        },
+        {
+          "cardId": "ST10-010",
+          "qty": 3
+        },
+        {
+          "cardId": "OP10-067",
+          "qty": 2
+        },
+        {
+          "cardId": "OP07-064",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-118",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-075",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-077",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-078",
+          "qty": 4
+        },
+        {
+          "cardId": "OP13-076",
+          "qty": 2
+        },
+        {
+          "cardId": "OP15-076",
+          "qty": 2
+        },
+        {
+          "cardId": "OP05-077",
+          "qty": 2
+        }
+      ],
+      "name": "Enel",
+      "player": "Fairplay",
+      "placing": 3,
+      "event": "ClubTV #17 Simulador",
+      "eventDate": "2026-05-04T23:00:00.000Z",
+      "players": 11,
+      "source": "Limitless TCG",
+      "sourceType": "tournament",
+      "url": "https://play.limitlesstcg.com/tournament/69f8dcc14f71d664893ec8d0/player/fairplay/decklist",
+      "format": "unknown",
+      "legality": "not-verified",
+      "collectedAt": "2026-12-20T10:45:55.193Z",
+      "formats": [
+        "unknown"
+      ],
+      "appearances": [
+        {
+          "id": "69f8dcc14f71d664893ec8d0:fairplay",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69f8dcc14f71d664893ec8d0/player/fairplay/decklist",
+          "event": "ClubTV #17 Simulador",
+          "eventDate": "2026-05-04T23:00:00.000Z",
+          "placing": 3,
+          "format": "unknown",
+          "player": "Fairplay",
+          "players": 11
+        }
+      ]
+    },
+    {
+      "id": "69f8dcc14f71d664893ec8d0:flopekko",
+      "leaderId": "OP14-060",
+      "cards": [
+        {
+          "cardId": "OP10-065",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-067",
+          "qty": 4
+        },
+        {
+          "cardId": "OP10-076",
+          "qty": 2
+        },
+        {
+          "cardId": "ST18-001",
+          "qty": 2
+        },
+        {
+          "cardId": "OP10-062",
+          "qty": 1
+        },
+        {
+          "cardId": "OP14-072",
+          "qty": 3
+        },
+        {
+          "cardId": "OP14-063",
+          "qty": 2
+        },
+        {
+          "cardId": "OP14-061",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-068",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-074",
+          "qty": 4
+        },
+        {
+          "cardId": "OP10-072",
+          "qty": 3
+        },
+        {
+          "cardId": "EB04-038",
+          "qty": 2
+        },
+        {
+          "cardId": "OP10-071",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-069",
+          "qty": 3
+        },
+        {
+          "cardId": "OP13-076",
+          "qty": 4
+        },
+        {
+          "cardId": "OP07-076",
+          "qty": 4
+        }
+      ],
+      "name": "Donquixote Doflamingo",
+      "player": "Flopekko",
+      "placing": 10,
+      "event": "ClubTV #17 Simulador",
+      "eventDate": "2026-05-04T23:00:00.000Z",
+      "players": 11,
+      "source": "Limitless TCG",
+      "sourceType": "tournament",
+      "url": "https://play.limitlesstcg.com/tournament/69f8dcc14f71d664893ec8d0/player/flopekko/decklist",
+      "format": "unknown",
+      "legality": "not-verified",
+      "collectedAt": "2026-12-20T10:45:55.193Z",
+      "formats": [
+        "unknown"
+      ],
+      "appearances": [
+        {
+          "id": "69f8dcc14f71d664893ec8d0:flopekko",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69f8dcc14f71d664893ec8d0/player/flopekko/decklist",
+          "event": "ClubTV #17 Simulador",
+          "eventDate": "2026-05-04T23:00:00.000Z",
+          "placing": 10,
+          "format": "unknown",
+          "player": "Flopekko",
+          "players": 11
+        }
+      ]
+    },
+    {
+      "id": "69f8dcc14f71d664893ec8d0:froggnah",
+      "leaderId": "OP14-079",
+      "cards": [
+        {
+          "cardId": "OP14-083",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-087",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-088",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-085",
+          "qty": 2
+        },
+        {
+          "cardId": "OP14-091",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-093",
+          "qty": 2
+        },
+        {
+          "cardId": "OP14-090",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-094",
+          "qty": 3
+        },
+        {
+          "cardId": "OP14-086",
+          "qty": 2
+        },
+        {
+          "cardId": "OP14-084",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-092",
+          "qty": 3
+        },
+        {
+          "cardId": "OP14-120",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-096",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-099",
+          "qty": 4
+        },
+        {
+          "cardId": "OP05-094",
+          "qty": 2
+        }
+      ],
+      "name": "Crocodile",
+      "player": "Luís Miguel S",
+      "placing": 11,
+      "event": "ClubTV #17 Simulador",
+      "eventDate": "2026-05-04T23:00:00.000Z",
+      "players": 11,
+      "source": "Limitless TCG",
+      "sourceType": "tournament",
+      "url": "https://play.limitlesstcg.com/tournament/69f8dcc14f71d664893ec8d0/player/froggnah/decklist",
+      "format": "unknown",
+      "legality": "not-verified",
+      "collectedAt": "2026-12-20T10:45:55.193Z",
+      "formats": [
+        "unknown"
+      ],
+      "appearances": [
+        {
+          "id": "69f8dcc14f71d664893ec8d0:froggnah",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69f8dcc14f71d664893ec8d0/player/froggnah/decklist",
+          "event": "ClubTV #17 Simulador",
+          "eventDate": "2026-05-04T23:00:00.000Z",
+          "placing": 11,
+          "format": "unknown",
+          "player": "Luís Miguel S",
+          "players": 11
+        }
+      ]
+    },
+    {
+      "id": "69f8dcc14f71d664893ec8d0:jonathanpvh",
+      "leaderId": "ST12-001",
+      "cards": [
+        {
+          "cardId": "OP15-052",
+          "qty": 4
+        },
+        {
+          "cardId": "EB03-023",
+          "qty": 4
+        },
+        {
+          "cardId": "OP06-033",
+          "qty": 2
+        },
+        {
+          "cardId": "ST12-003",
+          "qty": 4
+        },
+        {
+          "cardId": "EB02-026",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-023",
+          "qty": 4
+        },
+        {
+          "cardId": "OP10-045",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-031",
+          "qty": 3
+        },
+        {
+          "cardId": "OP15-027",
+          "qty": 3
+        },
+        {
+          "cardId": "EB04-018",
+          "qty": 2
+        },
+        {
+          "cardId": "OP06-023",
+          "qty": 2
+        },
+        {
+          "cardId": "OP13-037",
+          "qty": 2
+        },
+        {
+          "cardId": "OP08-023",
+          "qty": 3
+        },
+        {
+          "cardId": "OP13-118",
+          "qty": 4
+        },
+        {
+          "cardId": "OP12-037",
+          "qty": 2
+        },
+        {
+          "cardId": "OP08-036",
+          "qty": 3
+        }
+      ],
+      "name": "Roronoa Zoro & Sanji",
+      "player": "jonathanpvh",
+      "placing": 5,
+      "event": "ClubTV #17 Simulador",
+      "eventDate": "2026-05-04T23:00:00.000Z",
+      "players": 11,
+      "source": "Limitless TCG",
+      "sourceType": "tournament",
+      "url": "https://play.limitlesstcg.com/tournament/69f8dcc14f71d664893ec8d0/player/jonathanpvh/decklist",
+      "format": "unknown",
+      "legality": "not-verified",
+      "collectedAt": "2026-12-20T10:45:55.193Z",
+      "formats": [
+        "unknown"
+      ],
+      "appearances": [
+        {
+          "id": "69f8dcc14f71d664893ec8d0:jonathanpvh",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69f8dcc14f71d664893ec8d0/player/jonathanpvh/decklist",
+          "event": "ClubTV #17 Simulador",
+          "eventDate": "2026-05-04T23:00:00.000Z",
+          "placing": 5,
+          "format": "unknown",
+          "player": "jonathanpvh",
+          "players": 11
+        }
+      ]
+    },
+    {
+      "id": "69f8dcc14f71d664893ec8d0:luccario2000",
+      "leaderId": "OP09-081",
+      "cards": [
+        {
+          "cardId": "OP09-089",
+          "qty": 4
+        },
+        {
+          "cardId": "OP09-095",
+          "qty": 4
+        },
+        {
+          "cardId": "OP11-083",
+          "qty": 4
+        },
+        {
+          "cardId": "OP09-090",
+          "qty": 3
+        },
+        {
+          "cardId": "OP09-086",
+          "qty": 4
+        },
+        {
+          "cardId": "OP10-086",
+          "qty": 4
+        },
+        {
+          "cardId": "OP10-082",
+          "qty": 4
+        },
+        {
+          "cardId": "OP09-083",
+          "qty": 3
+        },
+        {
+          "cardId": "OP09-084",
+          "qty": 2
+        },
+        {
+          "cardId": "ST27-003",
+          "qty": 3
+        },
+        {
+          "cardId": "OP09-093",
+          "qty": 3
+        },
+        {
+          "cardId": "P-100",
+          "qty": 1
+        },
+        {
+          "cardId": "OP09-096",
+          "qty": 4
+        },
+        {
+          "cardId": "OP09-098",
+          "qty": 3
+        },
+        {
+          "cardId": "OP09-099",
+          "qty": 4
+        }
+      ],
+      "name": "Marshall.D.Teach",
+      "player": "Luccario2000",
+      "placing": 8,
+      "event": "ClubTV #17 Simulador",
+      "eventDate": "2026-05-04T23:00:00.000Z",
+      "players": 11,
+      "source": "Limitless TCG",
+      "sourceType": "tournament",
+      "url": "https://play.limitlesstcg.com/tournament/69f8dcc14f71d664893ec8d0/player/luccario2000/decklist",
+      "format": "unknown",
+      "legality": "not-verified",
+      "collectedAt": "2026-12-20T10:45:55.193Z",
+      "formats": [
+        "unknown"
+      ],
+      "appearances": [
+        {
+          "id": "69f8dcc14f71d664893ec8d0:luccario2000",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69f8dcc14f71d664893ec8d0/player/luccario2000/decklist",
+          "event": "ClubTV #17 Simulador",
+          "eventDate": "2026-05-04T23:00:00.000Z",
+          "placing": 8,
+          "format": "unknown",
+          "player": "Luccario2000",
+          "players": 11
+        }
+      ]
+    },
+    {
+      "id": "69f8dcc14f71d664893ec8d0:sirmaicao",
+      "leaderId": "OP11-041",
+      "cards": [
+        {
+          "cardId": "OP14-102",
+          "qty": 4
+        },
+        {
+          "cardId": "P-096",
+          "qty": 4
+        },
+        {
+          "cardId": "OP06-106",
+          "qty": 2
+        },
+        {
+          "cardId": "OP15-047",
+          "qty": 2
+        },
+        {
+          "cardId": "OP12-112",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-110",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-111",
+          "qty": 4
+        },
+        {
+          "cardId": "OP15-113",
+          "qty": 3
+        },
+        {
+          "cardId": "OP06-104",
+          "qty": 2
+        },
+        {
+          "cardId": "EB03-053",
+          "qty": 4
+        },
+        {
+          "cardId": "EB04-058",
+          "qty": 4
+        },
+        {
+          "cardId": "EB03-055",
+          "qty": 4
+        },
+        {
+          "cardId": "OP14-104",
+          "qty": 4
+        },
+        {
+          "cardId": "OP13-042",
+          "qty": 3
+        },
+        {
+          "cardId": "EB03-060",
+          "qty": 2
+        }
+      ],
+      "name": "Nami",
+      "player": "SirMaicao",
+      "placing": 7,
+      "event": "ClubTV #17 Simulador",
+      "eventDate": "2026-05-04T23:00:00.000Z",
+      "players": 11,
+      "source": "Limitless TCG",
+      "sourceType": "tournament",
+      "url": "https://play.limitlesstcg.com/tournament/69f8dcc14f71d664893ec8d0/player/sirmaicao/decklist",
+      "format": "unknown",
+      "legality": "not-verified",
+      "collectedAt": "2026-12-20T10:45:55.193Z",
+      "formats": [
+        "unknown"
+      ],
+      "appearances": [
+        {
+          "id": "69f8dcc14f71d664893ec8d0:sirmaicao",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69f8dcc14f71d664893ec8d0/player/sirmaicao/decklist",
+          "event": "ClubTV #17 Simulador",
+          "eventDate": "2026-05-04T23:00:00.000Z",
+          "placing": 7,
+          "format": "unknown",
+          "player": "SirMaicao",
+          "players": 11
+        }
+      ]
+    },
+    {
+      "id": "69f8dcc14f71d664893ec8d0:sraugusto",
+      "leaderId": "OP07-019",
+      "cards": [
+        {
+          "cardId": "OP15-035",
+          "qty": 4
+        },
+        {
+          "cardId": "ST02-007",
+          "qty": 4
+        },
+        {
+          "cardId": "ST24-002",
+          "qty": 4
+        },
+        {
+          "cardId": "OP10-032",
+          "qty": 4
+        },
+        {
+          "cardId": "PRB02-004",
+          "qty": 1
+        },
+        {
+          "cardId": "EB01-012",
+          "qty": 4
+        },
+        {
+          "cardId": "OP08-023",
+          "qty": 4
+        },
+        {
+          "cardId": "OP07-026",
+          "qty": 3
+        },
+        {
+          "cardId": "OP12-118",
+          "qty": 3
+        },
+        {
+          "cardId": "OP14-033",
+          "qty": 2
+        },
+        {
+          "cardId": "OP13-031",
+          "qty": 1
+        },
+        {
+          "cardId": "OP06-035",
+          "qty": 2
+        },
+        {
+          "cardId": "OP12-030",
+          "qty": 4
+        },
+        {
+          "cardId": "ST16-004",
+          "qty": 2
+        },
+        {
+          "cardId": "OP06-118",
+          "qty": 1
+        },
+        {
+          "cardId": "ST24-004",
+          "qty": 1
+        },
+        {
+          "cardId": "OP13-040",
+          "qty": 4
+        },
+        {
+          "cardId": "OP08-036",
+          "qty": 2
+        }
+      ],
+      "name": "Jewelry Bonney",
+      "player": "SrAugusto",
+      "placing": 9,
+      "event": "ClubTV #17 Simulador",
+      "eventDate": "2026-05-04T23:00:00.000Z",
+      "players": 11,
+      "source": "Limitless TCG",
+      "sourceType": "tournament",
+      "url": "https://play.limitlesstcg.com/tournament/69f8dcc14f71d664893ec8d0/player/sraugusto/decklist",
+      "format": "unknown",
+      "legality": "not-verified",
+      "collectedAt": "2026-12-20T10:45:55.193Z",
+      "formats": [
+        "unknown"
+      ],
+      "appearances": [
+        {
+          "id": "69f8dcc14f71d664893ec8d0:sraugusto",
+          "source": "Limitless TCG",
+          "url": "https://play.limitlesstcg.com/tournament/69f8dcc14f71d664893ec8d0/player/sraugusto/decklist",
+          "event": "ClubTV #17 Simulador",
+          "eventDate": "2026-05-04T23:00:00.000Z",
+          "placing": 9,
+          "format": "unknown",
+          "player": "SrAugusto",
+          "players": 11
         }
       ]
     }
